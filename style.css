@@ -2,19 +2,20 @@
 html,body{margin:0}
 body{background:#fdfcfb;color:#251f21;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;font-size:15px;line-height:1.7}
 .page{max-width:1040px;margin:0 auto;padding:32px 24px 48px}
-h1{font-size:32px;font-weight:400;margin:8px 0 12px;letter-spacing:-.02em}
-h2{font-size:22px;font-weight:400;margin:0 0 20px}
+h1{font-size:32px;font-weight:700;color:#4a3333;margin:8px 0 12px;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:700;color:#4a3333;margin:0 0 20px;padding-right:12px;border-right:4px solid #e0a526}
 .lead{color:#585254;margin:0 0 24px}
 .shop{display:block;width:100%;max-width:560px;height:auto;border-radius:12px;margin:0 0 24px}
 .contact{display:flex;flex-direction:column;gap:16px;align-items:flex-start;margin-bottom:40px}
 .contact p{margin:0;color:#585254}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:4px;border:1px solid #d8d4d5;color:#251f21;text-decoration:none;background:#fff}
-.btn.primary{background:#4a3333;border-color:#4a3333;color:#fff}
+.btn.primary{background:#128c4a;border-color:#128c4a;color:#fff;font-weight:600}
 .tel{color:inherit}
 section{margin-bottom:40px}
 .count{margin:0 0 2px;font-size:13px;color:#585254}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
 .book{display:flex;flex-direction:column;gap:10px;min-width:0}
+.book{animation:rise .5s ease both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.book .well{transition:transform .2s}.book:hover .well{transform:translateY(-3px)}.order{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#128c4a;color:#fff;text-decoration:none;font-weight:600;font-size:14px;transition:background .2s,transform .1s}.order:hover{background:#0e7a40}.order:active{transform:scale(.97)}@media(prefers-reduced-motion:reduce){.book{animation:none}}
 .well{position:relative;background:#f4efec;border-radius:12px;aspect-ratio:5/7;overflow:hidden}
 .well img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain;display:block;border-radius:4px}
 .title{margin:0;text-align:center;font-weight:600;overflow-wrap:anywhere}
