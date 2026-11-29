@@ -1,188 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="مكتبة المهندس - كتب وأدوات هندسية ومستلزمات مكتبية وخدمة الطباعة">
-  <title>مكتبة المهندس | تسوق أونلاين</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <!-- مكتبة قراءة ملفات PDF لحساب عدد الصفحات تلقائياً -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة المهندس | كتب التأسيس</title>
+<meta name="description" content="كتب تأسيس من Kg1 لتأهيل أولى ابتدائي.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="topbar">أهلاً بك في مكتبة المهندس — كل احتياجاتك الدراسية والهندسية وخدمات الطباعة في مكان واحد</div>
-  <header class="header">
-    <a class="brand" href="#" aria-label="مكتبة المهندس - الرئيسية">
-      <span class="brand-mark">م</span>
-      <span><strong>مكتبة المهندس</strong><small>معاك في كل خطوة</small></span>
-    </a>
-    <form class="search" id="searchForm">
-      <input id="searchInput" type="search" placeholder="ابحث عن كتاب أو منتج..." aria-label="ابحث عن منتج">
-      <button aria-label="بحث">⌕</button>
-    </form>
-    <button class="cart-button" id="openCart" aria-label="فتح سلة المشتريات">
-      <span>سلة المشتريات</span><b>🛒</b><i id="cartCount">0</i>
-    </button>
-  </header>
-
-  <nav class="nav">
-    <a href="#home" class="active">الرئيسية</a>
-    <a href="#products">المنتجات</a>
-    <a href="#printing" class="print-nav-link">🖨️ خدمة الطباعة</a>
-    <a href="#about">عن المكتبة</a>
-    <a href="#contact">تواصل معنا</a>
-  </nav>
-
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-content">
-        <span class="eyebrow">اختياراتك تبدأ من هنا</span>
-        <h1>كل ما تحتاجه<br><em>في مكان واحد</em></h1>
-        <p>كتب ومراجع، أدوات هندسية، مستلزمات مكتبية، وخدمة الطباعة الفورية من بيتك.</p>
-        <a class="primary-btn" href="#products">تسوق الآن <span>←</span></a>
-        <div class="hero-points"><span>✓ منتجات متنوعة</span><span>✓ طباعة ملفات فورية</span><span>✓ طلب سهل وسريع</span></div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-circle"></div>
-        <div class="book book-one"><span>ENGINEERING</span><b>مبادئ الهندسة</b></div>
-        <div class="book book-two"><span>STUDY NOTES</span><b>طريقك للنجاح</b></div>
-        <div class="pencil">✎</div><div class="ruler">〰</div>
-        <div class="art-caption">LEARN · CREATE · ACHIEVE</div>
-      </div>
-    </section>
-
-    <section class="benefits">
-      <div><span class="benefit-icon">📚</span><span><b>تشكيلة متنوعة</b><small>كتب وأدوات لكل تخصص</small></span></div>
-      <div><span class="benefit-icon">🖨️</span><span><b>طباعة ذكية</b><small>رفع الملف وحساب الورق تلقائياً</small></span></div>
-      <div><span class="benefit-icon">📦</span><span><b>طلب بسهولة</b><small>تواصل مباشر لتأكيد الطلب</small></span></div>
-    </section>
-
-    <!-- قسم خدمة الطباعة -->
-    <section class="section print-section" id="printing">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">خدمة أونلاين</span>
-          <h2>طباعة المستندات والملفات</h2>
-          <p>ارفع ملفك (PDF)، وسيحسب النظام عدد الورق والتكلفة تلقائياً لإضافته إلى السلة.</p>
-        </div>
-      </div>
-
-      <div class="print-card">
-        <div class="upload-box" id="dropZone">
-          <span class="upload-icon">📄</span>
-          <h3>اسحب ملفك هنا أو انقر للاختيار</h3>
-          <p>يدعم ملفات PDF والمستندات</p>
-          <input type="file" id="printFile" accept=".pdf,.doc,.docx" hidden>
-          <button type="button" class="outline-btn" onclick="document.getElementById('printFile').click()">اختر الملف</button>
-        </div>
-
-        <div class="print-options" id="printOptions" style="display: none;">
-          <div class="file-info-badge">
-            <span id="fileName">اسم الملف.pdf</span>
-            <span id="filePagesCount" class="badge-pages">0 صفحة</span>
-          </div>
-
-          <div class="moh-chips"><span class="moh-chip">⚡ حساب فوري</span><span class="moh-chip">📄 دعم PDF</span><span class="moh-chip">🖨️ ألوان / وجهين</span><span class="moh-chip">📑 تجليد + مقاسات</span></div>
-          <div class="options-grid">
-            <div class="opt-group">
-              <label>نوع الطباعة:</label>
-              <select id="printColorType">
-                <option value="bw">أبيض وأسود (سعر الورقة 1 ج.م)</option>
-                <option value="color">ملون (سعر الورقة 3 ج.م)</option>
-              </select>
-            </div>
-
-            <div class="opt-group">
-              <label>وجه الطباعة:</label>
-              <select id="printSides">
-                <option value="single">وجه واحد</option>
-                <option value="double">وجهين (وش وظهر)</option>
-              </select>
-            </div>
-
-            <div class="opt-group"><label>مقاس الورق:</label><select id="moh-paper"><option value="A4">A4 - عادي (×1)</option><option value="A3">A3 - كبير (×2)</option></select></div><div class="opt-group"><label>التجليد:</label><select id="moh-bind"><option value="none">بدون تجليد</option><option value="staple">دبوس +5 ج/نسخة</option><option value="spiral">سلك +15 ج/نسخة</option><option value="lux">فاخر +25 ج/نسخة</option></select></div><div class="opt-group"><label>عدد صفحات الملف (تعديل يدوي):</label><input id="moh-pages" type="number" min="1" max="5000" value="1"></div>
-            <div class="opt-group">
-              <label>عدد النسخ:</label>
-              <input type="number" id="printCopies" value="1" min="1" max="100">
-            </div>
-          </div>
-
-          <div id="moh-bd">🧮 ارفع ملفك لحساب التكلفة تلقائياً</div>
-          <div class="print-calc-summary">
-            <div>إجمالي الورق المطلوب طباعته: <strong id="calcSheets">0</strong> ورقة</div>
-            <div>التكلفة الإجمالية للطباعة: <strong id="calcTotal">٠ ج.م</strong></div>
-          </div>
-
-          <button type="button" class="primary-btn" id="addPrintToCartBtn" style="width:100%; justify-content:center; margin-top:15px;">
-            أضف خدمة الطباعة إلى السلة <span>🛒</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="products">
-      <div class="section-heading">
-        <div><span class="eyebrow">تصفح مجموعتنا</span><h2>منتجات المكتبة</h2><p>اختار احتياجاتك وأضفها إلى سلة المشتريات.</p></div>
-        <span class="result-count" id="resultCount"></span>
-      </div>
-      <div class="filters" id="filters">
-        <button class="filter active" data-category="الكل">الكل</button>
-        <button class="filter" data-category="كتب ومراجع">كتب ومراجع</button>
-        <button class="filter" data-category="أدوات هندسية">أدوات هندسية</button>
-        <button class="filter" data-category="أدوات مكتبية">أدوات مكتبية</button>
-        <button class="filter" data-category="مستلزمات دراسية">مستلزمات دراسية</button>
-      </div>
-      <div class="product-grid" id="productGrid"></div>
-      <div class="empty-state" id="emptyState" hidden>لا توجد منتجات تطابق بحثك. جرّب كلمة أو قسماً آخر.</div>
-    </section>
-
-    <section class="about" id="about">
-      <div class="about-icon">✦</div>
-      <div><span class="eyebrow">مكتبة المهندس</span><h2>أدوات تساعدك تحقق طموحك</h2><p>نوفر لك مجموعة من الكتب والأدوات المكتبية والهندسية لتكون مستعداً لكل فكرة ومشروع ومحاضرة.</p></div>
-      <a href="#contact" class="outline-btn">تواصل معنا</a>
-    </section>
-
-    <section class="contact section" id="contact">
-      <div><span class="eyebrow">يسعدنا تواصلك</span><h2>عندك استفسار؟ إحنا معاك</h2><p>تواصل معنا لمعرفة توافر المنتجات أو تفاصيل التوصيل والطلبات.</p></div>
-      <a class="whatsapp-btn" id="contactWhatsapp" href="#" target="_blank" rel="noopener">تواصل عبر واتساب <span>↗</span></a>
-    </section>
-  </main>
-
-  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">م</span><span><strong>مكتبة المهندس</strong><small>معاك في كل خطوة</small></span></a><p>© <span id="year"></span> مكتبة المهندس. جميع الحقوق محفوظة.</p></footer>
-
-  <div class="overlay" id="overlay"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة المشتريات" aria-hidden="true">
-    <div class="drawer-head"><div><span class="eyebrow">مشترياتك</span><h2>سلة المشتريات</h2></div><button class="close-btn" id="closeCart" aria-label="إغلاق">×</button></div>
-    <div class="cart-items" id="cartItems"></div>
-    <div class="cart-footer">
-      <div class="total-line"><span>الإجمالي</span><strong id="cartTotal">٠ ج.م</strong></div>
-      <button class="checkout-btn" id="checkoutBtn">إتمام الطلب عبر واتساب</button>
-      <small>سيتم إرسال تفاصيل طلبك إلى واتساب لتأكيد السعر والتوصيل.</small>
-    </div>
-  </aside>
-  <div class="toast" id="toast" role="status"></div>
-
-  <div class="order-modal" id="orderModal" aria-hidden="true">
-    <div class="order-card" dir="rtl">
-      <div class="order-head"><h3>تأكيد الطلب - الدفع InstaPay</h3><button class="close-btn" id="orderClose" aria-label="إغلاق">×</button></div>
-      <div class="order-summary" id="orderSummary"></div>
-      <input id="f_name" placeholder="اسمك بالكامل" autocomplete="name" />
-      <input id="f_phone" placeholder="رقم الموبايل 01xxxxxxxxx" inputmode="numeric" maxlength="11" />
-      <input id="f_address" placeholder="عنوان الاستلام" autocomplete="street-address" />
-      <input id="f_trx" placeholder="رقم العملية بعد التحويل" />
-      <div class="order-actions">
-        <button id="orderSubmit" class="checkout-btn">تأكيد عبر واتساب</button>
-        <button id="orderCancel" class="outline-btn" onclick="document.getElementById('orderModal').classList.remove('show')">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
+<main class="page">
+<h1>مكتبة المهندس</h1>
+<p class="lead">كتب تأسيس من Kg1 لتأهيل أولى ابتدائي.</p>
+<img class="shop" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#shop.jpg" alt="مكتبة المهندس - العبور" width="1199" height="1312">
+<div class="contact">
+<p>بنوفّر كتب التأسيس للحضانات والمراكز التعليمية ومدرّسين التأسيس.</p>
+<a class="btn primary" href="https://api.whatsapp.com/send?phone=201122273609" target="_blank" rel="noopener noreferrer">كلمنا على واتساب</a>
+<p>لو الزرار ما فتحش، اتصل بينا على <bdi dir="ltr"><a class="tel" href="tel:+201122273609">01122273609</a></bdi></p>
+</div>
+<section><p class="count">١٠ كتب</p><h2>توب</h2><ul class="grid"><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c01.jpg" alt="غلاف القمة رياضيات - المستوى الأول (٤:٦ سنوات)" loading="lazy"></div><p class="title" dir="auto">القمة رياضيات - المستوى الأول (٤:٦ سنوات)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c02.jpg" alt="غلاف القمة حروفي العربية - المستوى الأول (٤:٦ سنوات)" loading="lazy"></div><p class="title" dir="auto">القمة حروفي العربية - المستوى الأول (٤:٦ سنوات)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c03.jpg" alt="غلاف القمة هيا نتواصل - تعلم القراءة والرسم" loading="lazy"></div><p class="title" dir="auto">القمة هيا نتواصل - تعلم القراءة والرسم</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c04.jpg" alt="غلاف Top Math Level 1 (4:5 Years)" loading="lazy"></div><p class="title" dir="auto">Top Math Level 1 (4:5 Years)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c05.jpg" alt="غلاف Top Math Level 2 (5:7 Years)" loading="lazy"></div><p class="title" dir="auto">Top Math Level 2 (5:7 Years)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c06.jpg" alt="غلاف Top Letter Level 1 (4:5 Years)" loading="lazy"></div><p class="title" dir="auto">Top Letter Level 1 (4:5 Years)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c07.jpg" alt="غلاف Top Phonics Booklet 1" loading="lazy"></div><p class="title" dir="auto">Top Phonics Booklet 1</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c08.jpg" alt="غلاف Top Phonics Level 2" loading="lazy"></div><p class="title" dir="auto">Top Phonics Level 2</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c09.jpg" alt="غلاف Top Grammar Level 1" loading="lazy"></div><p class="title" dir="auto">Top Grammar Level 1</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c10.jpg" alt="غلاف Top Grammar Level 2" loading="lazy"></div><p class="title" dir="auto">Top Grammar Level 2</p></li></ul></section>
+<section><p class="count">٧ كتب</p><h2>الأبرار</h2><ul class="grid"><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c11.jpg" alt="غلاف حروفي العربية Kg1 (٣:٥ سنوات)" loading="lazy"></div><p class="title" dir="auto">حروفي العربية Kg1 (٣:٥ سنوات)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c13.jpg" alt="غلاف الرياضيات Kg1 - الترمين" loading="lazy"></div><p class="title" dir="auto">الرياضيات Kg1 - الترمين</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c12.jpg" alt="غلاف الرياضيات Kg2 - الترمين" loading="lazy"></div><p class="title" dir="auto">الرياضيات Kg2 - الترمين</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c14.jpg" alt="غلاف اللغة العربية المستوى الأول (نور البيان ١)" loading="lazy"></div><p class="title" dir="auto">اللغة العربية المستوى الأول (نور البيان ١)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c15.jpg" alt="غلاف اللغة العربية المستوى الثاني (نور البيان ٢)" loading="lazy"></div><p class="title" dir="auto">اللغة العربية المستوى الثاني (نور البيان ٢)</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c16.jpg" alt="غلاف اللغة العربية المستوى الثالث - تأهيل للصف الأول الابتدائي" loading="lazy"></div><p class="title" dir="auto">اللغة العربية المستوى الثالث - تأهيل للصف الأول الابتدائي</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c17.jpg" alt="غلاف اللغة العربية - القواعد النحوية المستوى الأول" loading="lazy"></div><p class="title" dir="auto">اللغة العربية - القواعد النحوية المستوى الأول</p></li></ul></section>
+<section><p class="count">٣ كتب</p><h2>ميرا</h2><ul class="grid"><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c18.jpg" alt="غلاف اللغة العربية - القواعد النحوية مستوى أول" loading="lazy"></div><p class="title" dir="auto">اللغة العربية - القواعد النحوية مستوى أول</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c19.jpg" alt="غلاف اللغة العربية - بداية النحو - تأهيل للصف الأول" loading="lazy"></div><p class="title" dir="auto">اللغة العربية - بداية النحو - تأهيل للصف الأول</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c20.jpg" alt="غلاف اللغة العربية - نور البيان ٢ (٤:٦ سنوات)" loading="lazy"></div><p class="title" dir="auto">اللغة العربية - نور البيان ٢ (٤:٦ سنوات)</p></li></ul></section>
+<section><p class="count">٤ كتب</p><h2>Best Start</h2><ul class="grid"><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c24.jpg" alt="غلاف Letters &amp; Vocabulary - Kg1" loading="lazy"></div><p class="title" dir="auto">Letters &amp; Vocabulary - Kg1</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c23.jpg" alt="غلاف Phonics Book 1 - Short Vowels &amp; Grammar" loading="lazy"></div><p class="title" dir="auto">Phonics Book 1 - Short Vowels &amp; Grammar</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c21.jpg" alt="غلاف Phonics Book 2 - Reading, Dictation, Short stories, Writing skills" loading="lazy"></div><p class="title" dir="auto">Phonics Book 2 - Reading, Dictation, Short stories, Writing skills</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c22.jpg" alt="غلاف Free Booklet" loading="lazy"></div><p class="title" dir="auto">Free Booklet</p></li></ul></section>
+<section><p class="count">٥ كتب</p><h2>الجوكر</h2><ul class="grid"><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c25.jpg" alt="غلاف English Writings for KG1" loading="lazy"></div><p class="title" dir="auto">English Writings for KG1</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c27.jpg" alt="غلاف Phonics 1 - Long &amp; Short vowels" loading="lazy"></div><p class="title" dir="auto">Phonics 1 - Long &amp; Short vowels</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c26.jpg" alt="غلاف Phonics 2 - Long vowels, Digraphs &amp; Short stories" loading="lazy"></div><p class="title" dir="auto">Phonics 2 - Long vowels, Digraphs &amp; Short stories</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c28.jpg" alt="غلاف Math Level 2" loading="lazy"></div><p class="title" dir="auto">Math Level 2</p></li><li class="book"><div class="well"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#c29.jpg" alt="غلاف Math 3 - Part 1 (6:7 Years)" loading="lazy"></div><p class="title" dir="auto">Math 3 - Part 1 (6:7 Years)</p></li></ul></section>
+<section>
+<p class="count">الموقع</p><h2>المكتبة في العبور</h2>
+<p>مدينة العبور - الشباب - أول السبعين - جانب عطارة الأسواني</p>
+<a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Eng+Library&amp;query_place_id=ChIJB8KLMQoFWBQRwcaOS--BGtU" target="_blank" rel="noopener noreferrer">افتح على خرائط جوجل</a>
+</section>
+<footer class="close">
+<span>واتساب وتليفون: <bdi dir="ltr"><a class="tel" href="tel:+201122273609">01122273609</a></bdi></span>
+<span>تليفون: <bdi dir="ltr"><a class="tel" href="tel:+201154322664">01154322664</a></bdi></span>
+<span>العنوان: مدينة العبور - الشباب - أول السبعين - جانب عطارة الأسواني</span>
+</footer>
+</main>
+<script>(function(){var m={};document.querySelectorAll("img[src*='#']").forEach(function(i){var k=i.getAttribute("src").split("#")[1];(m[k]=m[k]||[]).push(i)});for(var n=1;n<=8;n++){fetch("d"+n+".json").then(function(r){return r.json()}).then(function(o){for(var k in o){(m[k]||[]).forEach(function(i){i.src=o[k]})}}).catch(function(){})}})();</script>
 </body>
 </html>
