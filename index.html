@@ -9,7 +9,7 @@
 <meta property="og:title" content="مكتبة المهندس - العبور">
 <meta property="og:description" content="كتب وأدوات مكتبية وطباعة. اطلب على واتساب.">
 <meta property="og:image" content="https://elmphandes.github.io/mohandes-store/shop.jpg">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1f4d"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="المهندس"></head>
 <body>
 <header class="hero">
@@ -250,7 +250,7 @@ patchLinks();
 <div class="dlg" id="quizdlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="quizt"><h3 id="quizt">🎯 لعبة الأسئلة</h3>
 <div id="qstage"><p class="qsub">اختار مرحلتك وجاوب على ١٠ أسئلة. لو جاوبت صح هتفتح عجلة الحظ وتكسب خصم 🎡 محاولة واحدة في اليوم، فخلي بالك 😉</p><div class="qstages"><button type="button" class="qstage-btn" data-s="0">ابتدائي</button><button type="button" class="qstage-btn" data-s="1">إعدادي</button><button type="button" class="qstage-btn" data-s="2">ثانوي</button></div></div>
 <div id="qplay" hidden><div class="qprog" id="qprog"></div><div class="qbar"><div id="qfill"></div></div><p class="qq" id="qq"></p><div class="qopts" id="qopts"></div></div>
-<div id="qresult" hidden><div class="qscore" id="qscore"></div><p class="qmsg" id="qmsg"></p><div id="qlead" hidden><input id="qlname" type="text" placeholder="الاسم" autocomplete="name"><input id="qlphone" type="tel" inputmode="numeric" placeholder="رقم الواتساب (01xxxxxxxxx)" dir="ltr" autocomplete="tel"><select id="qlstage"><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option></select><p class="qpriv">نحفظ لك الخصم 🎁 بنستخدم بياناتك بس عشان نسجل الخصم باسمك ونتواصل معاك على واتساب، ومش بنشاركها مع أي حد.</p><p><button type="button" class="spin-go" id="qlsave">احفظ وافتح العجلة 🎡</button></p></div><p><button type="button" class="spin-go" id="qwheel" hidden>🎡 يلا نلف العجلة</button></p><p><button type="button" class="spin-go" id="qagain">العب تاني</button></p></div>
+<div id="qresult" hidden><div class="qscore" id="qscore"></div><p class="qmsg" id="qmsg"></p><div id="qlead" hidden><input id="qlname" type="text" placeholder="الاسم" autocomplete="name"><input id="qlphone" type="tel" inputmode="numeric" placeholder="رقم الواتساب (01xxxxxxxxx)" dir="ltr" autocomplete="tel"><select id="qlstage"><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option></select><p class="qpriv">نحفظ لك الخصم 🎁 بنستخدم بياناتك بس عشان نسجل الخصم باسمك ونتواصل معاك على واتساب، ومش بنشاركها مع أي حد.</p><p class="qerr" id="qlerr" hidden></p><p><button type="button" class="spin-go" id="qlsave">احفظ وافتح العجلة 🎡</button></p></div><p><button type="button" class="spin-go" id="qwheel" hidden>🎡 يلا نلف العجلة</button></p><p><button type="button" class="spin-go" id="qagain">العب تاني</button></p></div>
 <button type="button" class="dlg-x" id="quizx">إغلاق</button></div></div>
 <script>(function(){
 var UK="mh-wheel-unlock";
@@ -301,14 +301,55 @@ function showRetry(){show(2);document.getElementById("qscore").textContent="";do
 function start(st){markTried();document.getElementById("qagain").hidden=false;curStage=st;qi=0;score=0;lock=false;opts=QS[st].map(function(q){var idx=[0,1,2,3];for(var i=3;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t}return{q:q.q,o:idx.map(function(k){return q.o[k]}),a:idx.indexOf(q.a)}});show(1);render()}
 function render(){var q=opts[qi];document.getElementById("qprog").textContent="سؤال "+ar(qi+1)+" من "+ar(opts.length);document.getElementById("qfill").style.width=(qi/opts.length*100)+"%";document.getElementById("qq").textContent=q.q;var box=document.getElementById("qopts");box.innerHTML="";q.o.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.className="qopt";b.textContent=t;b.addEventListener("click",function(){answer(i,b)});box.appendChild(b)})}
 function answer(i,btn){if(lock)return;lock=true;var q=opts[qi],kids=document.getElementById("qopts").children;kids[q.a].classList.add("ok");if(i!==q.a)btn.classList.add("bad");else score++;for(var k=0;k<kids.length;k++)kids[k].disabled=true;setTimeout(function(){qi++;lock=false;if(qi<opts.length)render();else finish()},1100)}
-function finish(){show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=9,msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel"),lead=document.getElementById("qlead");lead.hidden=true;if(pass){if(leadSaved()){doUnlock();wb.hidden=false;msg.textContent="ممتاز! 👏 فتحت عجلة الحظ. يلا لف واكسب خصمك!"}else{wb.hidden=true;msg.textContent="ممتاز! 👏 نتيجة رائعة. خطوة أخيرة قبل ما تلف العجلة:";lead.hidden=false;document.getElementById("qlstage").selectedIndex=curStage}}else{wb.hidden=true;msg.textContent="حاول بكرة تاني 😊";document.getElementById("qagain").hidden=true}}
-document.getElementById("quizbtn").addEventListener("click",function(){if(triedToday()&&localStorage.getItem("mh-wheel-unlock")!==today())showRetry();else show(0);dlg.hidden=false});
+function finish(){show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=9,msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel"),lead=document.getElementById("qlead");lead.hidden=true;if(pass){if(leadSaved()){clearPending();doUnlock();wb.hidden=false;msg.textContent="ممتاز! 👏 فتحت عجلة الحظ. يلا لف واكسب خصمك!"}else{wb.hidden=true;msg.textContent="ممتاز! 👏 نتيجة رائعة. خطوة أخيرة قبل ما تلف العجلة:";lead.hidden=false;setPending();leadErr("");document.getElementById("qlstage").selectedIndex=curStage}}else{wb.hidden=true;msg.textContent="حاول بكرة تاني 😊";document.getElementById("qagain").hidden=true}}
+document.getElementById("quizbtn").addEventListener("click",function(){if(triedToday()&&localStorage.getItem("mh-wheel-unlock")!==today()){if(pendingLead()){show(2);document.getElementById("qscore").textContent="";document.getElementById("qmsg").textContent="خطوة أخيرة قبل ما تلف العجلة:";document.getElementById("qagain").hidden=true;document.getElementById("qwheel").hidden=true;document.getElementById("qlead").hidden=false;document.getElementById("qlstage").selectedIndex=curStage;}else showRetry();}else show(0);dlg.hidden=false});
 document.getElementById("quizx").addEventListener("click",function(){dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
 document.querySelectorAll(".qstage-btn").forEach(function(b){b.addEventListener("click",function(){start(+b.getAttribute("data-s"))})});
 document.getElementById("qagain").addEventListener("click",function(){if(triedToday())showRetry();else show(0)});
 document.getElementById("qwheel").addEventListener("click",function(){dlg.hidden=true;document.getElementById("spinbtn").click()});
-document.getElementById("qlsave").addEventListener("click",function(){var n=document.getElementById("qlname").value.trim(),p=document.getElementById("qlphone").value.replace(/\D/g,""),s=document.getElementById("qlstage").value;if(n.length<2){document.getElementById("qlname").focus();return}if(!/^01\d{9}$/.test(p)){document.getElementById("qlphone").focus();return}try{localStorage.setItem("mh-lead",JSON.stringify({n:n,p:p,s:s}))}catch(e){}if(LEAD_URL){try{(new Image()).src=LEAD_URL+"?name="+encodeURIComponent(n)+"&phone="+encodeURIComponent(p)+"&stage="+encodeURIComponent(s)+"&t="+Date.now()}catch(e){}}doUnlock();document.getElementById("qlead").hidden=true;document.getElementById("qmsg").textContent="اتفضل يا "+n+"! العجلة اتفتحت لك 🎉";document.getElementById("qwheel").hidden=false;});
+var leadBusy=false;
+function pendingLead(){try{return localStorage.getItem("mh-lead-pending")===today()}catch(e){return false}}
+function setPending(){try{localStorage.setItem("mh-lead-pending",today())}catch(e){}}
+function clearPending(){try{localStorage.removeItem("mh-lead-pending")}catch(e){}}
+function leadErr(txt){var e=document.getElementById("qlerr");if(!e)return;if(!txt){e.hidden=true;e.textContent="";}else{e.hidden=false;e.textContent=txt;}}
+function leadPost(n,p,s){
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort()},20000):0;
+  return fetch(LEAD_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:n,phone:p,stage:s}),cache:"no-store",credentials:"omit",redirect:"follow",signal:ctl?ctl.signal:undefined}).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    return r.text();
+  }).then(function(txt){
+    if(timer)clearTimeout(timer);
+    var d=null;try{d=JSON.parse(txt);}catch(e){}
+    if(!d||d.ok!==true||d.saved!==true)throw new Error("unconfirmed");
+    return d;
+  }).catch(function(err){if(timer)clearTimeout(timer);throw err;});
+}
+document.getElementById("qlsave").addEventListener("click",function(){
+  if(leadBusy)return;
+  var n=document.getElementById("qlname").value.trim(),p=document.getElementById("qlphone").value.replace(/\D/g,""),s=document.getElementById("qlstage").value;
+  if(n.length<2){document.getElementById("qlname").focus();return}
+  if(!/^01\d{9}$/.test(p)){document.getElementById("qlphone").focus();return}
+  var b=this;
+  leadErr("");
+  if(!LEAD_URL){leadErr("الحفظ مش متاح دلوقتي، كلمنا على واتساب ونعملك الخصم.");return}
+  leadBusy=true;b.disabled=true;b.textContent="بنحفظ بياناتك… ⏳";
+  leadPost(n,p,s).then(function(){
+    leadBusy=false;b.disabled=false;b.textContent="احفظ وافتح العجلة 🎡";
+    try{localStorage.setItem("mh-lead",JSON.stringify({n:n,p:p,s:s}))}catch(e){}
+    clearPending();
+    doUnlock();
+    document.getElementById("qlead").hidden=true;
+    document.getElementById("qmsg").textContent="اتفضل يا "+n+"! العجلة اتفتحت لك 🎉";
+    document.getElementById("qwheel").hidden=false;
+  }).catch(function(){
+    leadBusy=false;b.disabled=false;b.textContent="جرّب تاني 🔁";
+    document.getElementById("qwheel").hidden=true;
+    document.getElementById("qlead").hidden=false;
+    leadErr("معلش، بياناتك مااتحفظتش 😕 اتأكد من النت واضغط «جرّب تاني».");
+  });
+});
 var _cm=window.cartMsg;window.cartMsg=function(){var s=_cm?_cm():"";var l=leadSaved();if(l&&l.p)s+="\nبياناتي: "+l.n+" - "+l.p;return s};
 })();</script>
 </body>
