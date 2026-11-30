@@ -128,8 +128,7 @@ function rec(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return nu
 function save(r){try{localStorage.setItem(K,JSON.stringify(r))}catch(e){}}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function mk(p){var ch="23456789ABCDEFGHJKMNPQRSTUVWXYZ",s="";for(var i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return "MH"+p+"-"+s}
-function sfx(r){return r?"
-كود الخصم: "+r.c+" (خصم "+r.p+"%)":""}
+function sfx(r){return r?"\nكود الخصم: "+r.c+" (خصم "+r.p+"%)":""}
 function patchLinks(){var r=rec();if(!r)return;document.querySelectorAll('a[href*="wa.me/'+N+'?text="]').forEach(function(a){var h=a.getAttribute("href");if(h.indexOf("%D9%83%D9%88%D8%AF%20%D8%A7%D9%84%D8%AE%D8%B5%D9%85")>-1)return;var t=decodeURIComponent(h.split("text=")[1]);a.setAttribute("href",h.split("text=")[0]+"text="+encodeURIComponent(t+sfx(r)))})}
 var om=window.cartMsg;
 window.cartMsg=function(){return (om?om():"")+sfx(rec())};
@@ -145,4 +144,4 @@ go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true
 patchLinks();
 })();</script>
 </body>
-</html>
+  </html>
