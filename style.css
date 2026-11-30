@@ -185,3 +185,4 @@ h1{font-size:56px}
 html{color-scheme:light}
 .cat.tile.fol{width:100%;min-width:0;justify-self:stretch}
 .cat.tile .fic{font-size:38px;line-height:1.2}
+.cat.tile:last-child{grid-column:auto}
