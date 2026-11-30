@@ -187,3 +187,5 @@ html{color-scheme:light}
 .cat.tile.fol{width:100%;min-width:0;justify-self:stretch}
 .cat.tile .fic{font-size:38px;line-height:1.2}
 .cat.tile:last-child{grid-column:auto}
+
+.cfree{font-size:14px;font-weight:700;color:#0a6b3a;background:#e8f7ee;border:1px solid #bfe6cf;border-radius:10px;padding:8px 10px;margin:8px 0;text-align:center}.cfree small{display:block;font-weight:400;color:#355;font-size:12px}
