@@ -166,3 +166,6 @@ h1{font-size:56px}
 #cats .cat.tile:nth-child(4n+2){border-top-color:#e8564a}
 #cats .cat.tile:nth-child(4n+3){border-top-color:#2f6fe0}
 #cats .cat.tile:nth-child(4n+4){border-top-color:#1fa35c}
+
+.spin-lock{text-align:center;padding:10px 0}
+.spin-lock-t{font-size:22px;font-weight:800;color:var(--navy);margin:4px 0}
