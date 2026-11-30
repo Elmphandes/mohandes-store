@@ -72,3 +72,6 @@ h1{font-size:56px}
 .offer-in{flex-direction:row;justify-content:space-between;align-items:center}
 .foot{padding-bottom:40px}
 }
+.deliv{font:inherit;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,color .2s,transform .1s}
+.deliv:hover{background:var(--navy);color:#fff}.deliv:active{transform:scale(.97)}.deliv:disabled{opacity:.7;cursor:wait}
+.cat .deliv{margin-top:2px}
