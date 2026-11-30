@@ -186,7 +186,7 @@ if(VIEWS.indexOf(init)>-1||SUB[init]){try{history.replaceState(null,"",location.
 #cfline{font-weight:800;border-top:2px dashed var(--gold);padding-top:8px}
 </style>
 <button type="button" class="spinfab" id="spinbtn" aria-label="لف واكسب">🎡 لف واكسب</button>
-<div class="dlg" id="spindlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="spint"><h3 id="spint">لف واكسب خصم</h3><div class="spin-wrap"><div class="spin-stage"><div class="spin-ptr"></div><canvas id="wheel" width="560" height="560"></canvas><div class="spin-hub">المهندس</div></div><button type="button" class="spin-go" id="spingo">لف العجلة</button><div class="spin-note" id="spinnote" hidden>🎯 عندك لفة إضافية من لعبة الأسئلة!</div><div class="spin-res" id="spinres"></div><p class="spin-terms">لفة واحدة في اليوم لكل جهاز. الكود بيتكتب تلقائي في رسالة الطلب على واتساب، بيستخدم مرة واحدة، والمكتبة بتأكد الكود قبل تطبيق الخصم.</p></div><button type="button" class="dlg-x" id="spinx">إغلاق</button></div></div>
+<div class="dlg" id="spindlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="spint"><h3 id="spint">لف واكسب خصم</h3><div class="spin-wrap"><div class="spin-stage"><div class="spin-ptr"></div><canvas id="wheel" width="560" height="560"></canvas><div class="spin-hub">المهندس</div></div><button type="button" class="spin-go" id="spingo">لف العجلة</button><div class="spin-res" id="spinres"></div><div class="spin-lock" id="spinlock" hidden><p class="spin-lock-t">🔒 العجلة مقفولة</p><p class="qmsg">جاوب على الأسئلة وهات ٩ من ١٠ علشان تفتح العجلة</p><p><button type="button" class="spin-go" id="spintoquiz">🎯 العب الأسئلة</button></p></div><p class="spin-terms">العجلة بتتفتح لما تجيب ٩ من ١٠ في لعبة الأسئلة. لفة واحدة في اليوم لكل جهاز. الكود بيتكتب تلقائي في رسالة الطلب على واتساب، بيستخدم مرة واحدة، والمكتبة بتأكد الكود قبل تطبيق الخصم.</p></div><button type="button" class="dlg-x" id="spinx">إغلاق</button></div></div>
 <script>(function(){
 var K="mh-spin-v1",N="201122273609";
 var dlg=document.getElementById("spindlg"),cv=document.getElementById("wheel"),ctx=cv.getContext("2d"),go=document.getElementById("spingo"),res=document.getElementById("spinres");
@@ -199,8 +199,10 @@ function active(){var r=rec();return r&&r.d===today()?r:null}
 function money(x){return (Math.round(x*100)/100).toString()}
 window.mhDisc=function(base){var r=active();if(!r||!(base>0))return null;var d=Math.round(base*r.p)/100;return{p:r.p,c:r.c,d:money(d),tot:money(base-d)}};
 window.mhCart=function(base){var el=document.getElementById("cdiscline"),el2=document.getElementById("cfline");if(!el||!el2)return;var x=window.mhDisc(base);if(!x){el.hidden=true;el2.hidden=true;return}document.getElementById("cdpct").textContent=x.p;document.getElementById("cdcode").textContent=x.c;document.getElementById("cdval").textContent=x.d;document.getElementById("cdtot").textContent=x.tot;el.hidden=false;el2.hidden=false};
-function bonus(){try{return localStorage.getItem("mh-spin-bonus")}catch(e){return null}}
-function clrBonus(){try{localStorage.removeItem("mh-spin-bonus")}catch(e){}}
+var UK="mh-wheel-unlock";
+function unlock(){try{return localStorage.getItem(UK)}catch(e){return null}}
+function updFab(){var b=document.getElementById("spinbtn");var open=unlock()===today()||active();b.textContent=(open?"🎡 ":"🔒 ")+"لف واكسب"}
+window.mhWheelRefresh=updFab;updFab();
 function mk(p){var ch="23456789ABCDEFGHJKMNPQRSTUVWXYZ",s="";for(var i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return "MH"+p+"-"+s}
 function sfx(r){return r?"\nكود الخصم: "+r.c+" (خصم "+r.p+"%)":""}
 function patchLinks(){var r=active();if(!r)return;document.querySelectorAll('a[href*="wa.me/'+N+'?text="]').forEach(function(a){var h=a.getAttribute("href");if(h.indexOf("%D9%83%D9%88%D8%AF%20%D8%A7%D9%84%D8%AE%D8%B5%D9%85")>-1)return;var t=decodeURIComponent(h.split("text=")[1]);a.setAttribute("href",h.split("text=")[0]+"text="+encodeURIComponent(t+sfx(r)))})}
@@ -211,10 +213,11 @@ function draw(){var n=10,pp=560/2,seg=2*Math.PI/n;ctx.clearRect(0,0,560,560);for
 function show(r){res.style.display="block";res.innerHTML="مبروك! خصم "+r.p+"% 🎉<br>كودك: <b dir=ltr>"+r.c+"</b><br><small>هتلاقي الكود متكتب في رسالة الطلب على واتساب</small>";go.disabled=true}
 function pick(){var t=0,i;for(i=0;i<10;i++)t+=W[i];var x=Math.random()*t;for(i=0;i<10;i++){if(x<W[i])return i+1;x-=W[i]}return 1}
 var rot=0,busy=false;
-document.getElementById("spinbtn").addEventListener("click",function(){draw();var r=rec(),st=r&&r.d===today(),b=bonus()===today();document.getElementById("spinnote").hidden=!(st&&b);if(st&&!b){show(r)}else{res.style.display="none";go.disabled=false}dlg.hidden=false});
+document.getElementById("spinbtn").addEventListener("click",function(){var r=rec(),st=r&&r.d===today(),open=st||unlock()===today();document.getElementById("spinlock").hidden=open;document.querySelector("#spindlg .spin-stage").style.display=open?"":"none";go.style.display=open?"":"none";res.style.display="none";if(open){draw();if(st){show(r)}else{go.disabled=false}}dlg.hidden=false});
 document.getElementById("spinx").addEventListener("click",function(){dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
-go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var p=pick();var rr=rec(),wasSpun=rr&&rr.d===today();var r={d:today(),c:mk(p),p:p};var target=-((p-1)*36+18);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){if(wasSpun)clrBonus();save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
+go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var p=pick();var r={d:today(),c:mk(p),p:p};var target=-((p-1)*36+18);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
+document.getElementById("spintoquiz").addEventListener("click",function(){dlg.hidden=true;document.getElementById("quizbtn").click()});
 patchLinks();
 })();</script>
 
@@ -239,15 +242,14 @@ patchLinks();
 </style>
 <button type="button" class="quizfab" id="quizbtn" aria-label="لعبة الأسئلة">🎯 لعبة الأسئلة</button>
 <div class="dlg" id="quizdlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="quizt"><h3 id="quizt">🎯 لعبة الأسئلة</h3>
-<div id="qstage"><p class="qsub">اختار مرحلتك وجاوب على ١٠ أسئلة. لو جبت ٧ من ١٠ أو أكتر هتكسب لفة إضافية في عجلة الحظ 🎡</p><div class="qstages"><button type="button" class="qstage-btn" data-s="0">ابتدائي</button><button type="button" class="qstage-btn" data-s="1">إعدادي</button><button type="button" class="qstage-btn" data-s="2">ثانوي</button></div></div>
+<div id="qstage"><p class="qsub">اختار مرحلتك وجاوب على ١٠ أسئلة. لو جبت ٩ من ١٠ أو أكتر هتفتح عجلة الحظ وتكسب خصم 🎡</p><div class="qstages"><button type="button" class="qstage-btn" data-s="0">ابتدائي</button><button type="button" class="qstage-btn" data-s="1">إعدادي</button><button type="button" class="qstage-btn" data-s="2">ثانوي</button></div></div>
 <div id="qplay" hidden><div class="qprog" id="qprog"></div><div class="qbar"><div id="qfill"></div></div><p class="qq" id="qq"></p><div class="qopts" id="qopts"></div></div>
 <div id="qresult" hidden><div class="qscore" id="qscore"></div><p class="qmsg" id="qmsg"></p><p><button type="button" class="spin-go" id="qwheel" hidden>🎡 يلا نلف العجلة</button></p><p><button type="button" class="spin-go" id="qagain">العب تاني</button></p></div>
 <button type="button" class="dlg-x" id="quizx">إغلاق</button></div></div>
 <script>(function(){
-var BK="mh-spin-bonus";
+var UK="mh-wheel-unlock";
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
-function setBonus(){try{localStorage.setItem(BK,today())}catch(e){}}
-function gotBonus(){try{return localStorage.getItem(BK)===today()}catch(e){return false}}
+function setUnlock(){try{localStorage.setItem(UK,today())}catch(e){}}
 function ar(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
 var QS=[
 [{q:"كم عدد أيام الأسبوع؟",o:["٥","٦","٧","٨"],a:2},
@@ -286,7 +288,7 @@ function show(s){sStage.hidden=s!==0;sPlay.hidden=s!==1;sRes.hidden=s!==2}
 function start(st){qi=0;score=0;lock=false;opts=QS[st].map(function(q){var idx=[0,1,2,3];for(var i=3;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t}return{q:q.q,o:idx.map(function(k){return q.o[k]}),a:idx.indexOf(q.a)}});show(1);render()}
 function render(){var q=opts[qi];document.getElementById("qprog").textContent="سؤال "+ar(qi+1)+" من "+ar(opts.length);document.getElementById("qfill").style.width=(qi/opts.length*100)+"%";document.getElementById("qq").textContent=q.q;var box=document.getElementById("qopts");box.innerHTML="";q.o.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.className="qopt";b.textContent=t;b.addEventListener("click",function(){answer(i,b)});box.appendChild(b)})}
 function answer(i,btn){if(lock)return;lock=true;var q=opts[qi],kids=document.getElementById("qopts").children;kids[q.a].classList.add("ok");if(i!==q.a)btn.classList.add("bad");else score++;for(var k=0;k<kids.length;k++)kids[k].disabled=true;setTimeout(function(){qi++;lock=false;if(qi<opts.length)render();else finish()},1100)}
-function finish(){show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=7,msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel");if(pass){wb.hidden=false;if(gotBonus()){msg.textContent="ممتاز! نتيجة كبيرة 👏 إنت كسبت اللفة الإضافية بتاعة النهاردة خلاص، افتح العجلة واستخدمها."}else{setBonus();msg.textContent="ممتاز! 👏 كسبت لفة إضافية في عجلة الحظ. يلا جرب حظك!"}}else{wb.hidden=true;msg.textContent="محتاج ٧ من ١٠ على الأقل عشان تكسب اللفة الإضافية. حاول تاني!"}}
+function finish(){show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=9,msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel");if(pass){wb.hidden=false;setUnlock();if(window.mhWheelRefresh)window.mhWheelRefresh();msg.textContent="ممتاز! 👏 فتحت عجلة الحظ. يلا لف واكسب خصمك!"}else{wb.hidden=true;msg.textContent="قربت جداً! 💪 محتاج ٩ من ١٠ عشان تفتح العجلة. حاول تاني، إنت تقدر!"}}
 document.getElementById("quizbtn").addEventListener("click",function(){show(0);dlg.hidden=false});
 document.getElementById("quizx").addEventListener("click",function(){dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
