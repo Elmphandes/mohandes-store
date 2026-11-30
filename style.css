@@ -138,3 +138,11 @@ h1{font-size:56px}
 @media(min-width:768px){.pprice{max-width:520px}}
 
 .pprice .pc2{margin-top:14px}
+.fhead{display:flex;align-items:center;gap:12px;margin:26px 0 6px;flex-wrap:wrap}
+.fhead h3{margin:0;font-size:22px;color:var(--navy)}
+.fback{background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:99px;padding:8px 16px;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
+.fback:hover{background:var(--navy);color:#fff}
+.fempty{background:#fff;border-radius:18px;padding:30px 18px;box-shadow:0 2px 10px rgba(11,31,77,.08);text-align:center}
+.fempty p{margin:4px 0;color:var(--mut);font-size:15px}
+.fwa{display:inline-block;margin-top:14px;background:var(--green);color:#fff;padding:11px 22px;border-radius:99px;font-weight:800;text-decoration:none;font-size:15px}
+.fwa:hover{filter:brightness(1.08)}
