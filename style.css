@@ -119,3 +119,12 @@ h1{font-size:56px}
 .mus.off{background:#6b7280}
 @keyframes musp{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 0 rgba(245,166,35,.6)}50%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 10px rgba(245,166,35,0)}}
 @media(prefers-reduced-motion:reduce){.mus:not(.off){animation:none}}
+
+.psv{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pcard{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(11,31,77,.08);border-top:4px solid var(--gold);display:flex;flex-direction:column;gap:2px}
+.pic{font-size:30px;line-height:1.2}
+.pcard h3{margin:4px 0 0;font-size:18px;color:var(--navy)}
+.pcard p{margin:0;color:var(--mut);font-size:14.5px}
+.pbtn{display:flex;justify-content:center;align-items:center;min-height:52px;font-size:17px}
+.pnote{margin:10px 0 0;color:var(--mut);font-size:14px;text-align:center}
+@media(min-width:768px){.psv{grid-template-columns:repeat(3,minmax(0,1fr))}.pbtn{max-width:360px;margin:0 auto}}
