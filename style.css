@@ -136,3 +136,5 @@ h1{font-size:56px}
 .pprice b{color:var(--green);font-size:17px}
 .pspec{margin:10px 0 0;font-weight:700;color:var(--navy);font-size:14.5px}
 @media(min-width:768px){.pprice{max-width:520px}}
+
+.pprice .pc2{margin-top:14px}
