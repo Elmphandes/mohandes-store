@@ -128,3 +128,11 @@ h1{font-size:56px}
 .pbtn{display:flex;justify-content:center;align-items:center;min-height:52px;font-size:17px}
 .pnote{margin:10px 0 0;color:var(--mut);font-size:14px;text-align:center}
 @media(min-width:768px){.psv{grid-template-columns:repeat(3,minmax(0,1fr))}.pbtn{max-width:360px;margin:0 auto}}
+
+.pprice{background:#fff;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 2px 10px rgba(11,31,77,.08);border-right:5px solid var(--green)}
+.pprice h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
+.pprice ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pprice li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.pprice b{color:var(--green);font-size:17px}
+.pspec{margin:10px 0 0;font-weight:700;color:var(--navy);font-size:14.5px}
+@media(min-width:768px){.pprice{max-width:520px}}
