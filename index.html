@@ -228,8 +228,16 @@ document.addEventListener("visibilitychange",function(){if(muted)return;if(docum
 #cdiscline{color:var(--green);font-weight:700}
 #cfline{font-weight:800;border-top:2px dashed var(--gold);padding-top:8px}
 </style>
-<button type="button" class="spinfab" id="spinbtn" aria-label="لف واكسب">🎡</button>
-<div class="dlg" id="spindlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="spint"><h3 id="spint">لف واكسب خصم</h3><div class="spin-wrap"><div class="spin-stage"><div class="spin-ptr"></div><canvas id="wheel" width="560" height="560"></canvas><div class="spin-hub">المهندس</div></div><button type="button" class="spin-go" id="spingo">لف العجلة</button><div class="spin-res" id="spinres"></div><div class="spin-lock" id="spinlock" hidden><p class="spin-lock-t">🔒 العجلة مقفولة</p><p class="qmsg">جاوب على الأسئلة صح علشان تفتح العجلة 🎡</p><p><button type="button" class="spin-go" id="spintoquiz">🎯 العب الأسئلة</button></p></div><p class="spin-terms">العجلة بتتفتح لما تجاوب على الأسئلة صح في لعبة الأسئلة.  لفة واحدة في اليوم لكل جهاز. الكود بيتكتب تلقائي في رسالة الطلب على واتساب، بيستخدم مرة واحدة، والمكتبة بتأكد الكود قبل تطبيق الخصم.</p></div><button type="button" class="dlg-x" id="spinx">إغلاق</button></div></div>
+<style>.spinfab{width:62px;height:62px;font-size:32px;right:14px;bottom:14px}.quizfab{bottom:86px}
+.spinad{position:fixed;right:86px;bottom:22px;z-index:10;max-width:min(230px,calc(100vw - 110px));background:#fff;color:var(--navy);border:2px solid var(--gold);border-radius:16px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:14px;line-height:1.4;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer;transition:transform .25s,opacity .25s}
+.spinad::after{content:"";position:absolute;right:-9px;top:50%;margin-top:-8px;border-left:9px solid var(--gold);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.fabhide .spinad{transform:translateY(160%);opacity:0;pointer-events:none}
+#spindlg .dlg-box{max-width:520px}
+.spin-ad{margin:0;text-align:center;font-weight:800;font-size:20px;line-height:1.4;color:var(--gold)}
+.spin-stage{width:min(100%,360px);height:auto;aspect-ratio:1/1}
+#wheel{width:100%;height:100%}
+@media(min-width:768px){.spin-stage{width:440px}.spin-ad{font-size:24px}.spinfab{width:70px;height:70px;font-size:36px}.quizfab{bottom:96px}.spinad{right:96px;bottom:26px;font-size:16px;max-width:260px}}</style><button type="button" class="spinfab" id="spinbtn" aria-label="لف واكسب">🎡</button><button type="button" class="spinad" id="spinad">يلا جاوب على الأسئلة علشان تكسب</button>
+<div class="dlg" id="spindlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="spint"><h3 id="spint">لف واكسب خصم</h3><p class="spin-ad">يلا جاوب على الأسئلة علشان تكسب</p><div class="spin-wrap"><div class="spin-stage"><div class="spin-ptr"></div><canvas id="wheel" width="560" height="560"></canvas><div class="spin-hub">المهندس</div></div><button type="button" class="spin-go" id="spingo">لف العجلة</button><div class="spin-res" id="spinres"></div><div class="spin-lock" id="spinlock" hidden><p class="spin-lock-t">🔒 العجلة مقفولة</p><p class="qmsg">جاوب على الأسئلة صح علشان تفتح العجلة 🎡</p><p><button type="button" class="spin-go" id="spintoquiz">🎯 العب الأسئلة</button></p></div><p class="spin-terms">العجلة بتتفتح لما تجاوب على الأسئلة صح في لعبة الأسئلة.  لفة واحدة في اليوم لكل جهاز. الكود بيتكتب تلقائي في رسالة الطلب على واتساب، بيستخدم مرة واحدة، والمكتبة بتأكد الكود قبل تطبيق الخصم.</p></div><button type="button" class="dlg-x" id="spinx">إغلاق</button></div></div>
 <script>(function(){
 var K="mh-spin-v1",N="201122273609";
 var dlg=document.getElementById("spindlg"),cv=document.getElementById("wheel"),ctx=cv.getContext("2d"),go=document.getElementById("spingo"),res=document.getElementById("spinres");
@@ -257,6 +265,7 @@ function show(r){res.style.display="block";res.innerHTML="مبروك! خصم "+r
 function pick(){var t=0,i;for(i=0;i<10;i++)t+=W[i];var x=Math.random()*t;for(i=0;i<10;i++){if(x<W[i])return i+1;x-=W[i]}return 1}
 var rot=0,busy=false;
 document.getElementById("spinbtn").addEventListener("click",function(){var r=rec(),st=r&&r.d===today(),open=st||unlock()===today();document.getElementById("spinlock").hidden=open;document.querySelector("#spindlg .spin-stage").style.display=open?"":"none";go.style.display=open?"":"none";res.style.display="none";if(open){draw();if(st){show(r)}else{go.disabled=false}}dlg.hidden=false});
+document.getElementById("spinad").addEventListener("click",function(){document.getElementById("spinbtn").click()});
 document.getElementById("spinx").addEventListener("click",function(){dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
 go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var p=pick();var r={d:today(),c:mk(p),p:p};var target=-((p-1)*36+18);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
