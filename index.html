@@ -268,7 +268,7 @@ var rot=0,busy=false;
 document.getElementById("spinbtn").addEventListener("click",function(){var r=rec(),st=r&&r.d===today(),open=st||unlock()===today();document.getElementById("spinlock").hidden=open;document.querySelector("#spindlg .spin-stage").style.display=open?"":"none";go.style.display=open?"":"none";res.style.display="none";if(open){draw();if(st){show(r)}else{go.disabled=false}}dlg.hidden=false});
 document.getElementById("spinad").addEventListener("click",function(){document.getElementById("spinbtn").click()});
 document.getElementById("spinx").addEventListener("click",function(){dlg.hidden=true});
-dlg.addEventListener("click",function(e){if(e.target===dlg){stopT();dlg.hidden=true}});
+dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
 go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var p=pick();var r={d:today(),c:mk(p),p:p};var target=-((p-1)*36+18);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
 document.getElementById("spintoquiz").addEventListener("click",function(){dlg.hidden=true;document.getElementById("quizbtn").click()});
 patchLinks();
@@ -437,7 +437,7 @@ function finish(){stopT();show(2);document.getElementById("qscore").textContent=
 document.getElementById("quizbtn").addEventListener("click",function(){if(!leadOk()){openGate();return}if(triedToday()&&localStorage.getItem("mh-wheel-unlock")!==today()){if(pendingLead()){show(2);document.getElementById("qscore").textContent="";document.getElementById("qmsg").textContent="خطوة أخيرة قبل ما تلف العجلة:";document.getElementById("qagain").hidden=true;document.getElementById("qwheel").hidden=true;document.getElementById("qlead").hidden=false;document.getElementById("qlstage").selectedIndex=curStage;}else showRetry();}else show(0);dlg.hidden=false});
 document.getElementById("heroad").addEventListener("click",function(){document.getElementById("quizbtn").click()});
 document.getElementById("quizx").addEventListener("click",function(){stopT();dlg.hidden=true});
-dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
+dlg.addEventListener("click",function(e){if(e.target===dlg){stopT();dlg.hidden=true}});
 document.querySelectorAll(".qstage-btn").forEach(function(b){b.addEventListener("click",function(){start(+b.getAttribute("data-s"))})});
 document.getElementById("qagain").addEventListener("click",function(){if(triedToday())showRetry();else show(0)});
 document.getElementById("qwheel").addEventListener("click",function(){dlg.hidden=true;document.getElementById("spinbtn").click()});
