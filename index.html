@@ -235,7 +235,7 @@ window.mhDisc=function(base){var r=active();if(!r||!(base>0))return null;var d=M
 window.mhCart=function(base){var el=document.getElementById("cdiscline"),el2=document.getElementById("cfline");if(!el||!el2)return;var x=window.mhDisc(base);if(!x){el.hidden=true;el2.hidden=true;return}document.getElementById("cdpct").textContent=x.p;document.getElementById("cdcode").textContent=x.c;document.getElementById("cdval").textContent=x.d;document.getElementById("cdtot").textContent=x.tot;el.hidden=false;el2.hidden=false};
 var UK="mh-wheel-unlock";
 function unlock(){try{return localStorage.getItem(UK)}catch(e){return null}}
-function updFab(){var b=document.getElementById("spinbtn");var open=unlock()===today()||active();b.textContent=(open?"🎡 ":"🔒 ")+"لف واكسب"}
+function updFab(){var b=document.getElementById("spinbtn");var open=unlock()===today()||active();b.textContent=open?"🎡":"🔒"}
 window.mhWheelRefresh=updFab;updFab();
 function mk(p){var ch="23456789ABCDEFGHJKMNPQRSTUVWXYZ",s="";for(var i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return "MH"+p+"-"+s}
 function sfx(r,t){var m=/\n(?:الإجمالي|المجموع قبل الخصم): ([0-9.]+) جنيه/.exec(t),x=m&&window.mhDisc?window.mhDisc(parseFloat(m[1])):null;if(!x)return r?"\nكود الخصم: "+r.c+" (خصم "+r.p+"%)":"";return "\nخصم العجلة "+x.p+"% (كود "+x.c+"): −"+x.d+" جنيه\nالإجمالي بعد الخصم: "+x.tot+" جنيه (للمنتجات، من غير التوصيل)"}
