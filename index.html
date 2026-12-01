@@ -52,6 +52,7 @@
 </div>
 <p class="alt">واتساب وتليفون <bdi dir="ltr"><a href="tel:+201122273609">01122273609</a></bdi> &nbsp;|&nbsp; تليفون <bdi dir="ltr"><a href="tel:+201154322664">01154322664</a></bdi></p>
 </div>
+<button type="button" class="hero-ad" id="heroad">🎡 يلا جاوب ولف عجلة الحظ 🎯</button>
 <div class="hero-img"><img src="hero-kids.svg" alt="أطفال بيذاكروا ويلعبوا ويرسموا بين أدوات مدرسية" width="1200" height="800" fetchpriority="high"></div>
 </div>
 </header>
@@ -280,6 +281,7 @@ patchLinks();
 .qstages{display:flex;flex-direction:column;gap:10px}
 .qstage-btn{background:var(--bg);border:2px solid var(--navy);color:var(--navy);font-family:inherit;font-weight:800;font-size:17px;padding:14px;border-radius:14px;cursor:pointer}
 .qprog{font-weight:700;color:var(--mut);font-size:14px;text-align:center}
+.hero-ad{display:block;width:100%;margin:0 0 12px;padding:14px 12px;border:0;border-radius:16px;background:linear-gradient(90deg,#f5b82e,#ff7a1a);color:#0b1f4d;font-family:inherit;font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:hadp 2.4s ease-in-out infinite}@keyframes hadp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}@media (prefers-reduced-motion:reduce){.hero-ad{animation:none}}
 .qtimer{text-align:center;font-weight:800;color:#0b1f4d;font-size:17px;margin:-4px 0 8px}.qtimer.low{color:#d12b2b}
 .qbar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 12px}
 #qfill{height:100%;width:0;background:var(--gold);transition:width .3s}
@@ -432,6 +434,7 @@ function render(){stopT();tl=30;var tm=document.getElementById("qtimer");if(tm){
 function answer(i,btn){if(lock)return;lock=true;stopT();var q=opts[qi],kids=document.getElementById("qopts").children;kids[q.a].classList.add("ok");if(i!==q.a){btn.classList.add("bad");buzz()}else{score++;celebrate(false)}for(var k=0;k<kids.length;k++)kids[k].disabled=true;setTimeout(function(){qi++;lock=false;if(qi<opts.length)render();else finish()},1100)}
 function finish(){stopT();show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=9;if(pass)celebrate(true);var msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel"),lead=document.getElementById("qlead");lead.hidden=true;if(pass){if(leadOk()){clearPending();doUnlock();wb.hidden=false;msg.textContent="ممتاز! 👏 فتحت عجلة الحظ. يلا لف واكسب خصمك!"}else{wb.hidden=true;msg.textContent="ممتاز! 👏 نتيجة رائعة. خطوة أخيرة قبل ما تلف العجلة:";lead.hidden=false;setPending();leadErr("");document.getElementById("qlstage").selectedIndex=curStage}}else{wb.hidden=true;msg.textContent="حاول بكرة تاني 😊";document.getElementById("qagain").hidden=true}}
 document.getElementById("quizbtn").addEventListener("click",function(){if(!leadOk()){openGate();return}if(triedToday()&&localStorage.getItem("mh-wheel-unlock")!==today()){if(pendingLead()){show(2);document.getElementById("qscore").textContent="";document.getElementById("qmsg").textContent="خطوة أخيرة قبل ما تلف العجلة:";document.getElementById("qagain").hidden=true;document.getElementById("qwheel").hidden=true;document.getElementById("qlead").hidden=false;document.getElementById("qlstage").selectedIndex=curStage;}else showRetry();}else show(0);dlg.hidden=false});
+document.getElementById("heroad").addEventListener("click",function(){document.getElementById("quizbtn").click()});
 document.getElementById("quizx").addEventListener("click",function(){stopT();dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
 document.querySelectorAll(".qstage-btn").forEach(function(b){b.addEventListener("click",function(){start(+b.getAttribute("data-s"))})});
