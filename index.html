@@ -443,4 +443,10 @@ if(n.length<2){document.getElementById("rname").focus();err("اكتب اسمك �
 if(/[0-9\u0660-\u0669]/.test(n)){err("الاسم من غير أرقام لو سمحت.");return}
 if(!stars){err("اختار عدد النجوم.");return}
 if(/(?:[0-9\u0660-\u0669][\s.\-]*){7,}/.test(c)){err("من فضلك شيل أي أرقام تليفون من التعليق.");return}
-busy=true;b.disabled=tru
+busy=true;b.disabled=true;b.textContent="بنبعت رأيك… ⏳";
+var ctl=typeof AbortController!=="undefined"?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},20000):0;
+fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"review",name:n,stars:stars,comment:c}),cache:"no-store",credentials:"omit",redirect:"follow",signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(tm)clearTimeout(tm);var d=null;try{d=JSON.parse(t)}catch(e){}if(!d||d.ok!==true||d.saved!==true){if(d&&d.error==="contact"){var x=new Error("c");x.contact=1;throw x}throw 0}
+busy=false;b.disabled=false;b.textContent="ابعت رأيك";document.getElementById("rname").value="";document.getElementById("rtext").value="";stars=0;paint(0);var o=document.getElementById("rok");o.hidden=false;o.textContent="شكراً ليك يا "+n+"! 💛 رأيك وصلنا وهيظهر بعد ما نراجعه."}).catch(function(x){if(tm)clearTimeout(tm);busy=false;b.disabled=false;b.textContent="جرّب تاني 🔁";err(x&&x.contact?"من فضلك شيل أي أرقام أو روابط من التعليق.":"معلش، رأيك مااتبعتش 😕 اتأكد من النت واضغط «جرّب تاني».")})});
+})();</script>
+</body>
+  </html>
