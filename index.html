@@ -267,7 +267,7 @@ var rot=0,busy=false;
 document.getElementById("spinbtn").addEventListener("click",function(){var r=rec(),st=r&&r.d===today(),open=st||unlock()===today();document.getElementById("spinlock").hidden=open;document.querySelector("#spindlg .spin-stage").style.display=open?"":"none";go.style.display=open?"":"none";res.style.display="none";if(open){draw();if(st){show(r)}else{go.disabled=false}}dlg.hidden=false});
 document.getElementById("spinad").addEventListener("click",function(){document.getElementById("spinbtn").click()});
 document.getElementById("spinx").addEventListener("click",function(){dlg.hidden=true});
-dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
+dlg.addEventListener("click",function(e){if(e.target===dlg){stopT();dlg.hidden=true}});
 go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var p=pick();var r={d:today(),c:mk(p),p:p};var target=-((p-1)*36+18);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
 document.getElementById("spintoquiz").addEventListener("click",function(){dlg.hidden=true;document.getElementById("quizbtn").click()});
 patchLinks();
@@ -280,6 +280,7 @@ patchLinks();
 .qstages{display:flex;flex-direction:column;gap:10px}
 .qstage-btn{background:var(--bg);border:2px solid var(--navy);color:var(--navy);font-family:inherit;font-weight:800;font-size:17px;padding:14px;border-radius:14px;cursor:pointer}
 .qprog{font-weight:700;color:var(--mut);font-size:14px;text-align:center}
+.qtimer{text-align:center;font-weight:800;color:#0b1f4d;font-size:17px;margin:-4px 0 8px}.qtimer.low{color:#d12b2b}
 .qbar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 12px}
 #qfill{height:100%;width:0;background:var(--gold);transition:width .3s}
 .qq{font-weight:800;font-size:18px;text-align:center;color:var(--navy)}
@@ -295,9 +296,9 @@ patchLinks();
 <script>(function(){var y=scrollY||0;addEventListener("scroll",function(){var n=scrollY||0;if(n>140&&n>y+4)document.body.classList.add("fabhide");else if(n<y-4||n<=140)document.body.classList.remove("fabhide");y=n},{passive:true})})();</script>
 <button type="button" class="quizfab" id="quizbtn" aria-label="لعبة الأسئلة">🎯</button>
 <div class="dlg" id="quizdlg" hidden><div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="quizt"><h3 id="quizt">🎯 لعبة الأسئلة</h3>
-<div id="qstage"><p class="qsub">اختار مرحلتك وجاوب على ١٠ أسئلة. لو جاوبت صح هتفتح عجلة الحظ وتكسب خصم 🎡 محاولة واحدة في اليوم، فخلي بالك 😉</p><div class="qstages"><button type="button" class="qstage-btn" data-s="0">ابتدائي</button><button type="button" class="qstage-btn" data-s="1">إعدادي</button><button type="button" class="qstage-btn" data-s="2">ثانوي</button></div></div>
-<div id="qplay" hidden><div class="qprog" id="qprog"></div><div class="qbar"><div id="qfill"></div></div><p class="qq" id="qq"></p><div class="qopts" id="qopts"></div></div>
-<div id="qresult" hidden><div class="qscore" id="qscore"></div><p class="qmsg" id="qmsg"></p><div id="qlead" hidden><input id="qlname" type="text" placeholder="الاسم" autocomplete="name"><input id="qlphone" type="tel" inputmode="numeric" placeholder="رقم الواتساب (01xxxxxxxxx)" dir="ltr" autocomplete="tel"><select id="qlstage"><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option></select><p class="qpriv">نحفظ لك الخصم 🎁 بنستخدم بياناتك بس عشان نسجل الخصم باسمك ونتواصل معاك على واتساب، ومش بنشاركها مع أي حد.</p><p class="qerr" id="qlerr" hidden></p><p><button type="button" class="spin-go" id="qlsave">احفظ وافتح العجلة 🎡</button></p></div><p><button type="button" class="spin-go" id="qwheel" hidden>🎡 يلا نلف العجلة</button></p><p><button type="button" class="spin-go" id="qagain">العب تاني</button></p></div>
+<div id="qstage"><p class="qsub">اختار فئتك وجاوب على ١٠ أسئلة، وكل سؤال ليه ٣٠ ثانية. لو جاوبت صح هتفتح عجلة الحظ وتكسب خصم 🎡 محاولة واحدة في اليوم، فخلي بالك 😉</p><div class="qstages"><button type="button" class="qstage-btn" data-s="0">ابتدائي</button><button type="button" class="qstage-btn" data-s="1">إعدادي</button><button type="button" class="qstage-btn" data-s="2">ثانوي</button><button type="button" class="qstage-btn" data-s="3">أولياء أمور</button><button type="button" class="qstage-btn" data-s="4">جامعي</button></div></div>
+<div id="qplay" hidden><div class="qprog" id="qprog"></div><div class="qbar"><div id="qfill"></div></div><div class="qtimer" id="qtimer" aria-live="off"></div><p class="qq" id="qq"></p><div class="qopts" id="qopts"></div></div>
+<div id="qresult" hidden><div class="qscore" id="qscore"></div><p class="qmsg" id="qmsg"></p><div id="qlead" hidden><input id="qlname" type="text" placeholder="الاسم" autocomplete="name"><input id="qlphone" type="tel" inputmode="numeric" placeholder="رقم الواتساب (01xxxxxxxxx)" dir="ltr" autocomplete="tel"><select id="qlstage"><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>أولياء أمور</option><option>جامعي</option></select><p class="qpriv">نحفظ لك الخصم 🎁 بنستخدم بياناتك بس عشان نسجل الخصم باسمك ونتواصل معاك على واتساب، ومش بنشاركها مع أي حد.</p><p class="qerr" id="qlerr" hidden></p><p><button type="button" class="spin-go" id="qlsave">احفظ وافتح العجلة 🎡</button></p></div><p><button type="button" class="spin-go" id="qwheel" hidden>🎡 يلا نلف العجلة</button></p><p><button type="button" class="spin-go" id="qagain">العب تاني</button></p></div>
 <button type="button" class="dlg-x" id="quizx">إغلاق</button></div></div>
 <script>(function(){
 var UK="mh-wheel-unlock";
@@ -324,7 +325,13 @@ var QS=[
 {q:"مضاد كلمة كبير؟",o:["طويل", "صغير", "سمين", "قوي"],a:1},
 {q:"كم عدد أرجل القطة؟",o:["٢", "٣", "٤", "٦"],a:2},
 {q:"٢ × ٣ = كام؟",o:["٥", "٦", "٧", "٨"],a:1},
-{q:"أنهي شهر بيصوم فيه المسلمين؟",o:["شعبان", "رمضان", "محرم", "رجب"],a:1}],
+{q:"أنهي شهر بيصوم فيه المسلمين؟",o:["شعبان", "رمضان", "محرم", "رجب"],a:1},
+{q:"٧ × ٨ = ؟",o:["٥٤", "٥٦", "٥٨", "٦٤"],a:1},
+{q:"كم ساعة في اليوم؟",o:["١٢", "٢٤", "٣٠", "٦٠"],a:1},
+{q:"الكوكب الأحمر اسمه؟",o:["الزهرة", "المريخ", "زحل", "عطارد"],a:1},
+{q:"أنهي حيوان بيبيض؟",o:["البقرة", "القطة", "الدجاجة", "الأسد"],a:2},
+{q:"كلمة Cat معناها؟",o:["كلب", "قطة", "حصان", "عصفور"],a:1},
+{q:"كم لون في قوس قزح؟",o:["٥", "٦", "٧", "٨"],a:2}],
 [{q:"١٢ × ٣ = كام؟",o:["٣٣","٣٥","٣٦","٣٩"],a:2},
 {q:"أكبر كوكب في المجموعة الشمسية؟",o:["الأرض","المريخ","المشتري","زحل"],a:2},
 {q:"مضاد كلمة النور؟",o:["الضوء","الظلام","الصباح","القمر"],a:1},
@@ -344,7 +351,13 @@ var QS=[
 {q:"٢٥ + ٣٧ = كام؟",o:["٥٢", "٦٢", "٦٧", "٧٢"],a:1},
 {q:"أنهي كوكب أقرب للشمس؟",o:["الزهرة", "الأرض", "عطارد", "المريخ"],a:2},
 {q:"كم ضلع للمثلث؟",o:["٢", "٣", "٤", "٥"],a:1},
-{q:"إيه عاصمة فرنسا؟",o:["لندن", "باريس", "روما", "مدريد"],a:1}],
+{q:"إيه عاصمة فرنسا؟",o:["لندن", "باريس", "روما", "مدريد"],a:1},
+{q:"مساحة مستطيل طوله ٨ وعرضه ٥؟",o:["١٣", "٢٦", "٤٠", "٤٥"],a:2},
+{q:"الماء بيغلي عند كام درجة مئوية؟",o:["٥٠", "٨٠", "١٠٠", "١٢٠"],a:2},
+{q:"عاصمة فرنسا؟",o:["لندن", "روما", "مدريد", "باريس"],a:3},
+{q:"العضو اللي بيضخ الدم؟",o:["الرئة", "القلب", "الكبد", "المعدة"],a:1},
+{q:"أكبر محيط في العالم؟",o:["الأطلسي", "الهندي", "الهادي", "المتجمد الشمالي"],a:2},
+{q:"جمع كلمة كتاب؟",o:["كتابين", "كتب", "كتّاب", "كاتبون"],a:1}],
 [{q:"إيه الصيغة الكيميائية للمية؟",o:["CO2","H2O","O2","NaCl"],a:1},
 {q:"الجذر التربيعي لـ ٨١؟",o:["٧","٨","٩","١١"],a:2},
 {q:"أسرع حيوان بري في العالم؟",o:["الأسد","الحصان","الفهد","الغزال"],a:2},
@@ -364,7 +377,33 @@ var QS=[
 {q:"سرعة الضوء تقريبًا؟",o:["٣٠٠٠٠٠ كم/ث", "٣٠٠٠ كم/ث", "٣٠٠ كم/ث", "٣٠ كم/ث"],a:0},
 {q:"درجة غليان المية بالسيليزيوس؟",o:["٥٠", "٨٠", "١٠٠", "١٢٠"],a:2},
 {q:"إيه القوة اللي بتشد الأجسام لسطح الأرض؟",o:["الاحتكاك", "الجاذبية", "المغناطيسية", "الطفو"],a:1},
-{q:"١٢٠ ÷ ٨ = كام؟",o:["١٢", "١٤", "١٥", "١٦"],a:2}]];
+{q:"١٢٠ ÷ ٨ = كام؟",o:["١٢", "١٤", "١٥", "١٦"],a:2},
+{q:"الصيغة الكيميائية للماء؟",o:["CO2", "H2O", "O2", "NaCl"],a:1},
+{q:"الجذر التربيعي لـ ١٤٤؟",o:["١٢", "١٤", "١٦", "٢٤"],a:0},
+{q:"مين مؤلف كتاب \"الأيام\"؟",o:["نجيب محفوظ", "العقاد", "طه حسين", "توفيق الحكيم"],a:2},
+{q:"أقرب كوكب للشمس؟",o:["الزهرة", "عطارد", "الأرض", "المريخ"],a:1},
+{q:"قامت ثورة ٢٣ يوليو سنة؟",o:["١٩٣٦", "١٩٥٢", "١٩٦٧", "١٩٧٣"],a:1},
+{q:"رمز عنصر الذهب؟",o:["Ag", "Au", "Fe", "Go"],a:1}],
+[{q:"أسرع حيوان بري؟",o:["الأسد", "الحصان", "الفهد", "الغزال"],a:2},
+{q:"أكبر حيوان في العالم؟",o:["الفيل", "الحوت الأزرق", "القرش", "الزرافة"],a:1},
+{q:"سفينة الصحراء؟",o:["الحصان", "الجمل", "الحمار", "الغزال"],a:1},
+{q:"الدلفين من؟",o:["الأسماك", "الثدييات", "الزواحف", "الطيور"],a:1},
+{q:"كم قلب للأخطبوط؟",o:["١", "٢", "٣", "٤"],a:2},
+{q:"عاصمة اليابان؟",o:["بكين", "سيول", "طوكيو", "بانكوك"],a:2},
+{q:"مين رسم الموناليزا؟",o:["بيكاسو", "دا فينشي", "فان جوخ", "دالي"],a:1},
+{q:"أول دورة أولمبية حديثة اتقامت في؟",o:["باريس", "أثينا", "لندن", "روما"],a:1},
+{q:"كم لاعب في فريق كرة القدم داخل الملعب؟",o:["٩", "١٠", "١١", "١٢"],a:2},
+{q:"مين الأديب المصري الحاصل على نوبل ١٩٨٨؟",o:["طه حسين", "نجيب محفوظ", "توفيق الحكيم", "يوسف إدريس"],a:1}],
+[{q:"أطول حيوان في العالم؟",o:["الفيل", "الزرافة", "الجمل", "الحصان"],a:1},
+{q:"الثديي الوحيد اللي بيطير؟",o:["الخفاش", "البومة", "النسر", "الببغاء"],a:0},
+{q:"كم رجل للعنكبوت؟",o:["٦", "٨", "١٠", "١٢"],a:1},
+{q:"أكبر طائر مبيطيرش؟",o:["البطريق", "النعامة", "الكيوي", "الدجاجة"],a:1},
+{q:"مين رسم \"ليلة النجوم\"؟",o:["مونيه", "دالي", "فان جوخ", "بيكاسو"],a:2},
+{q:"مين فاز بكأس العالم ٢٠٢٢؟",o:["فرنسا", "البرازيل", "الأرجنتين", "كرواتيا"],a:2},
+{q:"أكبر قارة في العالم مساحة؟",o:["أفريقيا", "آسيا", "أوروبا", "أمريكا الشمالية"],a:1},
+{q:"مين لقبها \"كوكب الشرق\"؟",o:["فيروز", "أسمهان", "أم كلثوم", "ليلى مراد"],a:2},
+{q:"بطولة ويمبلدون في أنهي رياضة؟",o:["الجولف", "التنس", "الكريكيت", "السلة"],a:1},
+{q:"مين رسم لوحة \"غيرنيكا\"؟",o:["بيكاسو", "دالي", "ماتيس", "مونيه"],a:0}]];
 var dlg=document.getElementById("quizdlg"),sStage=document.getElementById("qstage"),sPlay=document.getElementById("qplay"),sRes=document.getElementById("qresult");
 var qi=0,score=0,lock=false,opts=[],curStage=0;
 var LEAD_URL="https://script.google.com/macros/s/AKfycbwXILHr5PwgpkW7oVv8V0_l5j7bSs68f9fR6ziW_YFowFRQgR95EOrUS9NZrlPekipdQg/exec";
@@ -386,11 +425,14 @@ function confetti(big){try{if(window.matchMedia&&matchMedia("(prefers-reduced-mo
 function buzz(){try{var C=window.AudioContext||window.webkitAudioContext;if(C){if(!AC)AC=new C();if(AC.state==="suspended")AC.resume();tone(196,0,0.18,"sawtooth",0.14);tone(147,0.2,0.32,"sawtooth",0.14);tone(110,0.2,0.32,"square",0.05)}var p=document.getElementById("qplay");if(p&&p.animate){if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))p.animate([{transform:"translateX(0)"},{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(-4px)"},{transform:"translateX(0)"}],{duration:450,easing:"ease-in-out"});var f=document.createElement("div");f.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;background:rgba(220,38,38,.22)";document.body.appendChild(f);f.animate([{opacity:1},{opacity:0}],{duration:500,fill:"forwards"});setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},600)}}catch(e){}}
 function celebrate(big){cheer(big);confetti(big)}
 function start(st){if(!leadOk()){openGate();return}markTried();document.getElementById("qagain").hidden=false;curStage=st;qi=0;score=0;lock=false;opts=pick10(QS[st]).map(function(q){var idx=[0,1,2,3];for(var i=3;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t}return{q:q.q,o:idx.map(function(k){return q.o[k]}),a:idx.indexOf(q.a)}});show(1);render()}
-function render(){var q=opts[qi];document.getElementById("qprog").textContent="سؤال "+ar(qi+1)+" من "+ar(opts.length);document.getElementById("qfill").style.width=(qi/opts.length*100)+"%";document.getElementById("qq").textContent=q.q;var box=document.getElementById("qopts");box.innerHTML="";q.o.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.className="qopt";b.textContent=t;b.addEventListener("click",function(){answer(i,b)});box.appendChild(b)})}
-function answer(i,btn){if(lock)return;lock=true;var q=opts[qi],kids=document.getElementById("qopts").children;kids[q.a].classList.add("ok");if(i!==q.a){btn.classList.add("bad");buzz()}else{score++;celebrate(false)}for(var k=0;k<kids.length;k++)kids[k].disabled=true;setTimeout(function(){qi++;lock=false;if(qi<opts.length)render();else finish()},1100)}
-function finish(){show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=9;if(pass)celebrate(true);var msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel"),lead=document.getElementById("qlead");lead.hidden=true;if(pass){if(leadOk()){clearPending();doUnlock();wb.hidden=false;msg.textContent="ممتاز! 👏 فتحت عجلة الحظ. يلا لف واكسب خصمك!"}else{wb.hidden=true;msg.textContent="ممتاز! 👏 نتيجة رائعة. خطوة أخيرة قبل ما تلف العجلة:";lead.hidden=false;setPending();leadErr("");document.getElementById("qlstage").selectedIndex=curStage}}else{wb.hidden=true;msg.textContent="حاول بكرة تاني 😊";document.getElementById("qagain").hidden=true}}
+var TT=null,tl=30;function stopT(){if(TT){clearInterval(TT);TT=null}}
+function tick(){tl--;var t=document.getElementById("qtimer");if(t){t.textContent="⏱ "+ar(Math.max(tl,0))+" ثانية";t.className="qtimer"+(tl<=10?" low":"")}if(tl<=0){stopT();timeUp()}}
+function timeUp(){if(lock)return;lock=true;var q=opts[qi],kids=document.getElementById("qopts").children;kids[q.a].classList.add("ok");buzz();for(var k=0;k<kids.length;k++)kids[k].disabled=true;setTimeout(function(){qi++;lock=false;if(qi<opts.length)render();else finish()},1400)}
+function render(){stopT();tl=30;var tm=document.getElementById("qtimer");if(tm){tm.textContent="⏱ "+ar(30)+" ثانية";tm.className="qtimer"}TT=setInterval(tick,1000);var q=opts[qi];document.getElementById("qprog").textContent="سؤال "+ar(qi+1)+" من "+ar(opts.length);document.getElementById("qfill").style.width=(qi/opts.length*100)+"%";document.getElementById("qq").textContent=q.q;var box=document.getElementById("qopts");box.innerHTML="";q.o.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.className="qopt";b.textContent=t;b.addEventListener("click",function(){answer(i,b)});box.appendChild(b)})}
+function answer(i,btn){if(lock)return;lock=true;stopT();var q=opts[qi],kids=document.getElementById("qopts").children;kids[q.a].classList.add("ok");if(i!==q.a){btn.classList.add("bad");buzz()}else{score++;celebrate(false)}for(var k=0;k<kids.length;k++)kids[k].disabled=true;setTimeout(function(){qi++;lock=false;if(qi<opts.length)render();else finish()},1100)}
+function finish(){stopT();show(2);document.getElementById("qscore").textContent=ar(score)+" / "+ar(opts.length);var pass=score>=9;if(pass)celebrate(true);var msg=document.getElementById("qmsg"),wb=document.getElementById("qwheel"),lead=document.getElementById("qlead");lead.hidden=true;if(pass){if(leadOk()){clearPending();doUnlock();wb.hidden=false;msg.textContent="ممتاز! 👏 فتحت عجلة الحظ. يلا لف واكسب خصمك!"}else{wb.hidden=true;msg.textContent="ممتاز! 👏 نتيجة رائعة. خطوة أخيرة قبل ما تلف العجلة:";lead.hidden=false;setPending();leadErr("");document.getElementById("qlstage").selectedIndex=curStage}}else{wb.hidden=true;msg.textContent="حاول بكرة تاني 😊";document.getElementById("qagain").hidden=true}}
 document.getElementById("quizbtn").addEventListener("click",function(){if(!leadOk()){openGate();return}if(triedToday()&&localStorage.getItem("mh-wheel-unlock")!==today()){if(pendingLead()){show(2);document.getElementById("qscore").textContent="";document.getElementById("qmsg").textContent="خطوة أخيرة قبل ما تلف العجلة:";document.getElementById("qagain").hidden=true;document.getElementById("qwheel").hidden=true;document.getElementById("qlead").hidden=false;document.getElementById("qlstage").selectedIndex=curStage;}else showRetry();}else show(0);dlg.hidden=false});
-document.getElementById("quizx").addEventListener("click",function(){dlg.hidden=true});
+document.getElementById("quizx").addEventListener("click",function(){stopT();dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
 document.querySelectorAll(".qstage-btn").forEach(function(b){b.addEventListener("click",function(){start(+b.getAttribute("data-s"))})});
 document.getElementById("qagain").addEventListener("click",function(){if(triedToday())showRetry();else show(0)});
