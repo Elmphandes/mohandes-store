@@ -172,7 +172,9 @@ var subPanels=[].slice.call(document.querySelectorAll(".folderpanel"));
 function each(sel,fn){[].slice.call(document.querySelectorAll(sel)).forEach(fn)}
 function openSub(id){subPanels.forEach(function(p){p.hidden=p.id!==id})}
 function closeSubs(){subPanels.forEach(function(p){p.hidden=true})}
+function trk(n){var q=function(){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:n,title:n,event:true})}catch(_){}};if(window.goatcounter&&window.goatcounter.count)q();else window.addEventListener("load",q)}
 function openView(v,sub){
+  if(VIEWS.indexOf(v)>-1)trk("section-"+(sub&&SUB[sub]?SUB[sub]:v));
   each("header.hero,footer,.offer,#cats,#reviews,#where",function(n){n.style.display="none"});
   VIEWS.forEach(function(x){var el=document.getElementById(x);if(el)el.hidden=x!==v});
   if(v==="books"){if(sub)openSub(sub);else closeSubs()}else closeSubs();
