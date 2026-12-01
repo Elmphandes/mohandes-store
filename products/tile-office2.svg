@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" viewBox="0 0 360 300">
+<defs>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f2b73c"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fdcf0" stop-opacity=".95"/><stop offset="1" stop-color="#4fb3d9" stop-opacity=".95"/></linearGradient>
+<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset=".5" stop-color="#f0502e"/><stop offset="1" stop-color="#c93a1c"/></linearGradient>
+</defs>
+<g transform="translate(30 215) rotate(-8)">
+<rect width="270" height="46" rx="5" fill="url(#r)" stroke="#d99a1e" stroke-width="2"/>
+<g stroke="#7a5a10" stroke-width="2"><path d="M20 0v14M40 0v9M60 0v14M80 0v9M100 0v14M120 0v9M140 0v14M160 0v9M180 0v14M200 0v9M220 0v14M240 0v9"/></g>
+</g>
+<g transform="translate(40 40)">
+<path d="M0 150 L0 0 L130 150 Z" fill="url(#t)" stroke="#2c8db5" stroke-width="3" stroke-linejoin="round"/>
+<path d="M22 126 L22 62 L76 126 Z" fill="#fff" fill-opacity=".55" stroke="#2c8db5" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g transform="translate(300 20) rotate(32)">
+<rect x="-17" y="0" width="34" height="190" fill="url(#p)"/>
+<rect x="-17" y="0" width="9" height="190" fill="#fff" fill-opacity=".25"/>
+<rect x="-17" y="-22" width="34" height="22" rx="4" fill="#f4a6b0"/>
+<rect x="-17" y="-2" width="34" height="9" fill="#c9ced3"/>
+<path d="M-17 190 L17 190 L0 232 Z" fill="#f1d3a6"/>
+<path d="M-6 213 L6 213 L0 232 Z" fill="#3a3a3a"/>
+</g>
+</svg>
