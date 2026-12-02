@@ -161,7 +161,7 @@ function doEnter(){
   if(v.length<4){msg("gmsg","اكتب الرقم السري",false);return}
   msg("gmsg","جاري التحقق…",true);
   K=v;
-  post({kind:"stats"}).then(function(r){return r.json()}).then(function(d){
+  post({kind:"stats"}).then(function(d){
     if(d.ok){sessionStorage.setItem("mh-adm",v);$("gate").hidden=true;$("app").hidden=false;loadItems()}
     else{msg("gmsg","الرقم غلط",false)}
   }).catch(function(){msg("gmsg","مفيش نت، جرب تاني",false)});
@@ -181,7 +181,7 @@ function doAdd(){
 function rows(t,rows){if(!rows.length)return "";var h="<p class='stat'><b>"+t+" ("+rows.length+")</b></p><table>";rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+String(c).replace(/</g,"&lt;")+"</td>"}).join("")+"</tr>"});return h+"</table>"}
 function loadStats(){
   $("st-body").textContent="جاري التحميل…";
-  post({kind:"stats"}).then(function(r){return r.json()}).then(function(d){
+  post({kind:"stats"}).then(function(d){
     if(!d.ok){$("st-body").textContent="خطأ في التحميل";return}
     $("st-date").textContent="("+d.date+")";
     var h="";
@@ -192,7 +192,7 @@ function loadStats(){
     $("st-body").innerHTML=h;
   }).catch(function(){$("st-body").textContent="مفيش نت"});
 }
-if(K){post({kind:"stats"}).then(function(r){return r.json()}).then(function(d){if(d.ok){$("gate").hidden=true;$("app").hidden=false;loadItems()}else sessionStorage.removeItem("mh-adm")}).catch(function(){})}
+if(K){post({kind:"stats"}).then(function(d){if(d.ok){$("gate").hidden=true;$("app").hidden=false;loadItems()}else sessionStorage.removeItem("mh-adm")}).catch(function(){})}
 </script>
 </body>
 </html>
