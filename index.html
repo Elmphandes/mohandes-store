@@ -248,7 +248,7 @@ document.addEventListener("visibilitychange",function(){if(muted)return;if(docum
 <script>(function(){
 var K="mh-spin-v1",N="201122273609";
 var dlg=document.getElementById("spindlg"),cv=document.getElementById("wheel"),ctx=cv.getContext("2d"),go=document.getElementById("spingo"),res=document.getElementById("spinres");
-var W=[20,18,16,14,12,9,6,3,1,1];
+var W=[19,18,16,14,12,9,6,3,1,1,1],PV=[1,2,3,4,5,6,7,8,9,10,15],NS=11,SA=360/NS;
 var COLS=["#0b1f4d","#f5b82e","#128c4a","#e02f6f","#1b3f94"];
 function rec(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}}
 function save(r){try{localStorage.setItem(K,JSON.stringify(r))}catch(e){}}
@@ -267,15 +267,15 @@ function patchLinks(){var r=active();if(!r)return;document.querySelectorAll('a[h
 var om=window.cartMsg;
 window.cartMsg=function(){return om?om():""};
 document.addEventListener("click",function(e){var x=e.target;if(!x.closest)return;if(x.closest("#cwa")){if(window.cartEmpty&&window.cartEmpty())return;e.stopImmediatePropagation();e.preventDefault();location.href="https://wa.me/"+N+"?text="+encodeURIComponent(window.cartMsg())}},true);
-function draw(){var n=10,pp=560/2,seg=2*Math.PI/n;ctx.clearRect(0,0,560,560);for(var i=0;i<n;i++){var a0=-Math.PI/2+i*seg,a1=a0+seg;ctx.beginPath();ctx.moveTo(pp,pp);ctx.arc(pp,pp,pp-6,a0,a1);ctx.closePath();ctx.fillStyle=COLS[i%COLS.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();ctx.save();ctx.translate(pp,pp);var mid=a0+seg/2,flip=Math.cos(mid)<0;ctx.rotate(flip?mid+Math.PI:mid);ctx.direction="ltr";ctx.textAlign=flip?"left":"right";ctx.fillStyle="#fff";ctx.font="800 34px sans-serif";ctx.fillText((i+1)+"%",flip?-(pp-26):pp-26,12);ctx.restore()}}
+function draw(){var n=NS,pp=560/2,seg=2*Math.PI/n;ctx.clearRect(0,0,560,560);for(var i=0;i<n;i++){var a0=-Math.PI/2+i*seg,a1=a0+seg;ctx.beginPath();ctx.moveTo(pp,pp);ctx.arc(pp,pp,pp-6,a0,a1);ctx.closePath();ctx.fillStyle=i===10?"#7b3fe4":COLS[i%COLS.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();ctx.save();ctx.translate(pp,pp);var mid=a0+seg/2,flip=Math.cos(mid)<0;ctx.rotate(flip?mid+Math.PI:mid);ctx.direction="ltr";ctx.textAlign=flip?"left":"right";ctx.fillStyle="#fff";ctx.font="800 34px sans-serif";ctx.fillText(PV[i]+"%",flip?-(pp-26):pp-26,12);ctx.restore()}}
 function show(r){res.style.display="block";res.innerHTML="مبروك! خصم "+r.p+"% 🎉<br>كودك: <b dir=ltr>"+r.c+"</b><br><small>هتلاقي الكود متكتب في رسالة الطلب على واتساب</small>";go.disabled=true}
-function pick(){var t=0,i;for(i=0;i<10;i++)t+=W[i];var x=Math.random()*t;for(i=0;i<10;i++){if(x<W[i])return i+1;x-=W[i]}return 1}
+function pick(){var t=0,i;for(i=0;i<NS;i++)t+=W[i];var x=Math.random()*t;for(i=0;i<NS;i++){if(x<W[i])return i;x-=W[i]}return 0}
 var rot=0,busy=false;
 document.getElementById("spinbtn").addEventListener("click",function(){var r=rec(),st=r&&r.d===today(),open=st||unlock()===today();document.getElementById("spinlock").hidden=open;document.querySelector("#spindlg .spin-stage").style.display=open?"":"none";go.style.display=open?"":"none";res.style.display="none";if(open){draw();if(st){show(r)}else{go.disabled=false}}dlg.hidden=false});
 document.getElementById("spinad").addEventListener("click",function(){document.getElementById("spinbtn").click()});
 document.getElementById("spinx").addEventListener("click",function(){dlg.hidden=true});
 dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.hidden=true});
-go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var p=pick();var r={d:today(),c:mk(p),p:p};var target=-((p-1)*36+18);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
+go.addEventListener("click",function(){if(busy)return;busy=true;go.disabled=true;var ix=pick(),p=PV[ix];var r={d:today(),c:mk(p),p:p};var target=-(ix*SA+SA/2);var cur=rot%360;var delta=((target-cur)%360+360)%360;rot=rot+360*6+delta;cv.style.transform="rotate("+rot+"deg)";setTimeout(function(){save(r);show(r);patchLinks();var ct=parseFloat(document.getElementById("ct").textContent)||0;if(window.mhCart)window.mhCart(ct);busy=false},4900)});
 document.getElementById("spintoquiz").addEventListener("click",function(){dlg.hidden=true;document.getElementById("quizbtn").click()});
 patchLinks();
 })();</script>
