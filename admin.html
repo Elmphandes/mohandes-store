@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم - مكتبة المهندس</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,Arial,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;padding:16px}
+.wrap{max-width:560px;margin:0 auto}
+h1{color:#fbbf24;font-size:20px;margin:10px 0 4px;text-align:center}
+.sub{color:#94a3b8;font-size:13px;text-align:center;margin-bottom:18px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:14px}
+input,select{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #475569;background:#0f172a;color:#e2e8f0;font-size:16px;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:#38bdf8}
+button{cursor:pointer;font-family:inherit}
+.btn{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#0284c7,#38bdf8);color:#082f49;font-weight:700;font-size:16px;margin-top:10px}
+.btn:disabled{opacity:.5}
+.lbl{font-size:13px;color:#94a3b8;margin:10px 0 5px;display:block}
+.msg{font-size:14px;margin-top:10px;min-height:20px;text-align:center}
+.ok{color:#4ade80}.err{color:#f87171}
+.row{display:flex;gap:8px;align-items:center;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:8px;flex-wrap:wrap}
+.row .nm{flex:1;min-width:120px;font-size:14px}
+.row .pr{color:#fbbf24;font-size:13px;white-space:nowrap}
+.row input{width:90px;padding:7px 10px;font-size:14px}
+.sbtn{padding:7px 12px;border:none;border-radius:10px;background:#0369a1;color:#fff;font-size:13px}
+.hbtn{padding:7px 12px;border:none;border-radius:10px;background:#7f1d1d;color:#fecaca;font-size:13px}
+.hbtn.un{background:#334155;color:#cbd5e1}
+.hiddenrow{opacity:.45}
+h2{font-size:16px;color:#7dd3fc;margin-bottom:10px}
+.stat{font-size:13px;line-height:2}
+.stat b{color:#fbbf24}
+table{width:100%;font-size:12px;border-collapse:collapse;margin-top:6px}
+td,th{padding:5px 6px;border-bottom:1px solid #334155;text-align:right}
+th{color:#7dd3fc}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#94a3b8;font-size:14px}
+.tab.on{background:#0c4a6e;color:#7dd3fc;border-color:#0369a1}
+.pane{display:none}.pane.on{display:block}
+code{background:#0f172a;padding:2px 6px;border-radius:6px;font-size:12px;color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🛠️ لوحة تحكم مكتبة المهندس</h1>
+<p class="sub">تعديل الأسعار والمنتجات - التغييرات تظهر على الموقع خلال دقيقة</p>
+
+<div class="card" id="gate">
+<label class="lbl">الرقم السري (PIN)</label>
+<input id="pin" type="password" inputmode="numeric" placeholder="••••••">
+<button class="btn" id="enter">دخول</button>
+<div class="msg" id="gmsg"></div>
+</div>
+
+<div id="app" hidden>
+<div class="tabs">
+<button class="tab on" data-t="products">المنتجات</button>
+<button class="tab" data-t="add">إضافة منتج</button>
+<button class="tab" data-t="stats">إحصائيات النهاردة</button>
+</div>
+
+<div class="pane on" id="p-products">
+<div class="card">
+<label class="lbl">ابحث بالاسم أو الكود</label>
+<input id="q" placeholder="مثال: القمة رياضيات أو 1486">
+<div id="list" style="margin-top:12px"></div>
+</div>
+</div>
+
+<div class="pane" id="p-add">
+<div class="card">
+<label class="lbl">القسم</label>
+<select id="a-sec">
+<option value="toys">الألعاب</option>
+<option value="stationery">الكشاكيل والدفاتر</option>
+<option value="office">الأدوات المكتبية</option>
+<option value="books-foundation">كتب التأسيس</option>
+<option value="books-primary">كتب ابتدائي</option>
+<option value="books-prep">كتب إعدادي</option>
+<option value="books-thanaweya">كتب ثانوية عامة</option>
+<option value="gifts">الهدايا</option>
+</select>
+<label class="lbl">اسم المنتج</label>
+<input id="a-name" maxlength="60" placeholder="اسم واضح ومختصر">
+<label class="lbl">السعر (جنيه)</label>
+<input id="a-price" type="number" min="1" inputmode="decimal" placeholder="0">
+<button class="btn" id="a-go">إضافة المنتج</button>
+<div class="msg" id="a-msg"></div>
+<p class="stat" style="margin-top:8px;color:#94a3b8">ملحوظة: المنتج الجديد يظهر في القسم ببطاقة إيموجي مؤقتة (🧸) لحد ما تتعمله صورة.</p>
+</div>
+</div>
+
+<div class="pane" id="p-stats">
+<div class="card">
+<h2>إحصائيات النهاردة <span id="st-date"></span></h2>
+<div class="stat" id="st-body">جاري التحميل…</div>
+<button class="btn" id="st-ref" style="background:#334155;color:#e2e8f0">تحديث</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+var U="https://script.google.com/macros/s/AKfycbwXILHr5PwgpkW7oVv8V0_l5j7bSs68f9fR6ziW_YFowFRQgR95EOrUS9NZrlPekipdQg/exec";
+var K=sessionStorage.getItem("mh-adm")||"";
+function $(id){return document.getElementById(id)}
+function msg(id,t,ok){var e=$(id);e.textContent=t;e.className="msg "+(ok?"ok":"err")}
+function post(d){d.k=K;var b=Object.keys(d).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(d[k])}).join("&");return fetch(U,{method:"POST",body:b}).then(function(r){return r.json()})}
+var ITEMS=[];
+function loadItems(){
+  fetch("index.html",{cache:"no-store"}).then(function(r){return r.text()}).then(function(h){
+    var doc=new DOMParser().parseFromString(h,"text/html");
+    ITEMS=[].slice.call(doc.querySelectorAll(".book>.add[data-c]")).map(function(b){
+      var li=b.closest("li");
+      var t=li.querySelector(".title");
+      return {c:b.getAttribute("data-c"),n:t?t.textContent.trim():(b.getAttribute("data-n")||""),p:b.getAttribute("data-p")};
+    });
+    render("");
+  }).catch(function(){render("")});
+}
+function render(q){
+  var L=$("list");q=(q||"").trim();
+  var m=ITEMS.filter(function(x){return !q||x.n.indexOf(q)>-1||x.c.indexOf(q)>-1}).slice(0,40);
+  if(!m.length){L.innerHTML='<div class="stat">لا نتائج. اكتب اسم أو كود منتج.</div>';return}
+  L.innerHTML=m.map(function(x,i){
+    return '<div class="row" data-c="'+x.c+'"><span class="nm">'+x.n.replace(/</g,"&lt;")+'<br><code>'+x.c+'</code></span><span class="pr">'+x.p+' ج</span><input type="number" min="0" placeholder="سعر جديد" data-f="p"><button class="sbtn" data-f="s">حفظ السعر</button><button class="hbtn" data-f="h">إخفاء</button></div>';
+  }).join("");
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="enter"){doEnter();return}
+  if(b.classList.contains("tab")){
+    document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t===b)});
+    document.querySelectorAll(".pane").forEach(function(p){p.classList.toggle("on",p.id==="p-"+b.getAttribute("data-t"))});
+    if(b.getAttribute("data-t")==="stats")loadStats();return}
+  if(b.id==="q")return;
+  if(b.id==="a-go"){doAdd();return}
+  if(b.id==="st-ref"){loadStats();return}
+  var row=b.closest(".row");if(!row)return;
+  var c=row.getAttribute("data-c");
+  if(b.getAttribute("data-f")==="s"){
+    var v=row.querySelector("input").value.trim();
+    if(!v||!(parseFloat(v)>0)){alert("اكتب سعر صحيح");return}
+    b.disabled=true;b.textContent="...";
+    post({kind:"admin",op:"set",code:c,price:v,hide:0}).then(function(d){
+      b.disabled=false;b.textContent="حفظ السعر";
+      if(d.ok){b.textContent="تم ✓";setTimeout(function(){b.textContent="حفظ السعر"},1500)}else alert("حصل خطأ، جرب تاني");
+    }).catch(function(){b.disabled=false;b.textContent="حفظ السعر";alert("مفيش نت أو خطأ، جرب تاني")});
+  }
+  if(b.getAttribute("data-f")==="h"){
+    var hid=row.classList.contains("hiddenrow");
+    post({kind:"admin",op:"set",code:c,price:"",hide:hid?0:1}).then(function(d){
+      if(d.ok){row.classList.toggle("hiddenrow",!hid);b.textContent=hid?"إخفاء":"إظهار";b.classList.toggle("un",!hid)}
+    });
+  }
+});
+$("q").addEventListener("input",function(){render($("q").value)});
+function doEnter(){
+  var v=$("pin").value.trim();
+  if(v.length<4){msg("gmsg","اكتب الرقم السري",false);return}
+  msg("gmsg","جاري التحقق…",true);
+  K=v;
+  fetch(U+"?a=stats&k="+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(d){
+    if(d.ok){sessionStorage.setItem("mh-adm",v);$("gate").hidden=true;$("app").hidden=false;loadItems()}
+    else{msg("gmsg","الرقم غلط",false)}
+  }).catch(function(){msg("gmsg","مفيش نت، جرب تاني",false)});
+}
+$("pin").addEventListener("keydown",function(e){if(e.key==="Enter")doEnter()});
+function doAdd(){
+  var sec=$("a-sec").value,nm=$("a-name").value.trim(),pr=$("a-price").value.trim();
+  if(nm.length<2){msg("a-msg","اكتب اسم المنتج",false);return}
+  if(!(parseFloat(pr)>0)){msg("a-msg","اكتب سعر صحيح",false);return}
+  var b=$("a-go");b.disabled=true;
+  post({kind:"admin",op:"add",section:sec,name:nm,price:pr}).then(function(d){
+    b.disabled=false;
+    if(d.ok){msg("a-msg","اتضاف ✓ كود المنتج: "+d.code+" — هيظهر على الموقع خلال دقيقة",true);$("a-name").value="";$("a-price").value=""}
+    else msg("a-msg","حصل خطأ، جرب تاني",false);
+  }).catch(function(){b.disabled=false;msg("a-msg","مفيش نت أو خطأ، جرب تاني",false)});
+}
+function rows(t,rows){if(!rows.length)return "";var h="<p class='stat'><b>"+t+" ("+rows.length+")</b></p><table>";rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+String(c).replace(/</g,"&lt;")+"</td>"}).join("")+"</tr>"});return h+"</table>"}
+function loadStats(){
+  $("st-body").textContent="جاري التحميل…";
+  fetch(U+"?a=stats&k="+encodeURIComponent(K)).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){$("st-body").textContent="خطأ في التحميل";return}
+    $("st-date").textContent="("+d.date+")";
+    var h="";
+    h+="<p class='stat'>طلبات التوصيل (ليدز): <b>"+d.leads.length+"</b> · تخمينات المسابقة: <b>"+d.contest.length+"</b> · لفات العجلة: <b>"+d.spins.length+"</b></p>";
+    h+=rows("المسابقة",d.contest);
+    h+=rows("لفات العجلة",d.spins);
+    h+=rows("الليدز",d.leads);
+    $("st-body").innerHTML=h;
+  }).catch(function(){$("st-body").textContent="مفيش نت"});
+}
+if(K){fetch(U+"?a=stats&k="+encodeURIComponent(K)).then(function(r){return r.json()}).then(function(d){if(d.ok){$("gate").hidden=true;$("app").hidden=false;loadItems()}else sessionStorage.removeItem("mh-adm")}).catch(function(){})}
+</script>
+</body>
+</html>
