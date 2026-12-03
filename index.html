@@ -283,12 +283,14 @@ pg.addEventListener("input",calc);cp.addEventListener("input",calc);calc()})();<
 <h2 class="st">المكتبة في العبور</h2>
 <div class="where reveal">
 <p>مدينة العبور - الشباب - أول السبعين - جانب عطارة الأسواني</p>
+<style id="mh2-hours-css">.mh2-hours{align-self:stretch;width:100%;box-sizing:border-box;margin:8px 0 12px;padding:10px 12px;background:#f4f7ff;border:1.5px solid #dbe3f8;border-radius:12px;color:#0b1f4d;font-size:14px;line-height:1.9}.mh2-hours b{display:block;margin-bottom:2px}</style>
+<div class="mh2-hours"><b>🕘 مواعيد العمل</b>كل يوم: من 10 ص إلى 10 م<br>الجمعة: من 12 ظهراً إلى 10 م</div>
 <a class="btn dark" href="https://www.google.com/maps/search/?api=1&amp;query=Eng+Library&amp;query_place_id=ChIJB8KLMQoFWBQRwcaOS--BGtU" target="_blank" rel="noopener noreferrer">افتح على خرائط جوجل</a>
 </div>
 </section>
 </main>
 <footer class="foot" id="mh2-foot"><div class="mh2-cols">
-<div><h4>مكتبة المهندس</h4>العنوان: مدينة العبور - الشباب - أول السبعين - جنب عطارة الأسواني<br>واتساب: <bdi dir="ltr"><a href="tel:+201122273609">01122273609</a></bdi><br>تليفون الفرع: <bdi dir="ltr"><a href="tel:+201154322664">01154322664</a></bdi></div>
+<div><h4>مكتبة المهندس</h4>العنوان: مدينة العبور - الشباب - أول السبعين - جنب عطارة الأسواني<br>مواعيد العمل: كل يوم 10 ص - 10 م، والجمعة 12 ظهراً - 10 م<br>واتساب: <bdi dir="ltr"><a href="tel:+201122273609">01122273609</a></bdi><br>تليفون الفرع: <bdi dir="ltr"><a href="tel:+201154322664">01154322664</a></bdi></div>
 <div><h4>الأقسام</h4><a href="#books">الكتب</a> · <a href="#toys">ألعاب الأطفال</a> · <a href="#stationery">الكشاكيل والدفاتر</a> · <a href="#office">الأدوات المكتبية</a> · <a href="#print">الطباعة</a> · <a href="#gifts">الهدايا والعروض</a></div>
 <div><h4>على الموقع</h4>عجلة الحظ · مسابقة تيم · حلقات تيم · التقييمات · حاسبة الطباعة</div>
 </div>
@@ -927,7 +929,7 @@ function answer(q){
  if(has(q,/(^| )(سلام|اهلا|مرحبا|هاي|صباح|مساء|ازيك)( |$)/)&&n.split(" ").length<4){bot("أهلاً بيك في مكتبة المهندس 👋 اكتب اسم المنتج أو كوده، أو اسألني عن الأقسام أو العنوان أو الطباعة.");return}
  if(has(q,/عنوان|فين|مكانكم|مكان|فرع|خريطه|اجيلكم|موقعكم/)){bot("العنوان: مدينة العبور - الشباب - أول السبعين - جنب عطارة الأسواني.\nتليفون الفرع: 01154322664\nواتساب: 01122273609");addRow([link("📍 افتح الموقع على الخريطة","https://www.google.com/maps/search/?api=1&query=Eng+Library&query_place_id=ChIJB8KLMQoFWBQRwcaOS--BGtU","b",true),link("افتح على واتساب",wa(),"g",true)]);return}
  if(has(q,/تليفون|رقم|واتس|اتصل|كلم|اكلم/)){bot("واتساب: 01122273609\nتليفون الفرع: 01154322664");addRow([link("كلمنا على واتساب",wa(),"g",true)]);return}
- if(has(q,/مواعيد|ساعات|تفتح|بتفتحو|تقفل|بتقفلو|مفتوح|فاتح/)){bot("مواعيد العمل مش مكتوبة على الموقع. اسألنا على واتساب وهنرد عليك.");addRow([link("اسأل على واتساب",wa("عايز أسأل عن مواعيد الفرع"),"g",true)]);return}
+ if(has(q,/مواعيد|ساعات|تفتح|بتفتحو|تقفل|بتقفلو|مفتوح|فاتح/)){bot("مواعيد العمل:\nكل يوم من 10 الصبح لـ 10 بالليل.\nيوم الجمعة من 12 الضهر لـ 10 بالليل.");addRow([link("اسأل على واتساب",wa("عايز أسأل عن مواعيد الفرع"),"g",true)]);return}
  if(has(q,/توصيل|شحن|دليفري|يوصل|بيوصل/)){bot("التوصيل داخل العبور بالاسكوتر، والشحن لباقي المناطق عن طريق شركات الشحن. التفاصيل والتكلفة بنأكدها معاك على واتساب بعد ما تطلب. تقدر برضه تستلم من الفرع.");addRow([link("اسأل على التوصيل",wa("عايز أسأل عن التوصيل"),"g",true)]);return}
  if(has(q,/دفع|ادفع|انستا|فودافون|كاش/)){bot("الدفع بيتم بعد ما تأكد الطلب على واتساب، وبنقولك الطرق المتاحة هناك.");addRow([link("كمّل على واتساب",wa("عايز أسأل عن طريقة الدفع"),"g",true)]);return}
  if(has(q,/طباعه|اطبع|تصوير|برنت|اطبعلي|حاسبه/)){bot("الطباعة: ابعت ملفك على واتساب وهنرد عليك بالتفاصيل. وفي الموقع حاسبة طباعة تقدر تحسب بيها قبل ما تبعت.");addRow([link("حاسبة الطباعة","#print","b"),link("ابعت ملفك على واتساب",wa("عايز أطبع ملف"),"g",true)]);msgs.lastChild.firstChild.onclick=function(e){e.preventDefault();goto("print")};return}
