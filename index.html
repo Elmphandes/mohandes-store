@@ -835,5 +835,131 @@ var cb=document.getElementById("mh2-cart");if(cb)cb.addEventListener("click",fun
 var cn=document.getElementById("cn"),mn=document.getElementById("mh2-cn");
 if(cn&&mn){try{new MutationObserver(function(){mn.textContent=cn.textContent}).observe(cn,{childList:true,characterData:true,subtree:true})}catch(_){}mn.textContent=cn.textContent}
 var sg=document.getElementById("mh2-sgo");if(sg)sg.addEventListener("click",function(){document.getElementById("mhs-in").focus()});
-})();</script></body>
+})();</script><style id="mh2-chat-css">
+#mh2-chat-btn{position:fixed;right:14px;bottom:150px;z-index:9990;display:flex;align-items:center;gap:6px;padding:10px 14px;border:0;border-radius:999px;background:#1d4ed8;color:#fff;font:700 14px/1 inherit;font-family:inherit;box-shadow:0 6px 18px rgba(13,28,72,.35);cursor:pointer}
+#mh2-chat-btn b{font-size:18px}
+#mh2-chat{position:fixed;right:8px;left:8px;bottom:8px;z-index:9991;max-width:400px;margin-inline-start:auto;height:min(78vh,540px);display:none;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(13,28,72,.45);overflow:hidden;direction:rtl;font-family:inherit}
+#mh2-chat.open{display:flex}
+.mh2c-h{background:#0f1f4d;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+.mh2c-h strong{font-size:15px}.mh2c-h small{display:block;color:#f7b928;font-size:11px;margin-top:2px}
+.mh2c-x{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.mh2c-m{flex:1;overflow-y:auto;padding:12px;background:#f5f7fc;display:flex;flex-direction:column;gap:8px}
+.mh2c-b{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-line}
+.mh2c-b.bot{background:#fff;color:#14213d;border:1px solid #e1e6f3;align-self:flex-start}
+.mh2c-b.me{background:#1d4ed8;color:#fff;align-self:flex-end}
+.mh2c-r{display:flex;flex-direction:column;gap:6px;align-self:stretch}
+.mh2c-p{display:flex;gap:9px;background:#fff;border:1px solid #e1e6f3;border-radius:12px;padding:8px;align-items:center}
+.mh2c-p img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
+.mh2c-p div{flex:1;min-width:0}.mh2c-p .t{font-size:13px;font-weight:700;color:#14213d;line-height:1.35}
+.mh2c-p .s{font-size:12px;color:#5b6785;margin-top:2px}
+.mh2c-p .a{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.mh2c-p .a a,.mh2c-p .a button,.mh2c-l{font:700 12px inherit;font-family:inherit;border:0;border-radius:999px;padding:6px 10px;cursor:pointer;text-decoration:none;display:inline-block}
+.mh2c-p .a a,.mh2c-l.g{background:#16a34a;color:#fff}.mh2c-p .a button,.mh2c-l.b{background:#e8eefc;color:#1d4ed8}
+.mh2c-q{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-top:1px solid #e1e6f3;scrollbar-width:none}
+.mh2c-q button{flex:none;border:1px solid #c9d4f2;background:#fff;color:#1d4ed8;border-radius:999px;padding:6px 11px;font:600 12px inherit;font-family:inherit;cursor:pointer}
+.mh2c-f{display:flex;gap:6px;padding:8px 10px;background:#fff;border-top:1px solid #e1e6f3}
+.mh2c-f input{flex:1;min-width:0;border:1px solid #c9d4f2;border-radius:999px;padding:9px 12px;font-size:14px;font-family:inherit}
+.mh2c-f button{border:0;background:#1d4ed8;color:#fff;border-radius:999px;padding:0 16px;font-weight:700;font-family:inherit;cursor:pointer}
+.mh2c-n{font-size:10.5px;color:#7a86a5;text-align:center;padding:0 10px 6px;background:#fff}
+</style>
+<script id="mh2-chat-js">
+(function(){
+var WA="https://wa.me/201122273609";
+function wa(t){return WA+(t?"?text="+encodeURIComponent(t):"")}
+function norm(s){return String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0600-\u06FFa-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+var STOP=("عايز عاوز عاوزه عايزه ازاي في من علي عن لو ممكن عندكم عندك فيه ايه ايش كام سعر اسعار بكام و يا ده دي دا ليا لي ل ب هل انا نفسي محتاج محتاجه لازم ابغي اريد او ال").split(" ");
+var CATS=[
+ {id:"books",n:"الكتب",k:"كتاب كتب منهج مناهج كورس مدرسه مدرسي منهج مراجعه"},
+ {id:"toys",n:"ألعاب الأطفال",k:"لعبه العاب لعب اطفال طفل ولد بنت دميه سياره"},
+ {id:"stationery",n:"الكشاكيل والدفاتر",k:"كشكول كشاكيل دفتر دفاتر اجنده اجندات مفكره"},
+ {id:"office",n:"الأدوات المكتبية",k:"ادوات اداه الوان اقلام قلم ورق تلوين هندسيه"},
+ {id:"gifts",n:"الهدايا",k:"هديه هدايا عيد ميلاد طرطور اقنعه قناع حفله"}
+];
+function cards(){
+ var out=[];var lis=document.querySelectorAll("section.catview li.book");
+ for(var i=0;i<lis.length;i++){var li=lis[i];var sec=li.closest("section.catview");var ser=li.closest(".series");
+  var t=(li.querySelector(".title")||{}).textContent||"";if(!t)continue;
+  var pr=((li.querySelector(".price")||{}).textContent||"").trim();
+  var cd=((li.querySelector(".code")||{}).textContent||"").replace(/\D/g,"");
+  var ds=(li.querySelector(".desc")||{}).textContent||"";
+  var im=li.querySelector("img");var o=li.querySelector("a.order");var ad=li.querySelector("button.add");
+  var sh=ser&&ser.querySelector("h3")?ser.querySelector("h3").textContent:"";
+  var sn=sec?(sec.querySelector("h2")||{}).textContent||"":"";
+  out.push({el:li,sec:sec?sec.id:"",title:t.trim(),price:/\d/.test(pr)?pr:"",code:cd,desc:ds,img:im?im.getAttribute("src"):"",order:o?o.getAttribute("href"):wa("عايز أسأل عن: "+t.trim()),add:ad,h:norm(t+" "+ds+" "+sh+" "+sn),t:norm(t),c:cd});}
+ return out}
+function toks(q){return norm(q).split(" ").filter(function(w){return w.length>1&&STOP.indexOf(w)<0}).map(function(w){return w.replace(/^ال/,"")}).filter(function(w){return w.length>1})}
+function find(q){
+ var all=cards();var tk=toks(q);var catWords={};
+ CATS.forEach(function(c){c.k.split(" ").forEach(function(w){catWords[w.replace(/^ال/,"")]=c.id})});
+ var cat=null,rest=[];tk.forEach(function(w){if(catWords[w]){cat=cat||catWords[w]}else rest.push(w)});
+ var sc=[];
+ all.forEach(function(p){var s=0;tk.forEach(function(w){
+   if(/^\d{3,}$/.test(w)){if(p.c&&p.c.indexOf(w)>=0)s+=10;return}
+   if(p.t.indexOf(w)>=0)s+=3;else if(p.h.indexOf(w)>=0)s+=1;});
+  if(s>0)sc.push({p:p,s:s});});
+ sc.sort(function(a,b){return b.s-a.s});
+ var strong=rest.length?sc.filter(function(x){return x.s>=2||/^\d/.test(rest[0])}):[];
+ if(strong.length)return {items:strong.slice(0,4).map(function(x){return x.p}),cat:cat,total:strong.length};
+ if(cat){var l=all.filter(function(p){return p.sec===cat});
+   if(rest.length){var f=l.filter(function(p){return rest.some(function(w){return p.h.indexOf(w)>=0})});if(f.length)l=f}
+   return {items:l.slice(0,4),cat:cat,total:l.length}}
+ if(sc.length)return {items:sc.slice(0,4).map(function(x){return x.p}),cat:null,total:sc.length};
+ return {items:[],cat:null,total:0}}
+function has(q,re){return re.test(norm(q))}
+var body,msgs,input;
+function bot(t){var d=document.createElement("div");d.className="mh2c-b bot";d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function me(t){var d=document.createElement("div");d.className="mh2c-b me";d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function link(txt,href,cls,blank){var a=document.createElement("a");a.className="mh2c-l "+(cls||"g");a.textContent=txt;a.href=href;if(blank){a.target="_blank";a.rel="noopener noreferrer"}return a}
+function addRow(nodes){var r=document.createElement("div");r.className="mh2c-r";nodes.forEach(function(n){r.appendChild(n)});msgs.appendChild(r);msgs.scrollTop=msgs.scrollHeight}
+function goto(id){document.getElementById("mh2-chat").classList.remove("open");location.hash="#"+id}
+function prod(p){var c=document.createElement("div");c.className="mh2c-p";
+ var im=document.createElement("img");im.src=p.img;im.alt="";c.appendChild(im);
+ var d=document.createElement("div");var t=document.createElement("div");t.className="t";t.textContent=p.title;d.appendChild(t);
+ var s=document.createElement("div");s.className="s";s.textContent=(p.price?p.price:"السعر على واتساب")+(p.code?" · كود: "+p.code:"");d.appendChild(s);
+ var a=document.createElement("div");a.className="a";
+ var o=document.createElement("a");o.href=p.order;o.target="_blank";o.rel="noopener noreferrer";o.textContent="اطلبه على واتساب";a.appendChild(o);
+ if(p.add){var b=document.createElement("button");b.type="button";b.textContent="أضف للسلة";b.onclick=function(){p.add.click();b.textContent="اتضاف ✓"};a.appendChild(b)}
+ d.appendChild(a);c.appendChild(d);return c}
+function answer(q){
+ var n=norm(q);if(!n){return}
+ var pc=/\d{3,}/.test(n);
+ if(!pc){
+ if(has(q,/(^| )(سلام|اهلا|مرحبا|هاي|صباح|مساء|ازيك)( |$)/)&&n.split(" ").length<4){bot("أهلاً بيك في مكتبة المهندس 👋 اكتب اسم المنتج أو كوده، أو اسألني عن الأقسام أو العنوان أو الطباعة.");return}
+ if(has(q,/عنوان|فين|مكانكم|مكان|فرع|خريطه|اجيلكم|موقعكم/)){bot("العنوان: مدينة العبور - الشباب - أول السبعين - جنب عطارة الأسواني.\nتليفون الفرع: 01154322664\nواتساب: 01122273609");addRow([link("افتح على واتساب",wa(),"g",true)]);return}
+ if(has(q,/تليفون|رقم|واتس|اتصل|كلم|اكلم/)){bot("واتساب: 01122273609\nتليفون الفرع: 01154322664");addRow([link("كلمنا على واتساب",wa(),"g",true)]);return}
+ if(has(q,/مواعيد|ساعات|تفتح|بتفتحو|تقفل|بتقفلو|مفتوح|فاتح/)){bot("مواعيد العمل مش مكتوبة على الموقع. اسألنا على واتساب وهنرد عليك.");addRow([link("اسأل على واتساب",wa("عايز أسأل عن مواعيد الفرع"),"g",true)]);return}
+ if(has(q,/توصيل|شحن|دليفري|يوصل|بيوصل/)){bot("التوصيل داخل العبور بالاسكوتر، والشحن لباقي المناطق عن طريق شركات الشحن. التفاصيل والتكلفة بنأكدها معاك على واتساب بعد ما تطلب. تقدر برضه تستلم من الفرع.");addRow([link("اسأل على التوصيل",wa("عايز أسأل عن التوصيل"),"g",true)]);return}
+ if(has(q,/دفع|ادفع|انستا|فودافون|كاش/)){bot("الدفع بيتم بعد ما تأكد الطلب على واتساب، وبنقولك الطرق المتاحة هناك.");addRow([link("كمّل على واتساب",wa("عايز أسأل عن طريقة الدفع"),"g",true)]);return}
+ if(has(q,/طباعه|اطبع|تصوير|برنت|اطبعلي|حاسبه/)){bot("الطباعة: ابعت ملفك على واتساب وهنرد عليك بالتفاصيل. وفي الموقع حاسبة طباعة تقدر تحسب بيها قبل ما تبعت.");addRow([link("حاسبة الطباعة","#print","b"),link("ابعت ملفك على واتساب",wa("عايز أطبع ملف"),"g",true)]);msgs.lastChild.firstChild.onclick=function(e){e.preventDefault();goto("print")};return}
+ if(has(q,/قسم|اقسام|عندكم ايه|بتبيعو|بتبيعوا|منتجات/)&&!toks(q).length|| has(q,/^(الاقسام|اقسام|ايه الاقسام)$/)){bot("الأقسام: الكتب، ألعاب الأطفال، الكشاكيل والدفاتر، الأدوات المكتبية، الطباعة، الهدايا والعروض. اضغط على قسم أو اكتب اللي بتدور عليه.");addRow(CATS.map(function(c){var a=link(c.n,"#"+c.id,"b");a.onclick=function(e){e.preventDefault();goto(c.id)};return a}));return}
+ }
+ var r=find(q);
+ if(r.items.length){bot((pc?"لقيت المنتج ده:":"دي اقتراحات من اللي على الموقع:")+(r.total>r.items.length?"\n(في "+r.total+" نتيجة، دي أقرب "+r.items.length+")":""));
+   r.items.forEach(function(p){addRow([prod(p)])});
+   var cl=[];if(r.cat){var cn=CATS.filter(function(c){return c.id===r.cat})[0];var a=link("شوف قسم "+cn.n,"#"+r.cat,"b");a.onclick=function(e){e.preventDefault();goto(r.cat)};cl.push(a)}
+   if(!pc)cl.push(link("مش لاقي اللي عايزه؟ اسألنا",wa("عايز أسأل عن: "+q),"g",true));
+   if(cl.length)addRow(cl);return}
+ bot("ملقيتش منتج بالاسم ده على الموقع. جرّب كلمة تانية أو الكود، أو اسألنا على واتساب ونقولك لو متوفر.");
+ addRow([link("اسأل على واتساب",wa("عايز أسأل عن: "+q),"g",true)])}
+function send(t){t=(t||"").trim();if(!t)return;me(t);input.value="";setTimeout(function(){answer(t)},150)}
+function build(){
+ var b=document.createElement("button");b.id="mh2-chat-btn";b.type="button";b.setAttribute("aria-label","مساعد المهندس");b.innerHTML='<b>💬</b><span>اسأل المساعد</span>';
+ var w=document.createElement("div");w.id="mh2-chat";w.setAttribute("role","dialog");w.setAttribute("aria-label","مساعد المهندس");
+ w.innerHTML='<div class="mh2c-h"><div><strong>مساعد المهندس</strong><small>بيرد من اللي على الموقع بس</small></div><button class="mh2c-x" type="button" aria-label="إغلاق">×</button></div><div class="mh2c-m"></div><div class="mh2c-q"></div><form class="mh2c-f"><input type="text" placeholder="اكتب اسم المنتج أو الكود..." autocomplete="off"><button type="submit">إرسال</button></form><div class="mh2c-n">الأسعار والتوفر النهائي بنأكدهم على واتساب.</div>';
+ document.body.appendChild(b);document.body.appendChild(w);
+ msgs=w.querySelector(".mh2c-m");input=w.querySelector("input");
+ var qs=["كتب الصف الأول","هدية لولد","أقلام ألوان","كشاكيل","عايز أطبع ملف","العنوان","التوصيل"];
+ var qb=w.querySelector(".mh2c-q");qs.forEach(function(q){var x=document.createElement("button");x.type="button";x.textContent=q;x.onclick=function(){send(q)};qb.appendChild(x)});
+ var first=true;
+ function open(){w.classList.add("open");b.style.display="none";if(first){first=false;bot("أهلاً بيك في مكتبة المهندس 👋\nاكتب اسم المنتج أو كوده وأنا أدورلك وأرشحلك من اللي على الموقع، وتطلبه على واتساب.")}setTimeout(function(){input.focus()},100)}
+ function close(){w.classList.remove("open");b.style.display=""}
+ b.onclick=open;w.querySelector(".mh2c-x").onclick=close;
+ w.querySelector("form").onsubmit=function(e){e.preventDefault();send(input.value)};
+ window.mhChatOpen=open;
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+})();
+</script>
+
+</body>
   </html>
