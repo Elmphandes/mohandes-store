@@ -1043,5 +1043,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(!b.closest(".book")){var card=findCard(c);if(card){var cb=[].slice.call(card.querySelectorAll(".mh2-cdch")).filter(function(x){return x.getAttribute("data-col")===col})[0];if(cb){[].slice.call(card.querySelectorAll(".mh2-cdch")).forEach(function(x){x.classList.toggle("on",x===cb)});setImg(card,img,n);setBtns(card,n,c,p,img)}}}
   },false);
 })();</script>
+<style>/*v128 mobile nav: wrap tabs instead of clipping*/@media (max-width:520px){nav.mh2-nav{display:flex;flex-wrap:wrap;justify-content:center;white-space:normal;overflow:visible;padding:4px 6px 6px;row-gap:2px}nav.mh2-nav a{padding:8px 11px;border-radius:8px}nav.mh2-nav a.on,nav.mh2-nav a:hover{border-radius:8px}}</style>
 </body>
   </html>
