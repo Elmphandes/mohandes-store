@@ -1017,5 +1017,31 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<script>/*v125 variant fix: cover/colour options update image+order inside the product view (#pvb) and sync the card*/(function(){
+  function wa(n,c,p,u){return "https://wa.me/201122273609?text="+encodeURIComponent("عايز أطلب:\n- "+n+" (كود "+c+") × 1 = "+p+" جنيه\n  الصورة: "+u+"\nالإجمالي: "+p+" جنيه (للمنتجات، من غير التوصيل)\nتوصيل مجاني لأول أوردر")}
+  function setImg(box,img,n){var im=box.querySelector(".well img")||box.querySelector(".pv-img img");if(im){im.setAttribute("src",img);im.setAttribute("alt",n)}}
+  function setBtns(box,n,c,p,img){var a=box.querySelector(".add");if(a){a.setAttribute("data-n",n);a.setAttribute("data-p",p);a.setAttribute("data-c",c)}var d=box.querySelector(".deliv");if(d)d.setAttribute("data-t",n);var o=box.querySelector(".order");if(o)o.href=wa(n,c,p,new URL(img,location.href).href)}
+  function findCard(code){var cards=[].slice.call(document.querySelectorAll("li.book"));for(var i=0;i<cards.length;i++){var a=cards[i].querySelector(".add");if(a&&a.getAttribute("data-c")===code)return cards[i]}return null}
+  document.addEventListener("change",function(e){
+    var sel=e.target.closest&&e.target.closest(".mh2-covsel");if(!sel)return;
+    var o=sel.options[sel.selectedIndex];if(!o)return;
+    var box=sel.closest(".book")||sel.closest("#pvb");if(!box)return;
+    var base=sel.getAttribute("data-base"),p=sel.getAttribute("data-p"),c=sel.getAttribute("data-c");
+    var img=o.getAttribute("data-img"),lab=o.getAttribute("data-label"),n=base+" - "+lab;
+    setImg(box,img,n);setBtns(box,n,c,p,img);
+    if(!sel.closest(".book")){var card=findCard(c);if(card){var cs=card.querySelector("select.mh2-covsel");if(cs){cs.value=sel.value;var co=cs.options[cs.selectedIndex];if(co){var cn=cs.getAttribute("data-base")+" - "+co.getAttribute("data-label");setImg(card,co.getAttribute("data-img"),cn);setBtns(card,cn,c,p,co.getAttribute("data-img"))}}}}
+  },false);
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".mh2-cdch");if(!b)return;
+    var box=b.closest(".book")||b.closest("#pvb");if(!box)return;
+    var g=box.querySelector(".mh2-cdsel");if(!g)return;
+    e.preventDefault();
+    var base=g.getAttribute("data-base"),p=g.getAttribute("data-p"),c=g.getAttribute("data-c");
+    var col=b.getAttribute("data-col"),img=b.getAttribute("data-img"),n=base+" - "+col;
+    [].slice.call(box.querySelectorAll(".mh2-cdch")).forEach(function(x){x.classList.toggle("on",x===b)});
+    setImg(box,img,n);setBtns(box,n,c,p,img);
+    if(!b.closest(".book")){var card=findCard(c);if(card){var cb=[].slice.call(card.querySelectorAll(".mh2-cdch")).filter(function(x){return x.getAttribute("data-col")===col})[0];if(cb){[].slice.call(card.querySelectorAll(".mh2-cdch")).forEach(function(x){x.classList.toggle("on",x===cb)});setImg(card,img,n);setBtns(card,n,c,p,img)}}}
+  },false);
+})();</script>
 </body>
   </html>
