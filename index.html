@@ -995,15 +995,25 @@ function answer(q){
    var cl=[];if(r.cat){var cn=CATS.filter(function(c){return c.id===r.cat})[0];var a=link("شوف قسم "+cn.n,"#"+r.cat,"b");a.onclick=function(e){e.preventDefault();goto(r.cat)};cl.push(a)}
    if(!pc)cl.push(link("مش لاقي اللي عايزه؟ اسألنا",wa("عايز أسأل عن: "+q),"g",true));
    if(cl.length)addRow(cl);return}
- bot("ملقيتش منتج بالاسم ده على الموقع. جرّب كلمة تانية أو الكود، أو اسألنا على واتساب ونقولك لو متوفر.");
- addRow([link("اسأل على واتساب",wa("عايز أسأل عن: "+q),"g",true)])}
+ bot("ملقيتش حاجة بالاسم ده على الموقع. جرّب كلمة تانية أو الكود، أو ابعتلنا اللي بتدور عليه ونقولك لو متوفر.");
+ addRow([link("ابعت الطلب على واتساب",wa("نواقص الموقع: العميل بيسأل عن: "+q+" (مش لاقيه على الموقع)"),"g",true)])}
+/*v131 photo + site gaps: customer can send a photo, we take a word for it, and a search that finds nothing becomes a "نواقص الموقع" WhatsApp message*/
+function photo(f){
+ var url="";try{url=URL.createObjectURL(f)}catch(e){}
+ var b=document.createElement("div");b.className="mh2c-b me";
+ if(url){var th=document.createElement("img");th.src=url;th.style.cssText="max-width:150px;border-radius:10px;display:block";b.appendChild(th)}
+ else b.textContent="[صورة]";
+ msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;
+ bot("وصلتني الصورة 👍 مش بقدر أتعرّف على الصور لوحدي، فاكتبلي اسم الحاجة اللي بتدور عليها أو كلمة عنها وأنا أدورلك في الموقع.");
+ addRow([link("📷 ابعت الصورة على واتساب",wa("نواقص الموقع: عايز أسأل عن حاجة شوفتها في صورة (مش لاقيها على الموقع)"),"g",true)]);
+}
 function send(t){t=(t||"").trim();if(!t)return;me(t);input.value="";setTimeout(function(){answer(t)},150)}
 function build(){
  var b=document.createElement("button");b.id="mh2-chat-btn";b.type="button";b.setAttribute("aria-label","مساعد المهندس");b.innerHTML='<b>🤖</b><span>اسأل المساعد</span>';
  var w=document.createElement("div");w.id="mh2-chat";w.setAttribute("role","dialog");w.setAttribute("aria-label","مساعد المهندس");
- w.innerHTML='<div class="mh2c-h"><div><strong>مساعد المهندس</strong><small>بيرد من اللي على الموقع بس</small></div><button class="mh2c-x" type="button" aria-label="إغلاق">×</button></div><div class="mh2c-m"></div><div class="mh2c-q"></div><form class="mh2c-f"><input type="text" placeholder="اكتب اسم المنتج أو الكود..." autocomplete="off"><button type="submit">إرسال</button></form><div class="mh2c-n">الأسعار والتوفر النهائي بنأكدهم على واتساب.</div>';
+ w.innerHTML='<div class="mh2c-h"><div><strong>مساعد المهندس</strong><small>بيرد من اللي على الموقع بس</small></div><button class="mh2c-x" type="button" aria-label="إغلاق">×</button></div><div class="mh2c-m"></div><div class="mh2c-q"></div><form class="mh2c-f"><button type="button" class="mh2c-cam" aria-label="ارفع صورة منتج" title="ابعت صورة الحاجة اللي بتدور عليها">📷</button><input type="text" placeholder="اكتب اسم المنتج أو الكود..." autocomplete="off"><button type="submit">إرسال</button></form><input type="file" id="mh2c-file" accept="image/*" style="display:none"><div class="mh2c-n">الأسعار والتوفر النهائي بنأكدهم على واتساب.</div>';
  document.body.appendChild(b);document.body.appendChild(w);
- msgs=w.querySelector(".mh2c-m");input=w.querySelector("input");
+ msgs=w.querySelector(".mh2c-m");input=w.querySelector("input");var cam=w.querySelector(".mh2c-cam"),fi=w.querySelector("#mh2c-file");if(cam){cam.style.cssText="border:0;background:#eef2ff;border-radius:10px;font-size:17px;padding:6px 9px;cursor:pointer;flex:0 0 auto";cam.onclick=function(){fi.click()};fi.onchange=function(){if(fi.files&&fi.files[0])photo(fi.files[0]);fi.value=""}};
  var qs=["كتب الصف الأول","هدية لولد","أقلام ألوان","كشاكيل","عايز أطبع ملف","العنوان","التوصيل"];
  var qb=w.querySelector(".mh2c-q");qs.forEach(function(q){var x=document.createElement("button");x.type="button";x.textContent=q;x.onclick=function(){send(q)};qb.appendChild(x)});
  var first=true;
