@@ -218,22 +218,22 @@ header.hero{background:none;padding:0}
 .pcmin{color:#fde68a;font-size:12.5px;margin-top:4px}
 .pcgo{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:999px;background:#25d366;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-align:center;text-decoration:none}
 .pcgo.off{opacity:.45;pointer-events:none}
-.pcnote2{font-size:12px;color:#64748b;margin-top:8px;line-height:1.7}
+.pclamline{margin-top:6px;font-size:12.5px;color:#334155;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pclamwa{display:inline-block;padding:7px 12px;border-radius:999px;background:#25d366;color:#fff;font-weight:800;font-size:12.5px;text-decoration:none}.pcnote2{font-size:12px;color:#64748b;margin-top:8px;line-height:1.7}
 </style>
 <h3>حاسبة الطباعة 🧮</h3>
 <div class="pcrow"><span>النوع</span><div class="pcseg" id="pctype"><button type="button" class="on" data-v="bw">أبيض وأسود</button><button type="button" data-v="cl">ألوان</button></div></div>
 <div class="pcrow"><span>الطباعة</span><div class="pcseg" id="pcside"><button type="button" class="on" data-v="1">وش واحد</button><button type="button" data-v="2">وشين (وش وظهر)</button></div></div>
 <div class="pcrow"><span>التدبيس</span><div class="pcseg" id="pcstaple"><button type="button" class="on" data-v="0">من غير تدبيس</button><button type="button" data-v="1">تدبيس (مجاني)</button></div></div>
 <div class="pcrow"><span>التجليد</span><div class="pcseg" id="pcbind"><button type="button" class="on" data-v="0">من غير تجليد</button><button type="button" data-v="1">تجليد</button></div><small style="display:block;color:#64748b;font-size:12px;margin-top:6px">التجليد: 20 جنيه لحد 100 ورقة، وبعدها +10 جنيه لكل 100 ورقة زيادة (للنسخة الواحدة). وش وظهر بيتحسب بعدد الورق.</small></div>
-<div class="pcrow"><span>ارفع ملفك عشان نعد الصفحات (اختياري)</span><input id="pcfile" type="file" multiple accept=".pdf,image/*" style="width:100%;font:inherit;font-size:13px"><div id="pcfmsg" hidden style="font-size:12.5px;margin-top:6px;line-height:1.7"></div><small style="display:block;color:#64748b;font-size:12px;margin-top:4px">الملف بيتقري على موبايلك بس، مش بيترفع لأي مكان. PDF بيتعدّ لوحده، والصورة بصفحة، وملف وورد (docx) بيتعدّ تقريبي لو محفوظ من برنامج وورد. أي ملف تاني اكتب عدده بإيدك.</small></div>
+<div class="pcrow"><span>التغليف (سلوفان)</span><div class="pcseg" id="pclam"><button type="button" class="on" data-v="0">من غير تغليف</button><button type="button" data-v="1">تغليف</button></div><div class="pclamline" id="pclamline" hidden>السعر يتحدد على واتساب <a class="pclamwa" href="https://wa.me/201122273609?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1%20%D8%A7%D9%84%D8%AA%D8%BA%D9%84%D9%8A%D9%81%20%D9%84%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9." target="_blank" rel="noopener noreferrer">اسأل على واتساب</a></div></div><div class="pcrow"><span>ارفع ملفك عشان نعد الصفحات (اختياري)</span><input id="pcfile" type="file" multiple accept=".pdf,image/*" style="width:100%;font:inherit;font-size:13px"><div id="pcfmsg" hidden style="font-size:12.5px;margin-top:6px;line-height:1.7"></div><small style="display:block;color:#64748b;font-size:12px;margin-top:4px">الملف بيتقري على موبايلك بس، مش بيترفع لأي مكان. PDF بيتعدّ لوحده، والصورة بصفحة، وملف وورد (docx) بيتعدّ تقريبي لو محفوظ من برنامج وورد. أي ملف تاني اكتب عدده بإيدك.</small></div>
 <div class="pcrow"><span>عدد الصفحات</span><div class="pcin"><input id="pcpages" type="number" inputmode="numeric" min="1" max="9999" value="20"><small>عدد صفحات الملف</small></div></div>
 <div class="pcrow"><span>عدد النسخ</span><div class="pcin"><input id="pccopies" type="number" inputmode="numeric" min="1" max="100" value="1"><small>نسخة من نفس الملف</small></div></div>
 <div class="pcres"><div>الإجمالي: <span class="pct" id="pctot">0</span> جنيه</div><div class="pcd" id="pcdet"></div><div class="pcmin" id="pcmin" hidden>اتطبق الحد الأدنى للطلب: 5 جنيه</div></div>
 <a class="pcgo" id="pcgo" href="#" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب 📲</a>
-<p class="pcnote2">بعد ما تبعت الطلب، ابعت الملف في نفس الشات. بنأكد عدد الصفحات من الملف نفسه. التدبيس مجاني. التغليف لسه مش متاح.</p>
+<p class="pcnote2">بعد ما تبعت الطلب، ابعت الملف في نفس الشات. بنأكد عدد الصفحات من الملف نفسه. التدبيس مجاني. سعر التغليف بيتحدد على واتساب.</p>
 </div>
 <script>(function(){var P={bw:{1:1.5,2:2},cl:{1:5,2:7}},MIN=5,N="201122273609";
-var tp="bw",sd="1",st="0",bd="0",pg=document.getElementById("pcpages"),cp=document.getElementById("pccopies"),tot=document.getElementById("pctot"),det=document.getElementById("pcdet"),mn=document.getElementById("pcmin"),go=document.getElementById("pcgo");
+var tp="bw",sd="1",st="0",bd="0",lm="0",pg=document.getElementById("pcpages"),cp=document.getElementById("pccopies"),tot=document.getElementById("pctot"),det=document.getElementById("pcdet"),lam=document.getElementById("pclamline"),mn=document.getElementById("pcmin"),go=document.getElementById("pcgo");
 function num(el){var v=parseInt(el.value,10);return isNaN(v)||v<1?0:v}
 function calc(){var p=num(pg),c=num(cp)||1,ok=p>0;
 if(!ok){tot.textContent="0";det.textContent="اكتب عدد الصفحات";mn.hidden=true;go.classList.add("off");go.removeAttribute("href");return}
@@ -244,13 +244,13 @@ var applied=t<MIN; if(applied)t=MIN;
 var bc=bd==="1"?20+10*(Math.ceil(sheets/100)-1):0,bt=bc*c;t+=bt;
 tot.textContent=(Math.round(t*100)/100).toString();
 var tn=tp==="bw"?"أبيض وأسود":"ألوان", sn=sd==="2"?"وشين":"وش واحد";
-det.textContent=sheets+" ورقة × "+per+" جنيه"+(c>1?" × "+c+" نسخة":"")+" ("+tn+"، "+sn+")"+(st==="1"?" + تدبيس مجاني":"")+(bd==="1"?" + تجليد "+bc+" جنيه"+(c>1?" × "+c:""):"");
-mn.hidden=!applied;
-var msg="طلب طباعة 🖨️\n- النوع: "+tn+"\n- الطباعة: "+sn+"\n- عدد الصفحات: "+p+"\n- عدد النسخ: "+c+(st==="1"?"\n- التدبيس: مجاني":"")+(bd==="1"?"\n- التجليد: "+bc+" جنيه للنسخة":"")+"\nالإجمالي: "+(Math.round(t*100)/100)+" جنيه"+(applied?" (الحد الأدنى للطلب)":"")+"\nهبعت الملف هنا على واتساب.";
+det.textContent=sheets+" ورقة × "+per+" جنيه"+(c>1?" × "+c+" نسخة":"")+" ("+tn+"، "+sn+")"+(st==="1"?" + تدبيس مجاني":"")+(bd==="1"?" + تجليد "+bc+" جنيه"+(c>1?" × "+c:""):"")+(lm==="1"?" + تغليف (السعر يتحدد على واتساب)":"");
+mn.hidden=!applied;lam.hidden=lm!=="1";
+var msg="طلب طباعة 🖨️\n- النوع: "+tn+"\n- الطباعة: "+sn+"\n- عدد الصفحات: "+p+"\n- عدد النسخ: "+c+(st==="1"?"\n- التدبيس: مجاني":"")+(bd==="1"?"\n- التجليد: "+bc+" جنيه للنسخة":"")+(lm==="1"?"\n- التغليف: مطلوب (السعر يتحدد على واتساب)":"")+"\nالإجمالي: "+(Math.round(t*100)/100)+" جنيه"+(applied?" (الحد الأدنى للطلب)":"")+"\nهبعت الملف هنا على واتساب.";
 go.href="https://wa.me/"+N+"?text="+encodeURIComponent(msg);
 go.classList.remove("off")}
 function seg(id,fn){document.getElementById(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].slice.call(this.children).forEach(function(x){x.classList.toggle("on",x===b)});fn(b.getAttribute("data-v"));calc()})}
-seg("pctype",function(v){tp=v});seg("pcside",function(v){sd=v});seg("pcstaple",function(v){st=v});seg("pcbind",function(v){bd=v});
+seg("pctype",function(v){tp=v});seg("pcside",function(v){sd=v});seg("pcstaple",function(v){st=v});seg("pcbind",function(v){bd=v});seg("pclam",function(v){lm=v});
 pg.addEventListener("input",calc);cp.addEventListener("input",calc);calc()})();</script>
 <script>(function(){
 var inp=document.getElementById("pcfile"),msg=document.getElementById("pcfmsg"),pg=document.getElementById("pcpages");
