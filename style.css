@@ -245,4 +245,3 @@ html{color-scheme:light}
 li.book:has(img[src*="26860-out-real"]) .add,
 li.book:has(img[src*="26860-out-real"]) .order,
 li.book:has(img[src*="26860-out-real"]) .deliv{display:none!important}
-li.book:has(img[src*="26860-out-real"]) .title::after{content:"نفذت الكمية";display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:#e02f6f;color:#fff;font-weight:800;font-size:12.5px;vertical-align:middle}
