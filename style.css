@@ -240,3 +240,9 @@ html{color-scheme:light}
 #cats .cats>.tile .cimg{width:110px;height:110px;padding:13px;border-radius:34px}
 #cats .cats>.tile h3{font-size:14.5px}
 }
+
+/* نفذت الكمية */
+li.book:has(img[src*="26860-out-real"]) .add,
+li.book:has(img[src*="26860-out-real"]) .order,
+li.book:has(img[src*="26860-out-real"]) .deliv{display:none!important}
+li.book:has(img[src*="26860-out-real"]) .title::after{content:"نفذت الكمية";display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:#e02f6f;color:#fff;font-weight:800;font-size:12.5px;vertical-align:middle}
