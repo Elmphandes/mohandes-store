@@ -1313,8 +1313,8 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  for(i=0;i<rows.length;i++){var r=rows[i],n=r.querySelector(".cn"),q=r.querySelector(".cq b"),p=r.querySelector(".cp");
   h+='<div class="mhconf-it">'+esc(n?n.textContent:"")+" × "+esc(q?q.textContent:"1")+(p?" = "+esc(p.textContent)+" جنيه":"")+"</div>"}
  var dl,gr;
- if(window.mhPickup){dl="استلام من الفرع";gr="مفيش مصاريف توصيل"}
- else if(f===null){dl="بيتحدد على واتساب";gr="من غير التوصيل"}
+ if(window.mhPickup){dl="استلام من الفرع";gr=money(t)+" جنيه (استلام من الفرع)"}
+ else if(f===null){dl="بيتحدد على واتساب";gr=money(t)+" جنيه (من غير التوصيل)"}
  else{dl=money(f)+" جنيه";gr=money(f)+" جنيه + "+money(t)+" جنيه = "+money(t+f)+" جنيه"}
  var pre=(pay==="انستا باي"||pay==="فودافون كاش");
  var waTxt="";
