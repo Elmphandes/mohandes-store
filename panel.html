@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة المكتبة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b1f4d;color:#fff;padding:14px}
+h1{font-size:18px;margin:0 0 10px}
+.card{background:linear-gradient(160deg,#16265c,#0b1f4d);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;margin:0 0 10px}
+.card.on{border-color:#22d3ee}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;line-height:1.9}
+.no{font-weight:800;font-size:15px;direction:ltr;text-align:right}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#e02f6f;color:#fff}
+.badge.ok{background:#128c4a}
+.badge.way{background:#f5b82e;color:#3a2600}
+.items{font-size:12.5px;opacity:.85;line-height:1.7;margin:6px 0}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button,a.btn{flex:1;min-width:120px;padding:10px;border-radius:11px;border:0;font:inherit;font-weight:800;font-size:13.5px;text-align:center;text-decoration:none;cursor:pointer}
+.ok{background:#128c4a;color:#fff}
+.way{background:#f5b82e;color:#3a2600}
+.wa{background:#22d3ee;color:#04224a}
+.x{background:rgba(255,255,255,.14);color:#fff}
+input{width:100%;padding:11px;border-radius:11px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit;margin:6px 0}
+.err{color:#fecdd3;font-weight:700;font-size:13.5px}
+.sm{font-size:12px;opacity:.75}
+</style>
+</head>
+<body>
+<h1>لوحة المكتبة — الطلبات</h1>
+<div class="card" id="gate">
+  <p class="sm">اكتب مفتاح المكتبة عشان تفتح الطلبات. المفتاح بيتحفظ على الجهاز ده بس.</p>
+  <input id="k" type="password" placeholder="مفتاح المكتبة" dir="ltr" autocomplete="current-password">
+  <div class="acts"><button class="wa" id="enter" type="button">دخول</button><button class="x" id="forget" type="button">امسح المفتاح</button></div>
+  <p class="err" id="err" hidden></p>
+</div>
+<div id="list"></div>
+<div class="acts" id="tools" hidden style="margin-top:6px">
+  <button class="x" id="reload" type="button">تحديث القائمة</button>
+</div>
+<script>
+(function(){
+var U="https://script.google.com/macros/s/AKfycbwXILHr5PwgpkW7oVv8V0_l5j7bSs68f9fR6ziW_YFowFRQgR95EOrUS9NZrlPekipdQg/exec";
+var K="mh-panel-key";
+function key(){try{return localStorage.getItem(K)||""}catch(e){return ""}}
+function setKey(v){try{localStorage.setItem(K,v)}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function badge(st){
+  if(st==="المكتبة أكدت الطلب")return '<span class="badge ok">المكتبة أكدت</span>';
+  if(st==="خرج مع المندوب")return '<span class="badge way">مع المندوب</span>';
+  if(st==="اتنفذ")return '<span class="badge ok">اتسلّم</span>';
+  if(st==="ملغي")return '<span class="badge">ملغي</span>';
+  return '<span class="badge">لسه ما اتأكدش</span>';
+}
+function waPhone(p){p=String(p||"").replace(/\D/g,"");if(p.length===11&&p.charAt(0)==="0")return "2"+p;if(p.length===12&&p.indexOf("20")===0)return p;return p}
+function post(o){
+  var body=JSON.stringify(o);
+  try{if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:"text/plain;charset=utf-8"}));return}}catch(e){}
+  try{fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,mode:"no-cors"}).catch(function(){})}catch(e){}
+}
+function load(){
+  var k=key();
+  if(!k){document.getElementById("gate").hidden=false;document.getElementById("list").innerHTML="";document.getElementById("tools").hidden=true;return}
+  fetch(U+"?a=panel&n=25&k="+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok){
+      var e=document.getElementById("err");
+      if(d&&d.error==="auth"){e.textContent="المفتاح غلط";e.hidden=false;document.getElementById("gate").hidden=false;document.getElementById("list").innerHTML="";document.getElementById("tools").hidden=true}
+      else{e.textContent="مش قادر أجيب الطلبات دلوقتي";e.hidden=false}
+      return;
+    }
+    document.getElementById("gate").hidden=true;
+    document.getElementById("tools").hidden=false;
+    var o=d.orders||[],h="";
+    if(!o.length)h='<div class="card"><p class="sm">مفيش طلبات لسه.</p></div>';
+    for(var i=0;i<o.length;i++){
+      var r=o[i],ph=waPhone(r.phone);
+      var msgC="طلبك رقم "+r.no+" اتأكد وجاري التجهيز — مكتبة المهندس";
+      var msgW="طلبك رقم "+r.no+" خرج مع المندوب"+(r.courier?("، رقم المندوب: "+r.courier):"")+" — مكتبة المهندس";
+      h+='<div class="card'+(r.status==="محاولة من الموقع"?" on":"")+'">'
+       +'<div class="row"><span class="no">'+esc(r.no)+'</span>'+badge(r.status)+'</div>'
+       +'<div class="row"><span>'+esc(r.ts)+'</span><span>'+esc(r.total)+' جنيه</span></div>'
+       +'<div class="row"><span>'+esc(r.name)+'</span><span dir="ltr">'+esc(r.phone)+'</span></div>'
+       +'<div class="items">'+esc(r.items)+'</div>'
+       +'<div class="row"><span>'+esc(r.pickup)+'</span><span>'+esc(r.pay||"—")+'</span></div>'
+       +(r.courier?'<div class="row"><span>رقم المندوب</span><span dir="ltr">'+esc(r.courier)+'</span></div>':"")
+       +'<div class="acts">'
+       +'<button class="ok" data-act="confirm" data-no="'+esc(r.no)+'">تأكيد الطلب</button>'
+       +'<button class="way" data-act="way" data-no="'+esc(r.no)+'">تم استلام الطلب</button>'
+       +'</div>'
+       +'<div class="acts">'
+       +'<a class="wa" href="https://wa.me/'+esc(ph)+'?text='+encodeURIComponent(msgC)+'" target="_blank" rel="noopener noreferrer">ابعت للعميل: اتأكد</a>'
+       +'<a class="wa" href="https://wa.me/'+esc(ph)+'?text='+encodeURIComponent(msgW)+'" target="_blank" rel="noopener noreferrer">ابعت للعميل: مع المندوب</a>'
+       +'</div></div>';
+    }
+    document.getElementById("list").innerHTML=h;
+  }).catch(function(){
+    var e=document.getElementById("err");e.textContent="مش قادر أجيب الطلبات دلوقتي";e.hidden=false;
+  });
+}
+document.getElementById("enter").addEventListener("click",function(){
+  var v=document.getElementById("k").value.trim();
+  if(!v)return;
+  setKey(v);
+  document.getElementById("err").hidden=true;
+  load();
+});
+document.getElementById("forget").addEventListener("click",function(){setKey("");document.getElementById("k").value="";load()});
+document.getElementById("reload").addEventListener("click",load);
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-act]"):null;
+  if(!b)return;
+  var no=b.getAttribute("data-no"),act=b.getAttribute("data-act"),k=key();
+  if(!k)return;
+  if(act==="confirm"){
+    post({kind:"setstatus",k:k,no:no,status:"المكتبة أكدت الطلب"});
+    b.textContent="اتأكد ✓";
+  }else{
+    var c=prompt("اكتب رقم تليفون المندوب (11 رقم)");
+    if(!c)return;
+    c=String(c).replace(/\D/g,"");
+    if(c.length<10){alert("رقم المندوب ناقص");return}
+    post({kind:"setstatus",k:k,no:no,status:"خرج مع المندوب",courier:c});
+    b.textContent="اتسجل ✓";
+  }
+  setTimeout(load,2500);
+});
+load();
+})();
+</script>
+</body>
+</html>
