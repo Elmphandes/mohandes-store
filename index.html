@@ -1311,7 +1311,7 @@ function paint(){var r=delivRow(),q=quote(),cf=document.getElementById("cfree"),
  if(window.mhPickup){r.hidden=false;r.innerHTML="🏬 استلام من الفرع: مفيش مصاريف توصيل";if(cf)cf.hidden=true;return}
  if(!q){r.hidden=true;r.innerHTML="";if(cf)cf.hidden=false;return}
  r.hidden=false;if(cf)cf.hidden=true;
- r.innerHTML="🚚 التوصيل داخل مدينة العبور: <b>~"+money(q.fee)+"</b> جنيه <small>(تقديري، المسافة ~"+q.km+" كم)</small><br>الإجمالي مع التوصيل: <b>"+money(t+q.fee)+"</b> جنيه"
+ r.innerHTML="🚚 التوصيل داخل مدينة العبور: <b>~"+money(q.fee)+"</b> جنيه <small>(تقديري)</small><br>الإجمالي مع التوصيل: <b>"+money(t+q.fee)+"</b> جنيه"
   +(q.far?'<br><small>المسافة بعيدة — لو أنت بره العبور، الشحن بيتحدد على واتساب.</small>':"")}
 var prev=window.mhCart;
 window.mhCart=function(base){if(typeof prev==="function"){try{prev(base)}catch(e){}}paint()};
@@ -1320,7 +1320,7 @@ setInterval(function(){var box=document.getElementById("cart");if(!box||box.hidd
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest("#cship-d")||t.closest("#cship-p"))setTimeout(paint,0)},true);
 var cm=window.cartMsg;
 if(typeof cm==="function"){window.cartMsg=function(){var s=cm.apply(this,arguments);if(!s)return s;var q=quote();
- if(q)s+="\nالتوصيل داخل العبور (تقديري، ~"+q.km+" كم): "+q.fee+" جنيه\nالإجمالي مع التوصيل: "+(cartTotal()+q.fee)+" جنيه";
+ if(q)s+="\nالتوصيل داخل العبور (تقديري): "+q.fee+" جنيه\nالإجمالي مع التوصيل: "+(cartTotal()+q.fee)+" جنيه";
  if(window.mhOrderNo)s+="\nرقم الطلب: "+window.mhOrderNo;return s}}
 function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),q=quote();
  if(!window.mhOrderNo)window.mhOrderNo=newNo();
@@ -1330,7 +1330,7 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  var dl,gr;
  if(window.mhPickup){dl="استلام من الفرع";gr=money(t)+" جنيه (استلام من الفرع)"}
  else if(!q){dl="بيتحدد على واتساب";gr=money(t)+" جنيه (من غير التوصيل)"}
- else{dl="~"+money(q.fee)+" جنيه (تقديري، ~"+q.km+" كم)";gr=money(t+q.fee)+" جنيه (منتجات "+money(t)+" + توصيل ~"+money(q.fee)+")"}
+ else{dl="~"+money(q.fee)+" جنيه (تقديري)";gr=money(t+q.fee)+" جنيه (منتجات "+money(t)+" + توصيل ~"+money(q.fee)+")"}
  var pre=(pay==="انستا باي"||pay==="فودافون كاش");
  var waTxt="";
  try{waTxt=window.cartMsg?window.cartMsg():""}catch(e){}
