@@ -64,7 +64,7 @@ function post(o){
 function load(){
   var k=key();
   if(!k){document.getElementById("gate").hidden=false;document.getElementById("list").innerHTML="";document.getElementById("tools").hidden=true;return}
-  fetch(U+"?a=panel&n=25&k="+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(d){
+  fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"panel",k:k,n:25}),credentials:"omit"}).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok){
       var e=document.getElementById("err");
       if(d&&d.error==="auth"){e.textContent="المفتاح غلط";e.hidden=false;document.getElementById("gate").hidden=false;document.getElementById("list").innerHTML="";document.getElementById("tools").hidden=true}
