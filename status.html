@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حالة الطلب — مكتبة المهندس</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b1f4d;color:#fff;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:18px}
+.box{width:100%;max-width:460px;background:linear-gradient(160deg,#16265c,#0b1f4d);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{font-size:13px;opacity:.8;margin:0 0 14px}
+.no{background:#eef6ff;color:#0b1f4d;border-radius:12px;padding:9px;text-align:center;font-weight:800;font-size:15px;margin:0 0 14px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.18)}
+.step:last-of-type{border-bottom:0}
+.dot{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 22px}
+.step.on .dot{background:#22d3ee;color:#04224a}
+.step.on .tx{font-weight:800}
+.tx{font-size:14.5px;line-height:1.7}
+.sm{font-size:12.5px;opacity:.8;line-height:1.7}
+.courier{display:block;margin-top:8px;background:#f5b82e;color:#3a2600;text-align:center;text-decoration:none;font-weight:800;padding:11px;border-radius:12px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button,a.btn{flex:1;min-width:130px;padding:11px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:inherit;font-weight:700;font-size:14px;text-align:center;text-decoration:none;cursor:pointer}
+input{width:100%;padding:11px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit;margin:6px 0}
+.err{color:#fecdd3;font-weight:700;font-size:13.5px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>حالة الطلب</h1>
+  <p class="sub">اكتب رقم الطلب اللي ظهرلك بعد ما طلبت، وهتعرف طلبك وصل لفين.</p>
+  <div id="ask">
+    <input id="no" placeholder="MH-000000-XXXX" dir="ltr" autocomplete="off">
+    <div class="acts"><button id="go" type="button">اعرض حالة الطلب</button></div>
+    <p class="err" id="err" hidden></p>
+  </div>
+  <div id="res" hidden>
+    <p class="no" id="rno" dir="ltr"></p>
+    <div id="steps"></div>
+    <p class="sm" id="meta"></p>
+    <div class="acts">
+      <button id="again" type="button">تحديث</button>
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener noreferrer">كلّم المكتبة</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+var U="https://script.google.com/macros/s/AKfycbwXILHr5PwgpkW7oVv8V0_l5j7bSs68f9fR6ziW_YFowFRQgR95EOrUS9NZrlPekipdQg/exec";
+var WA="https://wa.me/201122273609";
+var ORDER=["اتسجل عند المكتبة","المكتبة أكدت الطلب وجاري التجهيز","خرج مع المندوب","تم التسليم"];
+function map(st){
+  if(st==="خرج مع المندوب")return 2;
+  if(st==="اتنفذ")return 3;
+  if(st==="المكتبة أكدت الطلب")return 1;
+  if(st==="وصل على واتساب")return 0;
+  if(st==="ملغي")return -1;
+  return 0;
+}
+function draw(d){
+  document.getElementById("ask").hidden=true;
+  document.getElementById("res").hidden=false;
+  document.getElementById("rno").textContent=d.no||"";
+  var st=String(d.status||""),k=map(st),h="";
+  if(k<0){h='<div class="step on"><span class="dot">!</span><span class="tx">الطلب اتلغى — كلّم المكتبة لو محتاج توضيح.</span></div>';}
+  else{
+    for(var i=0;i<ORDER.length;i++){
+      var on=i<=k;
+      h+='<div class="step'+(on?' on':'')+'"><span class="dot">'+(on?"✓":(i+1))+'</span><span class="tx">'+ORDER[i]+(on?"":' <span class="sm">(لسه)</span>')+'</span></div>';
+    }
+    if(k>=2&&d.courier){h+='<a class="courier" href="tel:'+d.courier+'">📞 رقم المندوب: '+d.courier+'</a>'}
+  }
+  document.getElementById("steps").innerHTML=h;
+  document.getElementById("meta").textContent=d.ts?("آخر تحديث: "+d.ts):"";
+  document.getElementById("wa").href=WA+"?text="+encodeURIComponent("استفسار عن الطلب رقم "+(d.no||""));
+}
+function ask(no){
+  var e=document.getElementById("err");
+  e.hidden=true;
+  no=String(no||"").replace(/\s/g,"").toUpperCase();
+  if(no.length<6){e.textContent="رقم الطلب ناقص";e.hidden=false;return}
+  fetch(U+"?a=order&no="+encodeURIComponent(no)).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok||!d.found){e.textContent="مفيش طلب بالرقم ده. راجع الرقم اللي في رسالة التأكيد.";e.hidden=false;return}
+    draw(d);
+  }).catch(function(){e.textContent="مش قادر أجيب الحالة دلوقتي. جرّب تاني بعد شوية.";e.hidden=false});
+}
+var q=new URLSearchParams(location.search).get("no")||"";
+document.getElementById("no").value=q;
+document.getElementById("go").addEventListener("click",function(){ask(document.getElementById("no").value)});
+document.getElementById("again").addEventListener("click",function(){var n=document.getElementById("rno").textContent;if(n)ask(n)});
+if(q)ask(q);
+setInterval(function(){
+  var r=document.getElementById("res");
+  if(r&&!r.hidden){var n=document.getElementById("rno").textContent;if(n)ask(n)}
+},30000);
+})();
+</script>
+</body>
+</html>
