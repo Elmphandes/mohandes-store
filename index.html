@@ -1240,7 +1240,7 @@ p.textContent=(n===1)?(one||ar(n)+" "+unit):((n===2&&two)?two:ar(n)+" "+unit)}
 var U="https://script.google.com/macros/s/AKfycbwXILHr5PwgpkW7oVv8V0_l5j7bSs68f9fR6ziW_YFowFRQgR95EOrUS9NZrlPekipdQg/exec";
 function val(id){var e=document.getElementById(id);return e?String(e.value||"").trim():""}
 function itemsTxt(){var out=[],rows=document.querySelectorAll("#clist .ci");for(var i=0;i<rows.length;i++){var r=rows[i],n=r.querySelector(".cn"),q=r.querySelector(".cq b"),p=r.querySelector(".cp");out.push((n?n.textContent:"")+" × "+(q?q.textContent:"1")+(p?" = "+p.textContent+" جنيه":""))}return out.join(" | ").slice(0,600)}
-var PAY="";document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-p]");if(b)PAY=b.getAttribute("data-p")||""},true);function payTxt(){return PAY}
+var PAY="";document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#paychoice [data-p]");if(b)PAY=b.getAttribute("data-p")||""},true);function payTxt(){return PAY}
 function totalTxt(){var e=document.getElementById("ct");return e?String(e.textContent||"").trim():""}
 function send(o){o.kind="order";o.ts=new Date().toISOString();o.page=String(location.href).slice(0,120);
 try{var k="mh-ord-"+o.phone+"-"+String(o.items).slice(0,40)+"-"+o.total+"-"+Math.floor(Date.now()/120000);if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
