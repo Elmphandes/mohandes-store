@@ -1294,7 +1294,7 @@ function money(n){return (Math.round(n*100)/100).toString()}
 function num(el){return el?(parseFloat(String(el.textContent).replace(/[^\d.]/g,""))||0):0}
 function cartTotal(){var f=document.getElementById("cfline");if(f&&!f.hidden)return num(document.getElementById("cdtot"));return num(document.getElementById("ct"))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function newNo(){var d=new Date(),p=function(n){return (n<10?"0":"")+n},a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="",i;for(i=0;i<4;i++)r+=a.charAt(Math.floor(Math.random()*a.length));return "MH-"+p(d.getFullYear()%100)+p(d.getMonth()+1)+p(d.getDate())+"-"+r}
+function newNo(){var d=new Date(),p=function(n){return (n<10?"0":"")+n},a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="",i;for(i=0;i<6;i++)r+=a.charAt(Math.floor(Math.random()*a.length));return "MH-"+p(d.getFullYear()%100)+p(d.getMonth()+1)+p(d.getDate())+"-"+r}
 function coords(){var s=window.mhLoc||"",m=/[?&]q=(-?[\d.]+),(-?[\d.]+)/.exec(s);if(!m)return null;var a=parseFloat(m[1]),b=parseFloat(m[2]);return (isFinite(a)&&isFinite(b))?{lat:a,lon:b}:null}
 function km(c){var C=cfg(),sh=C.shop||[30.2592152,31.4735719],R=6371,r=Math.PI/180,dLat=(c.lat-sh[0])*r,dLon=(c.lon-sh[1])*r,a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(sh[0]*r)*Math.cos(c.lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);return 2*R*Math.asin(Math.min(1,Math.sqrt(a)))}
 function quote(){
