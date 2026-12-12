@@ -1285,37 +1285,52 @@ if(t.closest("#dlg")&&t.tagName==="BUTTON"&&!t.hasAttribute("data-p")&&!t.classL
 #mh-deliv-row{line-height:1.9}
 </style>
 <script>
-/* ===== سعر التوصيل داخل مدينة العبور: الرقم الوحيد في مكان واحد ===== */
-window.MH_DELIV={obour:null}; /* جنيه — داخل مدينة العبور. null = لسه مش متحدد */
+/* ===== حساب التوصيل داخل مدينة العبور: كل الأرقام هنا وبس ===== */
+window.MH_DELIV={base:20, perkm:4, maxkm:15, shop:[30.2592152,31.4735719]};
 (function(){
 var WA="https://wa.me/201122273609";
-function fee(){var f=window.MH_DELIV&&window.MH_DELIV.obour;return (typeof f==="number"&&f>=0)?f:null}
-window.mhDelivFee=fee;
+function cfg(){return window.MH_DELIV||{}}
 function money(n){return (Math.round(n*100)/100).toString()}
 function num(el){return el?(parseFloat(String(el.textContent).replace(/[^\d.]/g,""))||0):0}
 function cartTotal(){var f=document.getElementById("cfline");if(f&&!f.hidden)return num(document.getElementById("cdtot"));return num(document.getElementById("ct"))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function newNo(){var d=new Date(),p=function(n){return (n<10?"0":"")+n},a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="",i;for(i=0;i<4;i++)r+=a.charAt(Math.floor(Math.random()*a.length));return "MH-"+p(d.getFullYear()%100)+p(d.getMonth()+1)+p(d.getDate())+"-"+r}
+function coords(){var s=window.mhLoc||"",m=/[?&]q=(-?[\d.]+),(-?[\d.]+)/.exec(s);if(!m)return null;var a=parseFloat(m[1]),b=parseFloat(m[2]);return (isFinite(a)&&isFinite(b))?{lat:a,lon:b}:null}
+function km(c){var C=cfg(),sh=C.shop||[30.2592152,31.4735719],R=6371,r=Math.PI/180,dLat=(c.lat-sh[0])*r,dLon=(c.lon-sh[1])*r,a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(sh[0]*r)*Math.cos(c.lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);return 2*R*Math.asin(Math.min(1,Math.sqrt(a)))}
+function quote(){
+ if(window.mhPickup)return null;
+ var c=coords(); if(!c)return null;
+ var C=cfg(),d=km(c);
+ if(!(d>=0)||!isFinite(d))return null;
+ var fee=Math.round((C.base||0)+(C.perkm||0)*d);
+ return {km:Math.round(d*10)/10, fee:fee, far:d>(C.maxkm||15)};
+}
+window.mhDelivQuote=quote;
 function delivRow(){var r=document.getElementById("mh-deliv-row");if(r)return r;r=document.createElement("p");r.id="mh-deliv-row";r.className="ctot";r.hidden=true;var a=document.getElementById("cfree"),l=document.getElementById("clist");if(a&&a.parentNode)a.parentNode.insertBefore(r,a);else if(l&&l.parentNode)l.parentNode.appendChild(r);return r}
-function paint(){var r=delivRow(),f=fee(),cf=document.getElementById("cfree"),t=cartTotal();
+function paint(){var r=delivRow(),q=quote(),cf=document.getElementById("cfree"),t=cartTotal();
  if(window.mhPickup){r.hidden=false;r.innerHTML="🏬 استلام من الفرع: مفيش مصاريف توصيل";if(cf)cf.hidden=true;return}
- if(f===null){r.hidden=true;r.innerHTML="";if(cf)cf.hidden=false;return}
+ if(!q){r.hidden=true;r.innerHTML="";if(cf)cf.hidden=false;return}
  r.hidden=false;if(cf)cf.hidden=true;
- r.innerHTML="🚚 التوصيل داخل مدينة العبور: <b>"+money(f)+"</b> جنيه<br>الإجمالي مع التوصيل: <b>"+money(t+f)+"</b> جنيه"}
+ r.innerHTML="🚚 التوصيل داخل مدينة العبور: <b>~"+money(q.fee)+"</b> جنيه <small>(تقديري، المسافة ~"+q.km+" كم)</small><br>الإجمالي مع التوصيل: <b>"+money(t+q.fee)+"</b> جنيه"
+  +(q.far?'<br><small>المسافة بعيدة — لو أنت بره العبور، الشحن بيتحدد على واتساب.</small>':"")}
 var prev=window.mhCart;
 window.mhCart=function(base){if(typeof prev==="function"){try{prev(base)}catch(e){}}paint()};
+var lastLoc="";
+setInterval(function(){var box=document.getElementById("cart");if(!box||box.hidden)return;var l=window.mhLoc||"";if(l!==lastLoc){lastLoc=l;paint()}},1200);
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest("#cship-d")||t.closest("#cship-p"))setTimeout(paint,0)},true);
 var cm=window.cartMsg;
-if(typeof cm==="function"){window.cartMsg=function(){var s=cm.apply(this,arguments);if(window.mhOrderNo)s+="\nرقم الطلب: "+window.mhOrderNo;return s}}
-function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),f=fee();
+if(typeof cm==="function"){window.cartMsg=function(){var s=cm.apply(this,arguments);if(!s)return s;var q=quote();
+ if(q)s+="\nالتوصيل داخل العبور (تقديري، ~"+q.km+" كم): "+q.fee+" جنيه\nالإجمالي مع التوصيل: "+(cartTotal()+q.fee)+" جنيه";
+ if(window.mhOrderNo)s+="\nرقم الطلب: "+window.mhOrderNo;return s}}
+function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),q=quote();
  if(!window.mhOrderNo)window.mhOrderNo=newNo();
  var no=window.mhOrderNo;
- for(i=0;i<rows.length;i++){var r=rows[i],n=r.querySelector(".cn"),q=r.querySelector(".cq b"),p=r.querySelector(".cp");
-  h+='<div class="mhconf-it">'+esc(n?n.textContent:"")+" × "+esc(q?q.textContent:"1")+(p?" = "+esc(p.textContent)+" جنيه":"")+"</div>"}
+ for(i=0;i<rows.length;i++){var r=rows[i],n=r.querySelector(".cn"),qq=r.querySelector(".cq b"),p=r.querySelector(".cp");
+  h+='<div class="mhconf-it">'+esc(n?n.textContent:"")+" × "+esc(qq?qq.textContent:"1")+(p?" = "+esc(p.textContent)+" جنيه":"")+"</div>"}
  var dl,gr;
  if(window.mhPickup){dl="استلام من الفرع";gr=money(t)+" جنيه (استلام من الفرع)"}
- else if(f===null){dl="بيتحدد على واتساب";gr=money(t)+" جنيه (من غير التوصيل)"}
- else{dl=money(f)+" جنيه";gr=money(f)+" جنيه + "+money(t)+" جنيه = "+money(t+f)+" جنيه"}
+ else if(!q){dl="بيتحدد على واتساب";gr=money(t)+" جنيه (من غير التوصيل)"}
+ else{dl="~"+money(q.fee)+" جنيه (تقديري، ~"+q.km+" كم)";gr=money(t+q.fee)+" جنيه (منتجات "+money(t)+" + توصيل ~"+money(q.fee)+")"}
  var pre=(pay==="انستا باي"||pay==="فودافون كاش");
  var waTxt="";
  try{waTxt=window.cartMsg?window.cartMsg():""}catch(e){}
@@ -1325,6 +1340,7 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
   +'<div class="mhconf-t"><span>المنتجات</span><b>'+money(t)+' جنيه</b></div>'
   +'<div class="mhconf-t"><span>التوصيل</span><b>'+esc(dl)+'</b></div>'
   +'<div class="mhconf-g"><span>الإجمالي</span><b>'+esc(gr)+'</b></div>';
+ if(q&&q.far)html+='<p class="mhconf-note">المسافة بعيدة عن العبور — لو أنت بره العبور، الشحن بيتحدد على واتساب.</p>';
  if(pre){html+='<div class="mhconf-t"><span>المبلغ المحوّل ('+esc(pay)+')</span><b>'+money(t)+' جنيه</b></div>'
   +'<a class="mhconf-btn mhconf-tr" href="'+WA+'?text='+encodeURIComponent("طلب رقم "+no+" — "+pay+"\nهبعتلك صورة التحويل دلوقتي.\nالمبلغ: "+money(t)+" جنيه (للمنتجات)")+'" target="_blank" rel="noopener noreferrer">ابعت صورة التحويل</a>'}
  html+='<a class="mhconf-btn mhconf-wa" href="'+WA+'?text='+encodeURIComponent(waTxt)+'" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a>'
