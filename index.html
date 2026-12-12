@@ -1240,20 +1240,25 @@ p.textContent=(n===1)?(one||ar(n)+" "+unit):((n===2&&two)?two:ar(n)+" "+unit)}
 var U="https://script.google.com/macros/s/AKfycbwXILHr5PwgpkW7oVv8V0_l5j7bSs68f9fR6ziW_YFowFRQgR95EOrUS9NZrlPekipdQg/exec";
 function val(id){var e=document.getElementById(id);return e?String(e.value||"").trim():""}
 function itemsTxt(){var out=[],rows=document.querySelectorAll("#clist .ci");for(var i=0;i<rows.length;i++){var r=rows[i],n=r.querySelector(".cn"),q=r.querySelector(".cq b"),p=r.querySelector(".cp");out.push((n?n.textContent:"")+" × "+(q?q.textContent:"1")+(p?" = "+p.textContent+" جنيه":""))}return out.join(" | ").slice(0,600)}
-var PAY="";document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#paychoice [data-p]");if(b)PAY=b.getAttribute("data-p")||""},true);function payTxt(){return PAY}
 function totalTxt(){var e=document.getElementById("ct");return e?String(e.textContent||"").trim():""}
+function priceOf(a){try{var li=a.closest("li"),ad=li&&li.querySelector(".add"),p=ad&&ad.getAttribute("data-p");if(p)return String(p)}catch(x){}var m=/الإجمالي: ?([0-9.]+)/.exec(a.getAttribute("href")||"");return m?m[1]:""}
+var PAY="";
 function send(o){o.kind="order";o.ts=new Date().toISOString();o.page=String(location.href).slice(0,120);
-try{var k="mh-ord-"+o.phone+"-"+String(o.items).slice(0,40)+"-"+o.total+"-"+Math.floor(Date.now()/120000);if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}
+try{var k="mh-ord-"+o.phone+"-"+String(o.items).slice(0,40)+"-"+o.total+"-"+Math.floor(Date.now()/120000);if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(x){}
 var body=JSON.stringify(o);
-try{if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:"text/plain;charset=utf-8"}));return}}catch(e){}
-try{fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,credentials:"omit",keepalive:true}).catch(function(){})}catch(e){}}
-function base(){return {name:val("mh2-cname"),phone:val("mh2-cphone"),address:val("mh2-caddr")}}
-document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
-if(t.closest("#cwa")){if(window.cartEmpty&&window.cartEmpty())return;var o=base();o.items=itemsTxt();o.total=totalTxt();o.pickup=window.mhPickup?"استلام من الفرع":"توصيل";o.pay=payTxt();o.src="cart";send(o);return}
+try{if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:"text/plain;charset=utf-8"}));return}}catch(x){}
+try{fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,credentials:"omit",keepalive:true}).catch(function(){})}catch(x){}}
+function need(e,nm,ph){if(nm&&ph)return false;var f=nm?document.getElementById("mh2-cphone"):document.getElementById("mh2-cname");var er=document.getElementById("mh2-custerr");if(er){er.textContent=nm?"اكتب رقم التليفون":"اكتب الاسم";er.hidden=false}if(f){f.classList.add("mh2-req");try{f.focus()}catch(x){}}var b=document.getElementById("mh2-cust");if(b&&b.scrollIntoView){try{b.scrollIntoView({block:"center"})}catch(x){}}e.preventDefault();e.stopPropagation();return true}
+window.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
+var dp=t.closest("#paychoice [data-p]");if(dp){PAY=dp.getAttribute("data-p")||"";return}
+var nm=val("mh2-cname"),ph=val("mh2-cphone"),ad=val("mh2-caddr");
+if(t.closest("#cwa")){if(window.cartEmpty&&window.cartEmpty())return;if(need(e,nm,ph))return;send({name:nm,phone:ph,address:ad,items:itemsTxt(),total:totalTxt(),pickup:window.mhPickup?"استلام من الفرع":"توصيل",pay:PAY,src:"cart"});return}
 var a=t.closest('a[href*="wa.me"]');
-if(a){var h=a.getAttribute("href")||"",m=/[?&]text=([^&]*)/.exec(h),txt=m?decodeURIComponent(m[1]):"";
-if(/^عايز أطلب|^طلب طباعة/.test(txt)){var o2=base();o2.items=txt.slice(0,400);o2.total="";o2.pickup=window.mhPickup?"استلام من الفرع":"توصيل";o2.pay="";o2.src="item";send(o2)}return}
-if(t.closest("#dlg")&&t.tagName==="BUTTON"&&!t.hasAttribute("data-p")&&!t.classList.contains("ipcopy")){var d=document.getElementById("dlg");if(!d||d.hidden)return;var o3=base();o3.items=itemsTxt();o3.total=totalTxt();o3.pickup=window.mhPickup?"استلام من الفرع":"توصيل";o3.pay=payTxt();o3.src="prepaid";send(o3)}
+if(a){var hh=a.getAttribute("href")||"",m=/[?&]text=([^&]*)/.exec(hh),txt=m?decodeURIComponent(m[1]):"";
+if(!/^عايز أطلب|^طلب طباعة/.test(txt))return;
+if(need(e,nm,ph))return;
+send({name:nm,phone:ph,address:ad,items:txt.slice(0,400),total:priceOf(a),pickup:window.mhPickup?"استلام من الفرع":"توصيل",pay:"",src:"item"});return}
+if(t.closest("#dlg")&&t.tagName==="BUTTON"&&!t.hasAttribute("data-p")&&!t.classList.contains("ipcopy")){var d=document.getElementById("dlg");if(!d||d.hidden)return;if(need(e,nm,ph))return;send({name:nm,phone:ph,address:ad,items:itemsTxt(),total:totalTxt(),pickup:window.mhPickup?"استلام من الفرع":"توصيل",pay:PAY,src:"prepaid"})}
 },true);
 })();</script>
 </body>
