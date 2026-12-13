@@ -1345,7 +1345,7 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  if(q&&q.far)html+='<p class="mhconf-note">المسافة بعيدة عن العبور — لو أنت بره العبور، الشحن بيتحدد على واتساب.</p>';
  if(pre){html+='<div class="mhconf-t"><span>المبلغ المحوّل ('+esc(pay)+')</span><b>'+money(t)+' جنيه</b></div>'
   +'<a class="mhconf-btn mhconf-tr" href="'+WA+'?text='+encodeURIComponent("طلب رقم "+no+" — "+pay+"\nهبعتلك صورة التحويل دلوقتي.\nالمبلغ: "+money(t)+" جنيه (للمنتجات)")+'" target="_blank" rel="noopener noreferrer">ابعت صورة التحويل</a>'}
- html+='<a class="mhconf-btn mhconf-wa" href="'+WA+'?text='+encodeURIComponent(waTxt)+'" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a>'
+ html+='<a class="mhconf-btn mhconf-wa" href="'+WA+'?text='+encodeURIComponent(waTxt)+'">ابعت الطلب على واتساب</a>'
   +'<button type="button" class="mhconf-btn mhconf-x" id="mhconf-x">تمام، كمّل</button>'
   +'<p class="mhconf-note">رقم الطلب ده مكتوب كمان جوه رسالة الواتساب، وبيتسجل عند المكتبة كـ«محاولة من الموقع» لحد ما توصلك رسالة التأكيد.</p>'
   +'<a class="mhconf-btn mhconf-follow" href="status.html?no='+encodeURIComponent(no)+'">تابع طلبك</a>';
