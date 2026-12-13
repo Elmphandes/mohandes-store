@@ -74,7 +74,7 @@ function draw(d){
   document.getElementById("meta").textContent=d.ts?("آخر تحديث: "+d.ts):"";
   var mt="";
  try{mt=localStorage.getItem("mh-ord-"+(d.no||""))||""}catch(e){}
- if(!mt){mt="طلب "+(d.no||"")+"\nالحالة: "+(d.status||"")+(d.courier?"\nرقم المندوب: "+d.courier:"")}
+ if(!mt){mt="طلب "+(d.no||"")+"\nالحالة: "+(d.status||"")+(d.courier?"\nرقم المندوب: "+d.courier:"")+"\nتابع طلبك: "+location.origin+location.pathname+"?no="+(d.no||"")}
  document.getElementById("wa").href=WA+"?text="+encodeURIComponent(mt);
 }
 function ask(no){
