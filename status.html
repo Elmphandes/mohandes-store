@@ -40,7 +40,7 @@ input{width:100%;padding:11px;border-radius:12px;border:1.5px solid rgba(255,255
     <p class="sm" id="meta"></p>
     <div class="acts">
       <button id="again" type="button">تحديث</button>
-      <a class="btn" id="wa" href="#" target="_blank" rel="noopener noreferrer">كلّم المكتبة</a>
+      <a class="btn" id="wa" href="#">كلّم المكتبة</a>
     </div>
   </div>
 </div>
@@ -72,7 +72,10 @@ function draw(d){
   }
   document.getElementById("steps").innerHTML=h;
   document.getElementById("meta").textContent=d.ts?("آخر تحديث: "+d.ts):"";
-  document.getElementById("wa").href=WA+"?text="+encodeURIComponent("استفسار عن الطلب رقم "+(d.no||""));
+  var mt="";
+ try{mt=localStorage.getItem("mh-ord-"+(d.no||""))||""}catch(e){}
+ if(!mt){mt="طلب "+(d.no||"")+"\nالحالة: "+(d.status||"")+(d.courier?"\nرقم المندوب: "+d.courier:"")}
+ document.getElementById("wa").href=WA+"?text="+encodeURIComponent(mt);
 }
 function ask(no){
   var e=document.getElementById("err");
@@ -84,6 +87,16 @@ function ask(no){
     draw(d);
   }).catch(function(){e.textContent="مش قادر أجيب الحالة دلوقتي. جرّب تاني بعد شوية.";e.hidden=false});
 }
+document.getElementById("wa").addEventListener("click",function(ev){
+  var h=this.getAttribute("href")||"";
+  if(h.indexOf("?text=")<0)return;
+  var tx=h.split("?text=")[1],fb=WA+"?text="+tx,op=false;
+  function hv(){op=true}
+  document.addEventListener("visibilitychange",hv);
+  setTimeout(function(){document.removeEventListener("visibilitychange",hv);if(!op&&document.visibilityState==="visible"){location.href=fb}},1500);
+  ev.preventDefault();
+  try{location.href="whatsapp://send?phone="+WA.replace("https://wa.me/","")+"&text="+tx}catch(e){location.href=fb}
+});
 var q=new URLSearchParams(location.search).get("no")||"";
 document.getElementById("no").value=q;
 document.getElementById("go").addEventListener("click",function(){ask(document.getElementById("no").value)});
