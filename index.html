@@ -1335,6 +1335,7 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  var pre=(pay==="انستا باي"||pay==="فودافون كاش");
  var waTxt="";
  try{waTxt=window.cartMsg?window.cartMsg():""}catch(e){}
+ try{waTxt=String(waTxt||"").replace(/\n[ \t]*الصورة:[^\n]*/g,"").replace(/\n[ \t]*التوصيل داخل مدينة العبور[^\n]*/g,"").replace(/\s*\(للمنتجات[^)]*\)/g,"").replace(/\s*\(منتجات[^)]*\)/g,"").replace(/\s*\(تقديري\)/g,"").replace(/\s*\(استلام من الفرع\)/g,"").replace(/لوكيشن التوصيل:/g,"لوكيشن:")}catch(e){}
  var html='<h3>طلبك اتجهّز ✅</h3><p class="mhconf-sub">لسه محتاج تبعت الرسالة على واتساب عشان الطلب يوصلنا ويتأكد.</p>'
   +'<p class="mhconf-no">رقم الطلب: <bdi dir="ltr">'+esc(no)+'</bdi></p>'
   +h
