@@ -1281,6 +1281,7 @@ if(t.closest("#dlg")&&t.tagName==="BUTTON"&&!t.hasAttribute("data-p")&&!t.classL
 #mhconf .mhconf-wa{background:#128c4a;color:#fff}
 #mhconf .mhconf-tr{background:#f5b82e;color:#3a2600}
 #mhconf .mhconf-x{background:#eef2f9;color:#0b1f4d}
+#mhconf .mhconf-follow{background:#0b1f4d;color:#fff;margin-top:14px;font-size:16px;box-shadow:0 4px 14px rgba(11,31,77,.3)}
 #mhconf .mhconf-note{font-size:12.5px;line-height:1.7;color:#5b6b86;margin:10px 0 0}
 #mh-deliv-row{line-height:1.9}
 </style>
@@ -1345,7 +1346,8 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
   +'<a class="mhconf-btn mhconf-tr" href="'+WA+'?text='+encodeURIComponent("طلب رقم "+no+" — "+pay+"\nهبعتلك صورة التحويل دلوقتي.\nالمبلغ: "+money(t)+" جنيه (للمنتجات)")+'" target="_blank" rel="noopener noreferrer">ابعت صورة التحويل</a>'}
  html+='<a class="mhconf-btn mhconf-wa" href="'+WA+'?text='+encodeURIComponent(waTxt)+'" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a>'
   +'<button type="button" class="mhconf-btn mhconf-x" id="mhconf-x">تمام، كمّل</button>'
-  +'<p class="mhconf-note">رقم الطلب ده مكتوب كمان جوه رسالة الواتساب، وبيتسجل عند المكتبة كـ«محاولة من الموقع» لحد ما توصلك رسالة التأكيد.</p>';
+  +'<p class="mhconf-note">رقم الطلب ده مكتوب كمان جوه رسالة الواتساب، وبيتسجل عند المكتبة كـ«محاولة من الموقع» لحد ما توصلك رسالة التأكيد.</p>'
+  +'<a class="mhconf-btn mhconf-follow" href="status.html?no='+encodeURIComponent(no)+'">تابع طلبك</a>';
  document.getElementById("mhconf-box").innerHTML=html;
  document.getElementById("mhconf").hidden=false;
  var x=document.getElementById("mhconf-x");if(x)x.addEventListener("click",function(){document.getElementById("mhconf").hidden=true});
