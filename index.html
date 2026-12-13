@@ -1336,7 +1336,7 @@ function waOrderTxt(no){
  else{dl="التوصيل: بيتحدد على واتساب";tot=money(tt)}
  var s="طلب "+no+"\n"+nm+" — "+ph+"\n";
  if(!window.mhPickup&&ad)s+="العنوان: "+ad.slice(0,80)+"\n";
- return s+L.join("\n")+"\n"+dl+"\nالإجمالي: "+tot+" جنيه";
+ return s+L.join("\n")+"\n"+dl+"\nالإجمالي: "+tot+" جنيه\nتابع طلبك: "+location.origin+location.pathname.replace(/[^\/]*$/,"")+"status.html?no="+no;
 }
 function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),q=quote();
  if(!window.mhOrderNo)window.mhOrderNo=newNo();
