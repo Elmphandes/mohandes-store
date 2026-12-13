@@ -1323,6 +1323,21 @@ var cm=window.cartMsg;
 if(typeof cm==="function"){window.cartMsg=function(){var s=cm.apply(this,arguments);if(!s)return s;var q=quote();
  if(q)s+="\nالتوصيل داخل العبور (تقديري): "+q.fee+" جنيه\nالإجمالي مع التوصيل: "+(cartTotal()+q.fee)+" جنيه";
  if(window.mhOrderNo)s+="\nرقم الطلب: "+window.mhOrderNo;return s}}
+function waOrderTxt(no){
+ var nm=((document.getElementById("mh2-cname")||{}).value||"").trim();
+ var ph=((document.getElementById("mh2-cphone")||{}).value||"").trim();
+ var ad=((document.getElementById("mh2-caddr")||{}).value||"").replace(/\s+/g," ").trim();
+ var rows=document.querySelectorAll("#clist .ci"),L=[],i,r,n,qq,p;
+ for(i=0;i<rows.length;i++){r=rows[i];n=(r.querySelector(".cn")||{}).textContent||"";qq=(r.querySelector(".cq b")||{}).textContent||"1";p=(r.querySelector(".cp")||{}).textContent||"";
+  L.push("- "+n.trim()+" ×"+qq.replace(/[^\d]/g,"")+(p?" = "+p.replace(/[^\d.]/g,"")+" جنيه":""))}
+ var tt=cartTotal(),qq2=quote(),dl,tot;
+ if(window.mhPickup){dl="التوصيل: استلام من الفرع";tot=money(tt)}
+ else if(qq2){dl="التوصيل: "+money(qq2.fee)+" جنيه";tot=money(tt+qq2.fee)}
+ else{dl="التوصيل: بيتحدد على واتساب";tot=money(tt)}
+ var s="طلب "+no+"\n"+nm+" — "+ph+"\n";
+ if(!window.mhPickup&&ad)s+="العنوان: "+ad.slice(0,80)+"\n";
+ return s+L.join("\n")+"\n"+dl+"\nالإجمالي: "+tot+" جنيه";
+}
 function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),q=quote();
  if(!window.mhOrderNo)window.mhOrderNo=newNo();
  var no=window.mhOrderNo;
@@ -1334,7 +1349,8 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  else{dl="~"+money(q.fee)+" جنيه (تقديري)";gr=money(t+q.fee)+" جنيه (منتجات "+money(t)+" + توصيل ~"+money(q.fee)+")"}
  var pre=(pay==="انستا باي"||pay==="فودافون كاش");
  var waTxt="";
- try{waTxt=window.cartMsg?window.cartMsg():""}catch(e){}
+ try{waTxt=waOrderTxt(no)}catch(e){}
+ try{localStorage.setItem("mh-ord-"+no,waTxt)}catch(e){}
  try{waTxt=String(waTxt||"").replace(/\n[ \t]*الصورة:[^\n]*/g,"").replace(/\n[ \t]*التوصيل داخل مدينة العبور[^\n]*/g,"").replace(/\s*\(للمنتجات[^)]*\)/g,"").replace(/\s*\(منتجات[^)]*\)/g,"").replace(/\s*\(تقديري\)/g,"").replace(/\s*\(استلام من الفرع\)/g,"").replace(/لوكيشن التوصيل:/g,"لوكيشن:")}catch(e){}
  var html='<h3>طلبك اتجهّز ✅</h3><p class="mhconf-sub">لسه محتاج تبعت الرسالة على واتساب عشان الطلب يوصلنا ويتأكد.</p>'
   +'<p class="mhconf-no">رقم الطلب: <bdi dir="ltr">'+esc(no)+'</bdi></p>'
@@ -1345,13 +1361,22 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  if(q&&q.far)html+='<p class="mhconf-note">المسافة بعيدة عن العبور — لو أنت بره العبور، الشحن بيتحدد على واتساب.</p>';
  if(pre){html+='<div class="mhconf-t"><span>المبلغ المحوّل ('+esc(pay)+')</span><b>'+money(t)+' جنيه</b></div>'
   +'<a class="mhconf-btn mhconf-tr" href="'+WA+'?text='+encodeURIComponent("طلب رقم "+no+" — "+pay+"\nهبعتلك صورة التحويل دلوقتي.\nالمبلغ: "+money(t)+" جنيه (للمنتجات)")+'" target="_blank" rel="noopener noreferrer">ابعت صورة التحويل</a>'}
- html+='<a class="mhconf-btn mhconf-wa" href="'+WA+'?text='+encodeURIComponent(waTxt)+'">ابعت الطلب على واتساب</a>'
+ html+='<a class="mhconf-btn mhconf-wa" id="mhconf-wa" href="'+WA+'?text='+encodeURIComponent(waTxt)+'">ابعت الطلب على واتساب</a>'
   +'<button type="button" class="mhconf-btn mhconf-x" id="mhconf-x">تمام، كمّل</button>'
   +'<p class="mhconf-note">رقم الطلب ده مكتوب كمان جوه رسالة الواتساب، وبيتسجل عند المكتبة كـ«محاولة من الموقع» لحد ما توصلك رسالة التأكيد.</p>'
   +'<a class="mhconf-btn mhconf-follow" href="status.html?no='+encodeURIComponent(no)+'">تابع طلبك</a>';
  document.getElementById("mhconf-box").innerHTML=html;
  document.getElementById("mhconf").hidden=false;
  var x=document.getElementById("mhconf-x");if(x)x.addEventListener("click",function(){document.getElementById("mhconf").hidden=true});
+ var wb=document.getElementById("mhconf-wa");
+ if(wb)wb.addEventListener("click",function(ev){
+  var tx=encodeURIComponent(waTxt),fb=WA+"?text="+tx,op=false;
+  function hv(){op=true}
+  document.addEventListener("visibilitychange",hv);
+  setTimeout(function(){document.removeEventListener("visibilitychange",hv);if(!op&&document.visibilityState==="visible"){location.href=fb}},1500);
+  ev.preventDefault();
+  try{location.href="whatsapp://send?phone="+WA.replace("https://wa.me/","")+"&text="+tx}catch(e){location.href=fb}
+ });
 }
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
  var pb=t.closest("#dlg .pay[data-p]");
