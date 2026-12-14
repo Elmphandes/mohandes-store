@@ -62,6 +62,17 @@ textarea{min-height:70px;resize:vertical}
 .stp .n{min-width:24px;text-align:center;font-weight:800;font-size:15px}
 .oth{margin-top:12px;padding-top:10px;border-top:1px dashed #cfdaf1}
 .cover{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#41506b;margin:0 2px 6px;font-weight:700}
+
+.paypick{margin:14px 0 6px}
+.paypick h3{font-size:15.5px;margin:0 0 8px;color:#0b1f4d}
+.warnline{background:#fff4e5;border:1.5px solid #f6ba28;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:800;font-size:13.5px;color:#7a4b00;line-height:1.7}
+.pbox{border:1.5px solid #dfe6f6;border-radius:14px;padding:11px 12px;margin:0 0 10px;background:#fbfcff}
+.pbox .ph{font-weight:800;font-size:14px;color:#0b1f4d;margin:0 0 6px}
+.pbox .pl{margin:4px 0;font-size:13.5px;color:#41506b;line-height:1.8}
+.pbox .pl.small{font-size:12.5px}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.prow bdi{font-weight:800;font-size:14.5px;color:#0b1f4d;background:#fff;border:1.5px solid #cfdaf1;border-radius:10px;padding:6px 10px}
+.cp{padding:5px 12px;border:1.5px solid #0b1f4d;border-radius:9px;background:#fff;color:#0b1f4d;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -109,8 +120,30 @@ textarea{min-height:70px;resize:vertical}
   <h2>وصلنا حجزك</h2>
   <div class="no" id="dno"></div>
   <p id="dsum"></p>
-  <p>المكتبة هتتواصل معاك لتأكيد الحجز وطريقة استلام الكتب. الحجز مش مؤكد قبل التأكيد.</p>
-  <a class="wabtn" id="dwa" href="#" target="_blank" rel="noopener noreferrer">ابعت تفاصيل الحجز على واتساب المكتبة</a>
+  <p>المكتبة هتتواصل معاك لتأكيد الحجز وطريقة استلام الكتب.</p>
+
+  <div class="paypick">
+    <h3>إزاي تأكد الحجز؟</h3>
+    <p class="warnline">⚠️ الحجز مش مؤكد غير لما العربون يتحوّل أو يتدفع في المكتب.</p>
+
+    <div class="pbox">
+      <div class="ph">١) حوّل العربون أونلاين</div>
+      <p class="pl">انستا باي:</p>
+      <div class="prow"><bdi dir="ltr">eslamkamaleldin@instapay</bdi><button type="button" class="cp" data-copy="eslamkamaleldin@instapay">نسخ</button></div>
+      <div class="prow"><span class="pl">المبلغ: <b id="dpay">0</b> جنيه</span><button type="button" class="cp" id="dpayc" data-copy="">نسخ المبلغ</button></div>
+      <p class="pl" id="vfline" hidden>فودافون كاش: <bdi dir="ltr" id="vfnum"></bdi> <button type="button" class="cp" id="vfc" data-copy="">نسخ</button></p>
+      <a class="wabtn" id="dwa" href="#" target="_blank" rel="noopener noreferrer">ابعت صورة التحويل على واتساب المكتبة</a>
+    </div>
+
+    <div class="pbox">
+      <div class="ph">٢) أو ادفع العربون في المكتب</div>
+      <p class="pl">العنوان: مدينة العبور - الشباب - أول السبعين - جنب عطارة الأسواني</p>
+      <p class="pl">المواعيد: كل يوم من 10 ص إلى 10 م — والجمعة من 12 ظهراً إلى 10 م</p>
+      <a class="stbtn" href="https://www.google.com/maps/search/?api=1&query=Eng+Library&amp;query_place_id=ChIJB8KLMQoFWBQRwcaOS--BGtU" target="_blank" rel="noopener noreferrer">افتح الموقع على خرائط جوجل</a>
+      <p class="pl small">الحجز يتفضل محجوز لحد ما تحضر وتدفع العربون في المكتب.</p>
+    </div>
+  </div>
+
   <a class="stbtn" href="status.html">تابع حجزك</a>
 </section>
 
@@ -120,6 +153,8 @@ textarea{min-height:70px;resize:vertical}
 (function(){
 var U="https://script.google.com/macros/s/AKfycbz92gPSjUfkQBYpPrzApUQ_-IjHNwLQK1D8POlE-smI-T9fA9t1Af40OYrFA_YJHkPwuw/exec";
 var DEP=100, WA="201122273609";
+/* رقم فودافون كاش — سايبه فاضي لحد ما المكتبة تأكده، لو اتحط بيظهر مع الانستا باي */
+var VODA="";
 
 /* ====== كتب المعاصر - الترم التاني ======
    عايز تخفي أسعار الأغلفة من الصفحة؟ خلي SHOW_PRICES=false.
@@ -177,6 +212,7 @@ listEl.addEventListener("click",function(e){
   render();
 });
 othqEl.addEventListener("input",refresh);othEl.addEventListener("input",refresh);
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".cp"):null;if(!b)return;var t=b.getAttribute("data-copy")||"";if(!t)return;var old=b.textContent;try{navigator.clipboard.writeText(t);b.textContent="تم النسخ";setTimeout(function(){b.textContent=old},1500)}catch(x){}});
 render();
 function fail(m){var e=document.getElementById("err");e.textContent=m;e.hidden=false;try{e.scrollIntoView({block:"center"})}catch(x){}}
 
@@ -199,6 +235,9 @@ document.getElementById("go").addEventListener("click",function(){
      document.getElementById("done").hidden=false;
      document.getElementById("dno").textContent=no;
      document.getElementById("dsum").textContent="العربون: "+dep+" جنيه ("+qty+" كتاب × ١٠٠ج) — بيتخصم وقت الاستلام.";
+     document.getElementById("dpay").textContent=dep;
+     document.getElementById("dpayc").setAttribute("data-copy",dep);
+     if(VODA){document.getElementById("vfnum").textContent=VODA;document.getElementById("vfc").setAttribute("data-copy",VODA);document.getElementById("vfline").hidden=false}
      var msg="حجز كتب خارجية — مكتبة المهندس\nالاسم: "+nm+"\nالتليفون: "+ph+"\nالكتب:\n"+books.join("\n")+"\nالعربون: "+dep+" جنيه"+(note?("\nملاحظات: "+note):"")+"\nرقم الحجز: "+no;
      document.getElementById("dwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
      try{localStorage.setItem("mh-ord-"+no,"حجز كتب: "+books.join(" / ")+" — العربون: "+dep+" جنيه")}catch(x){}
