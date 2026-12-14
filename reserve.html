@@ -50,6 +50,18 @@ textarea{min-height:70px;resize:vertical}
 .stbtn{display:block;width:100%;padding:13px;border-radius:14px;background:#0b1f4d;color:#fff;text-decoration:none;font-weight:800;font-size:15px;margin-top:8px}
 .ft{text-align:center;font-size:12.5px;color:#5b6b86;padding:8px 14px 24px}
 .ft a{color:#1d4ed8;text-decoration:none;margin:0 6px}
+
+.bk{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1.5px solid #dfe6f6;border-radius:14px;margin:7px 0;background:#fbfcff}
+.bk.on{border-color:#1d4ed8;background:#eef4ff;box-shadow:0 2px 8px rgba(29,78,216,.10)}
+.bk .nm{flex:1;min-width:0}
+.bk .t{font-weight:800;font-size:14.5px;line-height:1.45}
+.bk .pr{display:inline-block;margin-top:3px}
+.bk .pr{font-size:12.5px;color:#41506b;font-weight:800;white-space:nowrap;background:#fff8e6;border:1px solid #f6ba28;border-radius:9px;padding:2px 7px}
+.stp{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.stp button{width:33px;height:33px;border-radius:10px;border:1.5px solid #cfdaf1;background:#fff;color:#0b1f4d;font:inherit;font-weight:800;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.stp .n{min-width:24px;text-align:center;font-weight:800;font-size:15px}
+.oth{margin-top:12px;padding-top:10px;border-top:1px dashed #cfdaf1}
+.cover{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#41506b;margin:0 2px 6px;font-weight:700}
 </style>
 </head>
 <body>
@@ -59,7 +71,7 @@ textarea{min-height:70px;resize:vertical}
 
 <section class="hero">
   <h1>حجز كتب <em>الخارجية</em> — الترم التاني</h1>
-  <p>اكتب اسم الكتاب اللي محتاجه والكمية، واحنا نحجزهولك ونكلمك تأكيد.</p>
+  <p>اختار الكتب اللي محتاجها من القائمة، واحنا نحجزها لك ونكلمك تأكيد.</p>
   <ul>
     <li>خصم <b>١٥٪</b> للحجز قبل نزول الكتاب.</li>
     <li>العربون <b>١٠٠ جنيه لكل كتاب</b>، وبيتخصم من السعر وقت الاستلام.</li>
@@ -74,10 +86,18 @@ textarea{min-height:70px;resize:vertical}
   <label for="rp">التليفون</label>
   <input id="rp" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr">
   <label>الكتب المطلوبة</label>
-  <div id="rows"></div>
-  <button class="add" id="add" type="button">+ ضيف كتاب تاني</button>
+  <p class="hint" style="margin:0 0 8px">حدد الكمية من كل كتاب محتاجه.</p>
+  <div id="list"></div>
+  <div class="oth">
+    <label for="oth">كتاب تاني مش في القائمة</label>
+    <div class="row">
+      <div class="bn"><input id="oth" type="text" maxlength="80" placeholder="اسم الكتاب (لو مش في القائمة)"></div>
+      <div class="q"><input id="othq" type="number" min="0" max="20" step="1" value="0" inputmode="numeric" aria-label="كمية الكتاب التاني"></div>
+    </div>
+  </div>
   <label for="rnote">ملاحظات (اختياري)</label>
   <textarea id="rnote" maxlength="200" placeholder="مثال: الصف الثالث الإعدادي - مدرسة كذا"></textarea>
+  <div class="cover" id="covline" hidden><span>إجمالي أسعار الأغلفة</span><span><b id="cov">0</b> جنيه</span></div>
   <div class="sum"><span>العربون المطلوب</span><span><b id="dep">١٠٠</b> جنيه</span></div>
   <p class="hint">العربون بيتحسب ١٠٠ جنيه لكل كتاب، وبيتخصم من السعر وقت الاستلام.</p>
   <p class="err" id="err" hidden></p>
@@ -100,43 +120,64 @@ textarea{min-height:70px;resize:vertical}
 (function(){
 var U="https://script.google.com/macros/s/AKfycbz92gPSjUfkQBYpPrzApUQ_-IjHNwLQK1D8POlE-smI-T9fA9t1Af40OYrFA_YJHkPwuw/exec";
 var DEP=100, WA="201122273609";
-var rows=document.getElementById("rows");
+
+/* ====== كتب المعاصر - الترم التاني ======
+   عايز تخفي أسعار الأغلفة من الصفحة؟ خلي SHOW_PRICES=false.
+   عايز تعدل سعر؟ عدّل الرقم اللي جنب اسم الكتاب. */
+var SHOW_PRICES=true;
+var BOOKS=[
+  {n:"معاصر ماث م/١",p:210},
+  {n:"معاصر ماث م/٢",p:220},
+  {n:"معاصر إنجليزي م/١",p:130},
+  {n:"معاصر إنجليزي م/٢",p:130},
+  {n:"معاصر إنجليزي ١ب",p:179},
+  {n:"معاصر إنجليزي ٢ب",p:179},
+  {n:"معاصر إنجليزي ٣ب",p:199},
+  {n:"معاصر إنجليزي ٤ب",p:199},
+  {n:"معاصر إنجليزي ٥ب",p:199},
+  {n:"معاصر إنجليزي ٦ب",p:199}
+];
+var Q=[];for(var _i=0;_i<BOOKS.length;_i++)Q.push(0);
+var listEl=document.getElementById("list"),othEl=document.getElementById("oth"),othqEl=document.getElementById("othq");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function addRow(v){
-  var d=document.createElement("div");
-  d.className="row";
-  d.innerHTML='<div class="bn"><input class="bn-in" type="text" maxlength="80" placeholder="اسم الكتاب" value="'+esc(v||"")+'"></div>'
-   +'<div class="q"><input class="q-in" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" aria-label="الكمية"></div>'
-   +'<button class="del" type="button" aria-label="امسح الكتاب">×</button>';
-  rows.appendChild(d);
-  d.querySelector(".del").addEventListener("click",function(){
-    if(rows.children.length>1){d.remove();refresh()}
-    else{d.querySelector(".bn-in").value="";d.querySelector(".q-in").value=1;refresh()}
-  });
-  d.querySelector(".q-in").addEventListener("input",refresh);
-  return d;
+function render(){
+  var h="";
+  for(var i=0;i<BOOKS.length;i++){
+    h+='<div class="bk'+(Q[i]>0?" on":"")+'">'
+      +'<div class="nm"><div class="t">'+esc(BOOKS[i].n)+'</div>'+(SHOW_PRICES?'<div class="pr">'+BOOKS[i].p+' جنيه</div>':'')+'</div>'
+      +'<div class="stp"><button type="button" class="mn" data-i="'+i+'" aria-label="أنقص">−</button>'
+      +'<span class="n">'+Q[i]+'</span>'
+      +'<button type="button" class="pl" data-i="'+i+'" aria-label="زوّد">+</button></div>'
+      +'</div>';
+  }
+  listEl.innerHTML=h;
+  refresh();
 }
-function qtyTotal(){
-  var t=0,ins=rows.querySelectorAll(".q-in");
-  for(var i=0;i<ins.length;i++){var v=parseInt(ins[i].value,10);if(v>0)t+=Math.min(v,20)}
-  return t;
-}
+function otherQty(){var v=parseInt(othqEl.value,10);if(!(v>0))v=0;return Math.min(v,20)}
+function otherEff(){var on=(othEl.value||"").trim();if(!on)return 0;var q=otherQty();return q>0?q:1}
+function qtyTotal(){var t=otherEff();for(var i=0;i<Q.length;i++)t+=Q[i];return t}
+function coverTotal(){var t=0;for(var i=0;i<Q.length;i++)t+=Q[i]*BOOKS[i].p;return t}
 function refresh(){
-  var q=qtyTotal();if(q<1)q=1;
-  document.getElementById("dep").textContent=String(DEP*q);
+  var q=qtyTotal();
+  document.getElementById("dep").textContent=String(DEP*(q>0?q:1));
+  var cl=document.getElementById("covline");
+  if(SHOW_PRICES&&q>0){document.getElementById("cov").textContent=String(coverTotal());cl.hidden=false}else{cl.hidden=true}
 }
 function booksTxt(){
-  var out=[],ins=rows.querySelectorAll(".bn-in"),qs=rows.querySelectorAll(".q-in");
-  for(var i=0;i<ins.length;i++){
-    var nm=(ins[i].value||"").trim();if(!nm)continue;
-    var q=parseInt(qs[i].value,10);if(!(q>0))q=1;if(q>20)q=20;
-    out.push(nm+" ×"+q);
-  }
+  var out=[];
+  for(var i=0;i<Q.length;i++)if(Q[i]>0)out.push(BOOKS[i].n+" ×"+Q[i]);
+  var on=(othEl.value||"").trim();
+  if(on){var oq=otherQty();out.push(on+" ×"+(oq>0?oq:1))}
   return out;
 }
-addRow();refresh();
-document.getElementById("add").addEventListener("click",function(){if(rows.children.length<10){addRow();refresh()}});
-
+listEl.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var i=parseInt(b.getAttribute("data-i"),10);if(!(i>=0))return;
+  if(b.className.indexOf("pl")>-1){if(Q[i]<20)Q[i]++}else{if(Q[i]>0)Q[i]--}
+  render();
+});
+othqEl.addEventListener("input",refresh);othEl.addEventListener("input",refresh);
+render();
 function fail(m){var e=document.getElementById("err");e.textContent=m;e.hidden=false;try{e.scrollIntoView({block:"center"})}catch(x){}}
 
 document.getElementById("go").addEventListener("click",function(){
@@ -145,7 +186,7 @@ document.getElementById("go").addEventListener("click",function(){
   var books=booksTxt();
   if(nm.length<2)return fail("اكتب اسمك");
   if(!/^01[0-9]{9}$/.test(ph))return fail("اكتب رقم تليفون صح (11 رقم يبدأ بـ 01)");
-  if(!books.length)return fail("اكتب اسم الكتاب اللي محتاجه");
+  if(!books.length)return fail("اختار كتاب واحد على الأقل");
   var qty=qtyTotal();if(qty<1)qty=books.length;
   go.disabled=true;go.textContent="بنبعت...";
   var payload={kind:"reserve",name:nm,phone:ph,books:books.join("\n"),qty:qty,note:note,src:"reserve"};
