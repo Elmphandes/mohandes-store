@@ -131,7 +131,8 @@ textarea{min-height:70px;resize:vertical}
       <p class="pl">انستا باي:</p>
       <div class="prow"><bdi dir="ltr">eslamkamaleldin@instapay</bdi><button type="button" class="cp" data-copy="eslamkamaleldin@instapay">نسخ</button></div>
       <div class="prow"><span class="pl">المبلغ: <b id="dpay">0</b> جنيه</span><button type="button" class="cp" id="dpayc" data-copy="">نسخ المبلغ</button></div>
-      <p class="pl" id="vfline" hidden>فودافون كاش: <bdi dir="ltr" id="vfnum"></bdi> <button type="button" class="cp" id="vfc" data-copy="">نسخ</button></p>
+            <p class="pl">فودافون كاش:</p>
+      <div class="prow"><bdi dir="ltr">01097970208</bdi><button type="button" class="cp" data-copy="01097970208">نسخ</button></div>
       <a class="wabtn" id="dwa" href="#" target="_blank" rel="noopener noreferrer">ابعت صورة التحويل على واتساب المكتبة</a>
     </div>
 
@@ -153,8 +154,6 @@ textarea{min-height:70px;resize:vertical}
 (function(){
 var U="https://script.google.com/macros/s/AKfycbz92gPSjUfkQBYpPrzApUQ_-IjHNwLQK1D8POlE-smI-T9fA9t1Af40OYrFA_YJHkPwuw/exec";
 var DEP=100, WA="201122273609";
-/* رقم فودافون كاش — سايبه فاضي لحد ما المكتبة تأكده، لو اتحط بيظهر مع الانستا باي */
-var VODA="";
 
 /* ====== كتب المعاصر - الترم التاني ======
    عايز تخفي أسعار الأغلفة من الصفحة؟ خلي SHOW_PRICES=false.
@@ -237,7 +236,6 @@ document.getElementById("go").addEventListener("click",function(){
      document.getElementById("dsum").textContent="العربون: "+dep+" جنيه ("+qty+" كتاب × ١٠٠ج) — بيتخصم وقت الاستلام.";
      document.getElementById("dpay").textContent=dep;
      document.getElementById("dpayc").setAttribute("data-copy",dep);
-     if(VODA){document.getElementById("vfnum").textContent=VODA;document.getElementById("vfc").setAttribute("data-copy",VODA);document.getElementById("vfline").hidden=false}
      var msg="حجز كتب خارجية — مكتبة المهندس\nالاسم: "+nm+"\nالتليفون: "+ph+"\nالكتب:\n"+books.join("\n")+"\nالعربون: "+dep+" جنيه"+(note?("\nملاحظات: "+note):"")+"\nرقم الحجز: "+no;
      document.getElementById("dwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
      try{localStorage.setItem("mh-ord-"+no,"حجز كتب: "+books.join(" / ")+" — العربون: "+dep+" جنيه")}catch(x){}
