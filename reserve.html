@@ -189,7 +189,7 @@ document.getElementById("go").addEventListener("click",function(){
   if(!books.length)return fail("اختار كتاب واحد على الأقل");
   var qty=qtyTotal();if(qty<1)qty=books.length;
   go.disabled=true;go.textContent="بنبعت...";
-  var payload={kind:"reserve",name:nm,phone:ph,books:books.join("\n"),qty:qty,note:note,src:"reserve"};
+  var payload={kind:"reserve",name:nm,phone:ph,books:books.join("\n"),qty:qty,cover:coverTotal(),note:note,src:"reserve"};
   fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),credentials:"omit"})
    .then(function(r){return r.json()})
    .then(function(d){
