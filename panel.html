@@ -49,6 +49,7 @@ function key(){try{return localStorage.getItem(K)||""}catch(e){return ""}}
 function setKey(v){try{localStorage.setItem(K,v)}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function badge(st){
+  if(st==="بانتظار تأكيد المكتبة")return '<span class="badge way">حجز — بانتظار التأكيد</span>';
   if(st==="المكتبة أكدت الطلب")return '<span class="badge ok">المكتبة أكدت</span>';
   if(st==="خرج مع المندوب")return '<span class="badge way">مع المندوب</span>';
   if(st==="اتنفذ")return '<span class="badge ok">اتسلّم</span>';
@@ -77,20 +78,20 @@ function load(){
     if(!o.length)h='<div class="card"><p class="sm">مفيش طلبات لسه.</p></div>';
     for(var i=0;i<o.length;i++){
       var r=o[i],ph=waPhone(r.phone);
-      var msgC="طلبك رقم "+r.no+" اتأكد وجاري التجهيز — مكتبة المهندس";
+      var msgC=(r.type==="حجز"?"حجزك رقم "+r.no+" اتأكد — هنكلمك لاستلام الكتب. مكتبة المهندس":"طلبك رقم "+r.no+" اتأكد وجاري التجهيز — مكتبة المهندس");
       var msgW="طلبك رقم "+r.no+" خرج مع المندوب"+(r.courier?("، رقم المندوب: "+r.courier):"")+" — مكتبة المهندس";
       var isDel=r.pickup.indexOf("توصيل")>-1;
       var msgD="استلم الطلب من مكتبة المهندس\nرقم الطلب: "+r.no+"\nالطلب: "+r.items+"\nالإجمالي: "+r.total+" جنيه"+(isDel&&r.addr?("\nالعنوان: "+r.addr):"")+"\nتليفون العميل: "+r.phone;
       h+='<div class="card'+(r.status==="محاولة من الموقع"?" on":"")+'">'
-       +'<div class="row"><span class="no">'+esc(r.no)+'</span>'+badge(r.status)+'</div>'
-       +'<div class="row"><span>'+esc(r.ts)+'</span><span>'+esc(r.total)+' جنيه</span></div>'
+       +'<div class="row"><span class="no">'+esc(r.no)+(r.type==="حجز"?' <small>(حجز)</small>':'')+'</span>'+badge(r.status)+'</div>'
+       +'<div class="row"><span>'+esc(r.ts)+'</span><span>'+(r.type==="حجز"?"عربون: ":"")+esc(r.total)+' جنيه</span></div>'
        +'<div class="row"><span>'+esc(r.name)+'</span><span dir="ltr">'+esc(r.phone)+'</span></div>'
        +'<div class="items">'+esc(r.items)+'</div>'
-       +'<div class="row"><span>'+esc(r.pickup)+'</span><span>'+esc(r.pay||"—")+'</span></div>'
+       +'<div class="row"><span>'+esc(r.pickup||"—")+'</span><span>'+esc(r.pay||"—")+'</span></div>'
        +(r.courier?'<div class="row"><span>رقم المندوب</span><span dir="ltr">'+esc(r.courier)+'</span></div>':"")
        +'<div class="acts">'
-       +'<button class="ok" data-act="confirm" data-no="'+esc(r.no)+'">تأكيد الطلب</button>'
-       +'<button class="way" data-act="way" data-no="'+esc(r.no)+'">تم استلام الطلب</button>'
+       +'<button class="ok" data-act="confirm" data-no="'+esc(r.no)+'">'+(r.type==="حجز"?"تأكيد الحجز":"تأكيد الطلب")+'</button>'
+       +(r.type==="حجز"?"":'<button class="way" data-act="way" data-no="'+esc(r.no)+'">تم استلام الطلب</button>')
        +'</div>'
        +'<div class="acts">'
        +'<a class="wa" href="https://wa.me/'+esc(ph)+'?text='+encodeURIComponent(msgC)+'" target="_blank" rel="noopener noreferrer">ابعت للعميل: اتأكد</a>'
