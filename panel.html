@@ -54,6 +54,7 @@ function badge(st){
   if(st==="خرج مع المندوب")return '<span class="badge way">مع المندوب</span>';
   if(st==="اتنفذ")return '<span class="badge ok">اتسلّم</span>';
   if(st==="ملغي")return '<span class="badge">ملغي</span>';
+  if(st==="العميل لغى الحجز — تم استرداد العربون")return '<span class="badge">ملغي — تم استرداد العربون</span>';
   return '<span class="badge">لسه ما اتأكدش</span>';
 }
 function waPhone(p){p=String(p||"").replace(/\D/g,"");if(p.length===11&&p.charAt(0)==="0")return "2"+p;if(p.length===12&&p.indexOf("20")===0)return p;return p}
@@ -90,7 +91,8 @@ function load(){
        +'<div class="row"><span>'+esc(r.pickup||"—")+'</span><span>'+esc(r.pay||"—")+'</span></div>'
        +(r.courier?'<div class="row"><span>رقم المندوب</span><span dir="ltr">'+esc(r.courier)+'</span></div>':"")
        +'<div class="acts">'
-       +'<button class="ok" data-act="confirm" data-no="'+esc(r.no)+'">'+(r.type==="حجز"?"تأكيد الحجز":"تأكيد الطلب")+'</button>'
+       +(r.status==="العميل لغى الحجز — تم استرداد العربون"?"":'<button class="ok" data-act="confirm" data-no="'+esc(r.no)+'">'+(r.type==="حجز"?"تأكيد الحجز":"تأكيد الطلب")+'</button>')
+       +(r.type==="حجز"&&r.status!=="العميل لغى الحجز — تم استرداد العربون"?'<button class="no" data-act="cancelres" data-no="'+esc(r.no)+'">إلغاء الحجز واسترداد العربون</button>':'')
        +(r.type==="حجز"?"":'<button class="way" data-act="way" data-no="'+esc(r.no)+'">تم استلام الطلب</button>')
        +'</div>'
        +'<div class="acts">'
@@ -119,6 +121,15 @@ document.addEventListener("click",function(e){
   if(!b)return;
   var no=b.getAttribute("data-no"),act=b.getAttribute("data-act"),k=key();
   if(!k)return;
+  if(act==="cancelres"){
+    if(!confirm("تأكيد إلغاء الحجز "+no+" واسترداد العربون؟\nالصف هيفضل في الشيت بحالته الجديدة، والاسترداد بتعمله إنت بنفسك."))return;
+    b.disabled=true;
+    fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"cancelres",k:k,no:no}),credentials:"omit"}).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.ok){b.textContent="اتلغى ✓"}else{b.disabled=false;alert("مش قادر أنفذ الإلغاء دلوقتي — جرّب تاني")}
+      load();
+    }).catch(function(){b.disabled=false;alert("مش قادر أنفذ الإلغاء دلوقتي — جرّب تاني")});
+    return;
+  }
   if(act==="confirm"){
     post({kind:"setstatus",k:k,no:no,status:"المكتبة أكدت الطلب"});
     b.textContent="اتأكد ✓";
