@@ -45,6 +45,10 @@
 .mh2-prod .mh2-pimg{aspect-ratio:1/1!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;padding:8px!important;box-sizing:border-box!important}
 .mh2-prod .mh2-pimg img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
 </style>
+<style id="mh-rotfix">.mh-rot{transform:rotate(90deg)!important}</style>
+<script>
+(function(){function fix(){var secs=document.querySelectorAll("#corporate section.series");for(var i=0;i<secs.length;i++){var h=secs[i].querySelector(".sh h3");if(!h||h.textContent.indexOf("دباس")<0)continue;var ims=secs[i].querySelectorAll("img");for(var k=0;k<ims.length;k++){(function(im){function app(){if(im.naturalWidth&&im.naturalHeight>im.naturalWidth*1.15){im.classList.add("mh-rot");}else{im.classList.remove("mh-rot");}}if(im.complete)app();else im.addEventListener("load",app);})(ims[k]);}}}if(document.readyState!=="loading")fix();else document.addEventListener("DOMContentLoaded",fix);setTimeout(fix,1500);setTimeout(fix,3500);})();
+</script>
 </head>
 <body>
 
