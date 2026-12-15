@@ -49,6 +49,9 @@
 <script>
 (function(){function fix(){var secs=document.querySelectorAll("#corporate section.series");for(var i=0;i<secs.length;i++){var h=secs[i].querySelector(".sh h3");if(!h||h.textContent.indexOf("دباس")<0)continue;var ims=secs[i].querySelectorAll("img");for(var k=0;k<ims.length;k++){(function(im){function app(){if(im.naturalWidth&&im.naturalHeight>im.naturalWidth*1.15){im.classList.add("mh-rot");}else{im.classList.remove("mh-rot");}}if(im.complete)app();else im.addEventListener("load",app);})(ims[k]);}}}if(document.readyState!=="loading")fix();else document.addEventListener("DOMContentLoaded",fix);setTimeout(fix,1500);setTimeout(fix,3500);})();
 </script>
+<script id="mh-swatch">
+(function(){var N=["دباسة ديلي","دباسة وسط","دباسة std"];function fix(){var secs=document.querySelectorAll("#corporate section.series");for(var i=0;i<secs.length;i++){var h=secs[i].querySelector(".sh h3");if(!h||h.textContent.indexOf("دباس")<0)continue;var cards=secs[i].querySelectorAll(".grid .book");for(var c=0;c<cards.length;c++){var m=cards[c].querySelector(".well img");if(!m)continue;if(N.indexOf(m.alt)<0)continue;var s=m.getAttribute("src");var th=cards[c].querySelectorAll(".mh2-gth img");for(var k=0;k<th.length;k++){if(th[k].getAttribute("src")===s)th[k].classList.add("mh-rot");}}}}if(document.readyState!=="loading")fix();else document.addEventListener("DOMContentLoaded",fix);setTimeout(fix,1500);setTimeout(fix,3500);})();
+</script>
 </head>
 <body>
 
