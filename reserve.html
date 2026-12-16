@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حجز كتب الخارجية - مكتبة المهندس</title>
-<meta name="description" content="احجز كتب الخارجية للترم التاني من مكتبة المهندس. العربون ١٠٠ جنيه لكل كتاب ويتخصم من السعر عند الاستلام، وخصم ١٥٪ للحجز قبل نزول الكتاب.">
+<meta name="description" content="احجز كتب الخارجية للترم التاني من مكتبة المهندس. العربون ١٠٠ جنيه لكل كتاب ويتخصم من السعر عند الاستلام، وخصم ١٥٪ من سعر الغلاف للحجز قبل نزول الكتاب.">
 <meta name="theme-color" content="#0b1f4d">
 <style>
 *{box-sizing:border-box}
@@ -73,6 +73,8 @@ textarea{min-height:70px;resize:vertical}
 .prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
 .prow bdi{font-weight:800;font-size:14.5px;color:#0b1f4d;background:#fff;border:1.5px solid #cfdaf1;border-radius:10px;padding:6px 10px}
 .cp{padding:5px 12px;border:1.5px solid #0b1f4d;border-radius:9px;background:#fff;color:#0b1f4d;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.cover.dis{color:#0f7a3d;background:#eafaf1;border:1.5px solid #0f7a3d;border-radius:12px;padding:9px 12px;margin:6px 2px;font-weight:800}
+.cover.net{color:#0b1f4d;background:#eef4ff;border:1.5px solid #1d4ed8;border-radius:12px;padding:9px 12px;margin:6px 2px;font-weight:800}
 </style>
 </head>
 <body>
@@ -84,7 +86,7 @@ textarea{min-height:70px;resize:vertical}
   <h1>حجز كتب <em>الخارجية</em> — الترم التاني</h1>
   <p>اختار الكتب اللي محتاجها من القائمة، واحنا نحجزها لك ونكلمك تأكيد.</p>
   <ul>
-    <li>خصم <b>١٥٪</b> للحجز قبل نزول الكتاب.</li>
+    <li>خصم <b>١٥٪</b> من سعر الغلاف للحجز قبل نزول الكتاب — بيتحسب أوتوماتيك.</li>
     <li>العربون <b>١٠٠ جنيه لكل كتاب</b>، وبيتخصم من السعر وقت الاستلام.</li>
     <li>الحجز بيتأكد بعد ما المكتبة تكلمك تأكد الكتب وطريقة الدفع، وبعد دفع العربون.</li>
   </ul>
@@ -109,8 +111,12 @@ textarea{min-height:70px;resize:vertical}
   <label for="rnote">ملاحظات (اختياري)</label>
   <textarea id="rnote" maxlength="200" placeholder="مثال: الصف الثالث الإعدادي - مدرسة كذا"></textarea>
   <div class="cover" id="covline" hidden><span>إجمالي أسعار الأغلفة</span><span><b id="cov">0</b> جنيه</span></div>
+  <div class="cover dis" id="disline" hidden><span>خصم الحجز ١٥٪ من سعر الغلاف</span><span>−<b id="dis">0</b> جنيه</span></div>
+  <div class="cover net" id="netline" hidden><span>الإجمالي بعد خصم ١٥٪</span><span><b id="net">0</b> جنيه</span></div>
+  <div class="cover dis" id="disonly" hidden><span>خصم الحجز</span><span><b>١٥٪ من سعر الغلاف</b></span></div>
   <div class="sum"><span>العربون المطلوب</span><span><b id="dep">١٠٠</b> جنيه</span></div>
   <p class="hint">العربون بيتحسب ١٠٠ جنيه لكل كتاب، وبيتخصم من السعر وقت الاستلام.</p>
+  <p class="hint">خصم ١٥٪ بيتحسب أوتوماتيك على سعر الغلاف، وبيتأكد معاك وقت الاستلام.</p>
   <p class="err" id="err" hidden></p>
   <button class="btn" id="go" type="button">أرسل الحجز</button>
 </section>
@@ -211,6 +217,8 @@ listEl.addEventListener("click",function(e){
   render();
 });
 othqEl.addEventListener("input",refresh);othEl.addEventListener("input",refresh);
+function money(x){return String(Math.round(x*100)/100)}
+refresh=function(){var q=qtyTotal();document.getElementById("dep").textContent=String(DEP*(q>0?q:1));var cl=document.getElementById("covline"),dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;if(q<=0)return;var on=(othEl.value||"").trim(),cov=coverTotal();if(on||!SHOW_PRICES||!(cov>0)){ol.hidden=false;return}var disc=Math.round(cov*15)/100,net=Math.round((cov-disc)*100)/100;document.getElementById("cov").textContent=money(cov);document.getElementById("dis").textContent=money(disc);document.getElementById("net").textContent=money(net);cl.hidden=false;dl.hidden=false;nl.hidden=false};
 document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".cp"):null;if(!b)return;var t=b.getAttribute("data-copy")||"";if(!t)return;var old=b.textContent;try{navigator.clipboard.writeText(t);b.textContent="تم النسخ";setTimeout(function(){b.textContent=old},1500)}catch(x){}});
 render();
 function fail(m){var e=document.getElementById("err");e.textContent=m;e.hidden=false;try{e.scrollIntoView({block:"center"})}catch(x){}}
@@ -237,6 +245,9 @@ document.getElementById("go").addEventListener("click",function(){
      document.getElementById("dpay").textContent=dep;
      document.getElementById("dpayc").setAttribute("data-copy",dep);
      var msg="حجز كتب خارجية — مكتبة المهندس\nالاسم: "+nm+"\nالتليفون: "+ph+"\nالكتب:\n"+books.join("\n")+"\nالعربون: "+dep+" جنيه"+(note?("\nملاحظات: "+note):"")+"\nرقم الحجز: "+no;
+     var _dl=(function(){var o=(othEl.value||"").trim(),c=coverTotal();if(o)return "خصم ١٥٪ من سعر الغلاف مطبق";var d=Math.round(c*15)/100;return "خصم ١٥٪ من سعر الغلاف: −"+money(d)+" جنيه — الإجمالي بعد الخصم "+money(Math.round((c-d)*100)/100)+" جنيه"})();
+     document.getElementById("dsum").textContent+=" "+_dl+".";
+     msg=msg.replace("\nالعربون:", "\n"+_dl+"\nالعربون:");
      document.getElementById("dwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
      try{localStorage.setItem("mh-ord-"+no,"حجز كتب: "+books.join(" / ")+" — العربون: "+dep+" جنيه")}catch(x){}
      try{document.getElementById("done").scrollIntoView({block:"center"})}catch(x){}
