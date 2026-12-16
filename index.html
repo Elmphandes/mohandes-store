@@ -1500,5 +1500,67 @@ document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)r
   window.mhReveal=reveal;
 })();
 </script>
+<style>
+#ldbtn{position:fixed;left:12px;bottom:70px;z-index:70;display:flex;align-items:center;gap:6px;padding:10px 14px;border:0;border-radius:999px;background:#0b1f4d;color:#fff;font:800 13.5px Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(11,31,77,.35);cursor:pointer}
+#ldbtn span{color:#f6ba28}
+#ldov{position:fixed;inset:0;background:rgba(11,31,77,.55);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#ldov.on{display:flex}
+#ldbox{background:#fff;border-radius:20px;max-width:380px;width:100%;padding:18px;text-align:right;direction:rtl;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#ldbox h3{margin:0 0 4px;font-size:17px;color:#0b1f4d}
+#ldbox p{margin:0 0 12px;font-size:12.5px;color:#64748b;line-height:1.8}
+#ldbox label{display:block;font-size:12.5px;font-weight:800;color:#0b1f4d;margin:8px 0 4px}
+#ldbox input,#ldbox select{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #c7d2fe;border-radius:12px;font:inherit;font-size:14px;background:#fff;color:#0b1f4d}
+#ldbox .row{display:flex;gap:8px;margin-top:14px}
+#ldbox button{border:0;border-radius:12px;padding:12px;font:800 14px Cairo,Tahoma,sans-serif;cursor:pointer}
+#ldsend{flex:1;background:#f6ba28;color:#0b1f4d}
+#ldsend[disabled]{opacity:.6}
+#ldcls{background:#eef2ff;color:#0b1f4d;padding:12px 16px}
+#ldmsg{margin-top:10px;font-size:13px;font-weight:800;color:#0f7b3f;min-height:18px}
+#ldmsg.err{color:#b91c1c}
+</style>
+<button id="ldbtn" type="button">📱 <span>سيب رقمك</span></button>
+<div id="ldov"><div id="ldbox">
+  <h3>سيب رقمك وهنكلمك</h3>
+  <p>لو محتاج كتب تأسيس أو طلب جملة أو طباعة، سيب اسمك ورقم واتسابك وهنكلمك. الرقم بيوصل للمكتبة بس.</p>
+  <label for="ldname">الاسم</label>
+  <input id="ldname" type="text" placeholder="اسمك" autocomplete="name">
+  <label for="ldphone">رقم الواتساب</label>
+  <input id="ldphone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr">
+  <label for="ldint">عايز إيه؟</label>
+  <select id="ldint">
+    <option>كتب تأسيس</option>
+    <option>كتب المراحل / الترم التاني</option>
+    <option>طلب جملة (مدرس / سنتر)</option>
+    <option>طباعة</option>
+    <option>حاجة تانية</option>
+  </select>
+  <div class="row"><button id="ldsend" type="button">ابعت</button><button id="ldcls" type="button">إغلاق</button></div>
+  <div id="ldmsg"></div>
+</div></div>
+<script>
+(function(){
+  var U="https://script.google.com/macros/s/AKfycbz92gPSjUfkQBYpPrzApUQ_-IjHNwLQK1D8POlE-smI-T9fA9t1Af40OYrFA_YJHkPwuw/exec";
+  var btn=document.getElementById("ldbtn"),ov=document.getElementById("ldov"),send=document.getElementById("ldsend"),
+      nm=document.getElementById("ldname"),ph=document.getElementById("ldphone"),it=document.getElementById("ldint"),msg=document.getElementById("ldmsg");
+  function open(){ov.classList.add("on");msg.textContent="";msg.className="";setTimeout(function(){try{nm.focus()}catch(e){}},120)}
+  function close(){ov.classList.remove("on")}
+  btn.addEventListener("click",open);
+  document.getElementById("ldcls").addEventListener("click",close);
+  ov.addEventListener("click",function(e){if(e.target===ov)close()});
+  send.addEventListener("click",function(){
+    var n=nm.value.trim(),p=ph.value.replace(/[^0-9]/g,"");
+    if(n.length<2){msg.className="err";msg.textContent="اكتب اسمك.";nm.focus();return}
+    if(!/^01[0-9]{9}$/.test(p)){msg.className="err";msg.textContent="اكتب رقم واتساب صح (11 رقم يبدأ بـ01).";ph.focus();return}
+    send.disabled=true;msg.className="";msg.textContent="بنبعت…";
+    fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"lead",name:n,phone:p,interest:it.value}),cache:"no-store",credentials:"omit",redirect:"follow"})
+      .then(function(r){return r.text()}).then(function(t){
+        var j=null;try{j=JSON.parse(t)}catch(e){}
+        if(j&&j.ok&&j.saved){msg.textContent="وصلنا رقمك ✅ هنكلمك على واتساب قريب.";nm.value="";ph.value="";setTimeout(close,2200)}
+        else{msg.className="err";msg.textContent="مش عارفين نبعت دلوقتي — كلمنا على واتساب: 01122273609"}
+      }).catch(function(){msg.className="err";msg.textContent="مش عارفين نبعت دلوقتي — كلمنا على واتساب: 01122273609"})
+      .then(function(){send.disabled=false});
+  });
+})();
+</script>
 </body>
   </html>
