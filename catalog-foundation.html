@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كتالوج كتب التأسيس | مكتبة المهندس - العبور</title>
+<meta name="description" content="كتالوج كتب التأسيس في مكتبة المهندس بالعبور: الأسعار والمحتوى، مع طلب سريع على واتساب.">
+<style>
+body{font-family:Cairo,Tahoma,Arial,sans-serif;background:#f6f7fb;color:#0b1f4d;margin:0;padding:14px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:20px;margin:6px 0 4px}
+.note{font-size:13px;color:#475569;line-height:1.9;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.btn{display:inline-block;padding:10px 14px;border-radius:12px;background:#0b1f4d;color:#fff;text-decoration:none;font-weight:800;font-size:13.5px;border:2px solid #0b1f4d;cursor:pointer;font-family:inherit}
+.btn.gold{background:#f6ba28;color:#0b1f4d;border-color:#f6ba28}
+.btn.ghost{background:#fff;color:#0b1f4d;border-color:#c7d2fe}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.it{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:10px;display:flex;flex-direction:column}
+.it img{width:100%;height:170px;object-fit:contain;background:#fff}
+.it .t{font-weight:800;font-size:13.5px;margin:6px 0 2px;line-height:1.6}
+.it .c{font-size:12px;color:#64748b}
+.it .p{font-weight:800;color:#0f7b3f;margin:4px 0 8px}
+.it a{margin-top:auto;display:block;text-align:center;padding:8px;border-radius:10px;background:#f6ba28;color:#0b1f4d;font-weight:800;font-size:13px;text-decoration:none}
+#st{font-size:13px;color:#64748b;margin:8px 0}
+@media print{.bar,.it a,#st{display:none}body{background:#fff}.it{border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>📗 كتالوج كتب التأسيس</h1>
+ <p class="note">كل كتب التأسيس عندنا في مكتبة المهندس بالعبور. الأسعار هنا بتتحدث تلقائي من الموقع. للمدرسين والسناتر: كلّمنا على واتساب لتفاصيل الجملة.</p>
+ <div class="bar">
+  <a class="btn gold" href="https://wa.me/201122273609?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D9%85%D8%AF%D8%B1%D8%B3/%D8%B3%D9%86%D8%AA%D8%B1%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D8%AC%D9%85%D9%84%D8%A9%20%D9%84%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3." target="_blank" rel="noopener noreferrer">واتساب الجملة</a>
+  <a class="btn ghost" href="https://wa.me/201122273609?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%B9%D9%8A%D9%91%D9%86%D8%A9%20%D9%85%D9%86%20%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3." target="_blank" rel="noopener noreferrer">اطلب عيّنة</a>
+  <a class="btn ghost" href="https://elmphandes.github.io/mohandes-store/#books-foundation">افتح كتب التأسيس على الموقع</a>
+  <button class="btn ghost" type="button" onclick="window.print()">طباعة / PDF</button>
+ </div>
+ <div id="st">جاري التحميل…</div>
+ <div class="grid" id="g"></div>
+</div>
+<script>
+(function(){
+  var WA="201122273609";
+  function fail(){document.getElementById("st").textContent="مش قادرين نحمّل الكتالوج دلوقتي — افتح كتب التأسيس من الموقع.";}
+  fetch("index.html",{cache:"no-store"}).then(function(r){return r.text()}).then(function(html){
+    var d=new DOMParser().parseFromString(html,"text/html");
+    var src=d.querySelector("#books-foundation");
+    var cards=src?[].slice.call(src.querySelectorAll("li.book")):[];
+    var g=document.getElementById("g");
+    if(!cards.length){fail();return;}
+    document.getElementById("st").textContent=cards.length+" منتج في كتالوج التأسيس.";
+    cards.forEach(function(li){
+      var img=li.querySelector("img"), t=li.querySelector(".title"), p=li.querySelector(".price"), c=li.querySelector(".code");
+      var name=t?t.textContent.trim():"", price=p?p.textContent.trim():"", code=c?c.textContent.replace("كود:","").trim():"";
+      var it=document.createElement("div"); it.className="it";
+      var im=document.createElement("img"); im.loading="lazy"; im.alt=name; if(img) im.src=img.getAttribute("src");
+      var tt=document.createElement("div"); tt.className="t"; tt.textContent=name;
+      var cc=document.createElement("div"); cc.className="c"; cc.textContent=code?("كود: "+code):"";
+      var pp=document.createElement("div"); pp.className="p"; pp.textContent=price;
+      var a=document.createElement("a"); a.target="_blank"; a.rel="noopener noreferrer";
+      a.href="https://wa.me/"+WA+"?text="+encodeURIComponent("السلام عليكم، عايز أطلب: "+name+(code?" (كود "+code+")":"")+(price?" — "+price:""));
+      a.textContent="اطلب على واتساب";
+      it.appendChild(im); it.appendChild(tt); it.appendChild(cc); it.appendChild(pp); it.appendChild(a);
+      g.appendChild(it);
+    });
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
