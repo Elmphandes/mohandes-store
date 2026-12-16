@@ -201,7 +201,7 @@ function refresh(){
   var q=qtyTotal();
   document.getElementById("dep").textContent=String(DEP*(q>0?q:1));
   var cl=document.getElementById("covline");
-  if(SHOW_PRICES&&q>0){document.getElementById("cov").textContent=String(coverTotal());cl.hidden=false}else{cl.hidden=true}
+  var dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;var _on=(othEl.value||"").trim(),_c=coverTotal();if(q>0){if(_on||!SHOW_PRICES||!(_c>0)){ol.hidden=false}else{var _d=Math.round(_c*15)/100;document.getElementById("cov").textContent=String(_c);document.getElementById("dis").textContent=money(_d);document.getElementById("net").textContent=money(Math.round((_c-_d)*100)/100);cl.hidden=false;dl.hidden=false;nl.hidden=false}}
 }
 function booksTxt(){
   var out=[];
@@ -218,7 +218,6 @@ listEl.addEventListener("click",function(e){
 });
 othqEl.addEventListener("input",refresh);othEl.addEventListener("input",refresh);
 function money(x){return String(Math.round(x*100)/100)}
-refresh=function(){var q=qtyTotal();document.getElementById("dep").textContent=String(DEP*(q>0?q:1));var cl=document.getElementById("covline"),dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;if(q<=0)return;var on=(othEl.value||"").trim(),cov=coverTotal();if(on||!SHOW_PRICES||!(cov>0)){ol.hidden=false;return}var disc=Math.round(cov*15)/100,net=Math.round((cov-disc)*100)/100;document.getElementById("cov").textContent=money(cov);document.getElementById("dis").textContent=money(disc);document.getElementById("net").textContent=money(net);cl.hidden=false;dl.hidden=false;nl.hidden=false};
 document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".cp"):null;if(!b)return;var t=b.getAttribute("data-copy")||"";if(!t)return;var old=b.textContent;try{navigator.clipboard.writeText(t);b.textContent="تم النسخ";setTimeout(function(){b.textContent=old},1500)}catch(x){}});
 render();
 function fail(m){var e=document.getElementById("err");e.textContent=m;e.hidden=false;try{e.scrollIntoView({block:"center"})}catch(x){}}
