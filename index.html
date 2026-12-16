@@ -1442,5 +1442,63 @@ document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)r
 },true);
 })();
 </script>
+<style>
+.book .shw{display:inline-block;margin:6px 4px 0;padding:5px 10px;border-radius:10px;background:#eef2ff;color:#0b1f4d;font:700 12px Cairo,Tahoma,sans-serif;text-decoration:none;border:1px solid #c7d2fe}
+.book .shw:hover{background:#e0e7ff}
+.book.mh-flash{outline:3px solid #f6ba28;outline-offset:2px}
+</style>
+<script>
+(function(){
+  var VIEWS=["books","toys","stationery","print","office","paper","corporate","gifts"];
+  var PANELS=["books-foundation","books-thanaweya","books-primary","books-prep"];
+  function keyOf(li){
+    var b=li.querySelector("button.add");
+    if(b&&b.dataset&&b.dataset.c) return "p-"+b.dataset.c;
+    var t=(li.querySelector(".title")||{}).textContent||"";
+    var h=0; for(var i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))>>>0;}
+    return "p-t"+h.toString(36);
+  }
+  function nameOf(li){var t=li.querySelector(".title");return t?t.textContent.trim():"";}
+  function priceOf(li){var p=li.querySelector(".price");return p?p.textContent.trim():"";}
+  var cards=[].slice.call(document.querySelectorAll("li.book"));
+  var used={};
+  cards.forEach(function(li){
+    var k=keyOf(li), n=used[k]||0; used[k]=n+1; if(n) k=k+"-"+(n+1);
+    li.id=k;
+    var txt=nameOf(li)+(priceOf(li)?" — "+priceOf(li):"");
+    var url=location.origin+location.pathname+"#"+k;
+    var a=document.createElement("a");
+    a.className="shw"; a.target="_blank"; a.rel="noopener noreferrer";
+    a.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+url);
+    a.textContent="📤 شارك";
+    var add=li.querySelector("button.add");
+    if(add&&add.parentNode===li){ li.insertBefore(a, add.nextSibling); } else { li.appendChild(a); }
+  });
+  function containerOf(li){
+    var el=li;
+    while(el&&el!==document.body){
+      if(el.id&&(VIEWS.indexOf(el.id)>-1||PANELS.indexOf(el.id)>-1)) return el.id;
+      el=el.parentElement;
+    }
+    return null;
+  }
+  function flash(li){li.classList.add("mh-flash");setTimeout(function(){li.classList.remove("mh-flash")},2200);}
+  function reveal(id){
+    var li=document.getElementById(id);
+    if(!li||!(" "+li.className+" ").match(/\sbook\s/)) return false;
+    var c=containerOf(li);
+    var cur=(location.hash||"").slice(1);
+    if(c&&cur!==c){ location.hash=c; }
+    setTimeout(function(){ li.scrollIntoView({block:"center"}); flash(li);
+      try{ if(c) history.replaceState(null,"",location.pathname+location.search+"#"+id); }catch(e){}
+    },500);
+    return true;
+  }
+  function fromHash(){var h=(location.hash||"").slice(1); if(h.indexOf("p-")===0) reveal(h);}
+  window.addEventListener("hashchange",function(){ setTimeout(fromHash,60); });
+  fromHash();
+  window.mhReveal=reveal;
+})();
+</script>
 </body>
   </html>
