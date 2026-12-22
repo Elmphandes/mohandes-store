@@ -113,11 +113,11 @@ textarea{min-height:70px;resize:vertical}
   <textarea id="rnote" maxlength="200" placeholder="مثال: الصف الثالث الإعدادي - مدرسة كذا"></textarea>
   <div class="cover" id="covline" hidden><span>إجمالي أسعار الأغلفة</span><span><b id="cov">0</b> جنيه</span></div>
   <div class="cover dis" id="disline" hidden><span id="dislabel">خصم الحجز ١٥٪ من سعر الغلاف</span><span>−<b id="dis">0</b> جنيه</span></div>
-  <div class="cover net" id="netline" hidden><span>الإجمالي بعد خصم ١٥٪</span><span><b id="net">0</b> جنيه</span></div>
+  <div class="cover net" id="netline" hidden><span id="netlabel">الإجمالي بعد خصم ١٥٪</span><span><b id="net">0</b> جنيه</span></div>
   <div class="cover dis" id="disonly" hidden><span>خصم الحجز</span><span><b>١٥٪ من سعر الغلاف</b></span></div>
   <div class="sum"><span>العربون المطلوب</span><span><b id="dep">١٠٠</b> جنيه</span></div>
   <p class="hint">العربون بيتحسب ١٠٠ جنيه لكل كتاب، وبيتخصم من السعر وقت الاستلام.</p>
-  <p class="hint">خصم ١٥٪ بيتحسب أوتوماتيك على سعر الغلاف، وبيتأكد معاك وقت الاستلام.</p>
+  <p class="hint">خصم الحجز بيتحسب أوتوماتيك من سعر الغلاف، وبيتأكد معاك وقت الاستلام.</p>
   <p class="err" id="err" hidden></p>
   <button class="btn" id="go" type="button">أرسل الحجز</button>
 </section>
@@ -210,7 +210,7 @@ function refresh(){
   var q=qtyTotal();
   document.getElementById("dep").textContent=String(DEP*(q>0?q:1));
   var cl=document.getElementById("covline");
-  var dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;var _on=(othEl.value||"").trim(),_c=coverTotal();if(q>0){if(_on||!SHOW_PRICES||!(_c>0)){ol.hidden=false}else{var _r=calcRes();document.getElementById("cov").textContent=String(_c);document.getElementById("dis").textContent=money(_r.dis);document.getElementById("net").textContent=money(_r.net);var _lb=document.getElementById("dislabel");if(_lb)_lb.textContent=(_r.fixed?"خصم الحجز":"خصم الحجز ١٥٪ من سعر الغلاف");cl.hidden=false;dl.hidden=false;nl.hidden=false}}
+  var dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;var _on=(othEl.value||"").trim(),_c=coverTotal();if(q>0){if(_on||!SHOW_PRICES||!(_c>0)){ol.hidden=false}else{var _r=calcRes();document.getElementById("cov").textContent=String(_c);document.getElementById("dis").textContent=money(_r.dis);document.getElementById("net").textContent=money(_r.net);var _lb=document.getElementById("dislabel");if(_lb)_lb.textContent=(_r.fixed?"خصم الحجز":"خصم الحجز ١٥٪ من سعر الغلاف");var _nb=document.getElementById("netlabel");if(_nb)_nb.textContent=(_r.fixed?"الإجمالي بعد خصم الحجز":"الإجمالي بعد خصم ١٥٪");cl.hidden=false;dl.hidden=false;nl.hidden=false}}
 }
 function booksTxt(){
   var out=[];
