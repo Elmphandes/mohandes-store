@@ -30,6 +30,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#1d4ed8;backgroun
 .chips{display:flex;gap:6px;overflow:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch}
 .chips button{white-space:nowrap;border:1.5px solid #cfdaf1;background:#fff;color:#41506b;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .chips button.on{background:#eef4ff;border-color:#1d4ed8;color:#1d4ed8}
+.chips button{display:inline-flex;align-items:center;gap:6px}
+.chips button svg{width:18px;height:18px;flex:0 0 18px;display:block}
 .it{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1.5px solid #e6ecf9;border-radius:13px;margin:6px 0;background:#fbfcff;cursor:pointer}
 .it:active{background:#eef4ff;border-color:#1d4ed8}
 .it .nm{flex:1;min-width:0}
@@ -82,7 +84,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#1d4ed8;backgroun
 #rcpt{display:none}
 #rcpt.on{display:block}
 @media (min-width:980px){
-  .tabs{display:none}
+  .tabs{position:static;justify-content:center}
+  .tabs button{flex:0 0 auto;padding:9px 22px}
   .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start;padding-bottom:40px;max-width:1180px}
   #v-sell{grid-column:1;grid-row:1;min-width:0}
   #v-cart{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
@@ -94,8 +97,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#1d4ed8;backgroun
 @media print{
   body{background:#fff}
   body>*{display:none!important}
-  #rcpt{display:block!important;width:76mm;margin:0;padding:0;font-size:11px;color:#000;direction:rtl}
-  @page{size:80mm auto;margin:3mm}
+  #rcpt{display:block!important;width:80mm;margin:0;padding:0}
+  #rcpt img{width:72mm;display:block;margin:0 auto}
+  @page{size:80mm auto;margin:0}
 }
 </style>
 </head>
@@ -181,6 +185,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#1d4ed8;backgroun
 <div class="mdl" id="mdl" hidden>
   <div class="in">
     <div id="mdlBody"></div>
+    <div id="rcprev" style="max-width:240px;margin:8px auto"></div>
     <button class="btn" id="m-print">طباعة الفاتورة</button>
     <button class="btn nv sm" id="m-pdf">حفظ PDF</button>
     <button class="btn gh sm" id="m-close">إغلاق</button>
@@ -237,9 +242,24 @@ function groups(){
   var g={};for(var i=0;i<S.items.length;i++){var k=S.items[i].g||"أخرى";g[k]=(g[k]||0)+1}
   return Object.keys(g).sort(function(a,b){return g[b]-g[a]});
 }
+var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+var GRD={"الأول الابتدائي":["r","١"],"الثاني الابتدائي":["r","٢"],"الثالث الابتدائي":["r","٣"],"الرابع الابتدائي":["r","٤"],"الخامس الابتدائي":["r","٥"],"السادس الابتدائي":["r","٦"],
+"الأول الإعدادي":["c","١"],"الثاني الإعدادي":["c","٢"],"الثالث الإعدادي":["c","٣"],
+"الأول الثانوي":["h","١"],"الثاني الثانوي":["h","٢"],"الثالث الثانوي":["h","٣"]};
+var SHP={r:'<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/>',c:'<circle cx="12" cy="12" r="8.6"/>',h:'<path d="M12 2.9l7.5 4.3v9.6L12 21.1 4.5 16.8V7.2z"/>'};
+function icon(g){
+  var k=String(g||"");
+  if(k==="all")return SV+'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
+  if(GRD[k]){var s2=GRD[k];return SV+SHP[s2[0]]+'<text x="12" y="16.3" text-anchor="middle" font-size="10.6" font-weight="800" fill="currentColor" stroke="none">'+s2[1]+'</text></svg>'}
+  if(k.indexOf("كيجي 1")>-1)return SV+'<rect x="3.2" y="14.2" width="6.6" height="6.6" rx="1.4"/><rect x="10.6" y="14.2" width="6.6" height="6.6" rx="1.4"/><rect x="6.9" y="7.2" width="6.6" height="6.6" rx="1.4"/></svg>';
+  if(k.indexOf("كيجي 2")>-1)return SV+'<circle cx="7.2" cy="7.2" r="3.4"/><rect x="13.4" y="3.9" width="6.7" height="6.7" rx="1.4"/><path d="M11.2 20.2L7.4 13.6h7.6z"/></svg>';
+  if(k.indexOf("أدوات")>-1)return SV+'<path d="M4 20.2l4.4-1 10.3-10.3-3.4-3.4L5 15.8l-1 4.4z"/><path d="M14.4 6.4l3.4 3.4"/></svg>';
+  if(k.indexOf("تأسيس")>-1||k.indexOf("تاسيس")>-1)return SV+'<path d="M12 21v-7.2"/><path d="M12 13.8c0-4.3-3.2-6.4-7.4-6.4 0 4.3 3.2 6.4 7.4 6.4z"/><path d="M12 13.8c0-4.3 3.2-6.4 7.4-6.4 0 4.3-3.2 6.4-7.4 6.4z"/></svg>';
+  return SV+'<path d="M5 4.2h10.6a3 3 0 013 3v12.6H8a3 3 0 01-3-3V4.2z"/><path d="M5 16.8a3 3 0 013-3h10.6"/></svg>';
+}
 function buildChips(){
-  var gs=groups(),h='<button data-g="all" class="'+(FILTER==="all"?"on":"")+'">الكل</button>';
-  for(var i=0;i<gs.length;i++)h+='<button data-g="'+esc(gs[i])+'" class="'+(FILTER===gs[i]?"on":"")+'">'+esc(gs[i])+'</button>';
+  var gs=groups(),h='<button data-g="all" class="'+(FILTER==="all"?"on":"")+'">'+icon("all")+'<span>الكل</span></button>';
+  for(var i=0;i<gs.length;i++)h+='<button data-g="'+esc(gs[i])+'" class="'+(FILTER===gs[i]?"on":"")+'">'+icon(gs[i])+'<span>'+esc(gs[i])+'</span></button>';
   $("chips").innerHTML=h;
 }
 function match(it,q){
@@ -367,39 +387,85 @@ $("save").addEventListener("click",function(){
   }).catch(function(){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة";err("مش قادر أوصل للسيرفر — جرّب تاني.")});
 });
 /* ===== الإيصال والطباعة ===== */
-function rcptHTML(v){
-  var h='<div style="text-align:center;font-weight:800;font-size:14px;margin-bottom:2px">'+esc(SHOP)+'</div>'
-   +'<div style="text-align:center;font-size:10.5px">'+esc(ADDR)+' — ت: '+esc(PH)+'</div>'
-   +'<div style="text-align:center;font-size:10.5px">واتساب: '+esc(WA)+'</div>'
-   +'<div style="border-top:1px dashed #000;margin:5px 0"></div>'
-   +'<div style="font-size:11px;font-weight:800">فاتورة رقم: '+esc(v.no)+'</div>'
-   +'<div style="font-size:10.5px">'+esc(v.day)+' — '+esc(v.time)+'</div>'
-   +(v.customer?'<div style="font-size:10.5px">العميل: '+esc(v.customer)+(v.phone?' — '+esc(v.phone):'')+'</div>':'')
-   +'<div style="border-top:1px dashed #000;margin:5px 0"></div>'
-   +'<table style="width:100%;border-collapse:collapse;font-size:10.5px"><thead><tr>'
-   +'<th style="text-align:right;padding:2px 0;border-bottom:1px solid #000">الصنف</th>'
-   +'<th style="text-align:center;padding:2px 0;border-bottom:1px solid #000;width:34px">كمية</th>'
-   +'<th style="text-align:left;padding:2px 0;border-bottom:1px solid #000;width:52px">إجمالي</th>'
-   +'</tr></thead><tbody>';
-  for(var i=0;i<v.items.length;i++){var L=v.items[i];
-    h+='<tr><td style="padding:2px 0;vertical-align:top">'+esc(L.n)+'<div style="font-size:9px">'+esc(L.c)+' × '+m(L.s)+'</div></td>'
-     +'<td style="text-align:center;padding:2px 0;vertical-align:top">'+L.q+'</td>'
-     +'<td style="text-align:left;padding:2px 0;vertical-align:top">'+m(L.t!=null?L.t:L.q*L.s)+'</td></tr>';
+/* ===== الإيصال: رسم على canvas عشان العربي يطلع صح على الطابعة الحرارية ===== */
+var QRP="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAADoCAYAAADlqah4AAAAAklEQVR4AewaftIAAAfKSURBVO3BQZIcRxIEQbeQ/v+XbXHjgVmHhFRjAlxXxV9SVStNqmqtSVWtNamqtSZVtdakqtaaVNVak6paa1JVa02qaq1JVa01qaq1JlW11ie/AcjfRM1bgJyoOQFyS80NILfUnAC5peYGkCdqbgD5m6i5MamqtSZVtdakqtaaVNVak6pa65MXqflJQN4A5CcB+SlqToDcAnKi5gmQEzU31PwkIG+YVNVak6paa1JVa02qaq1JVa01qaq1PvlDgLxBzVuAnKi5BeQtam4AuQXkRM2JmltqNgLyBjXfNqmqtSZVtdakqtaaVNVak6pa65O6AuREzQmQJ2pOgJyouaXmBpDaY1JVa02qaq1JVa01qaq1JlW11if1L0CeqHkLkBM1J0BO1NwCcqLmFpATNbeA1D8mVbXWpKrWmlTVWpOqWmtSVWt98oeo+X+k5haQG0CeqDlRcwPIn6Dm29T8LSZVtdakqtaaVNVak6paa1JVa02qaq1PXgTkv0DNEyAnak6APFFzQ80JkFtATtTcUnMC5ETNEyAnam4A+S+YVNVak6paa1JVa02qaq1JVa2Fv+T/FJBvU3MLyA01t4CcqLkF5C1q6h+TqlprUlVrTapqrUlVrTWpqrXwl1wCcqLmCZCfoubbgPwUNU+AnKj5NiBvUXMC5Keo+bZJVa01qaq1JlW11qSq1ppU1VqfvAjIW9ScAHmi5qeo2UjNCZBvU3MC5Imab1NzAuQtQE7U3JhU1VqTqlprUlVrTapqrUlVrTWpqrU+eZGatwC5BeREzQmQEzVPgJyo+TYgt9TcUHMC5C1qngA5UXOi5haQEzUnQE6APFHzhklVrTWpqrUmVbXWpKrWmlTVWp/8IUBO1LxFzRuAPFFzA8gTNSdATtScALml5gTIW4CcqLkF5IaaW0C2mVTVWpOqWmtSVWtNqmqtSVWt9clvUHMC5C1qbgF5g5pbQE7U3FJzQ80tICdqbgE5UfNtar5NzU+ZVNVak6paa1JVa02qaq1JVa01qaq18JdcAnKi5m8C5JaabwPybWpuAHmi5gTIT1FzC8iJmhMgt9TcmFTVWpOqWmtSVWtNqmqtSVWt9clvUHMC5JaatwB5g5onQE7UnAB5ouaGmrcAuaHmLWpuAfk2NW9R84ZJVa01qaq1JlW11qSq1ppU1VqfvEjNEyAnQE7U3FLzU4DcAvIGIE/UvAHILTUbAXmDmm+bVNVak6paa1JVa02qaq1JVa31yW8AcqLmiZobQE7UPAFyouYEyC01J0DeouaGmidATtScADlRcwvIiZq3qDkBckvNW4CcqLkxqaq1JlW11qSq1ppU1VqTqlprUlVrffIb1JwAuaXmBpAnar4NyImaEyDfBuTbgDxRc6LmBMgTNSdqToDcUnMC5Iaab5tU1VqTqlprUlVrTapqrUlVrYW/5BKQEzVvAXKi5gmQEzU3gDxR81OAvEXNtwE5UXMLyImaEyC31JwAuaXmDZOqWmtSVWtNqmqtSVWtNamqtfCX/AFAbqj5KUBuqbkF5ETNCZATNU+AfJuabYB8m5pvm1TVWpOqWmtSVWtNqmqtSVWt9cmLgNxS8xYgJ2pOgJyoeQLkBpC3qDkB8kTNDSC3gPwUNd+m5haQEzU3JlW11qSq1ppU1VqTqlprUlVrTapqrU9+A5ATNU+AfJuaEyAnak6APFFzAuREzVuAnKi5BeREzS0gJ2pOgDxRcwPILTUnQE6AnKj5tklVrTWpqrUmVbXWpKrWmlTVWvhLLgE5UfMEyBvUPAFyouYEyH+dmjcAeYuaJ0BuqLkF5ETNCZBbat4wqaq1JlW11qSq1ppU1VqTqlrrkx+m5gTILTVvUPMEyImaW0DeoObb1DwBcqLmBMi3AXmi5gTIDTXfNqmqtSZVtdakqtaaVNVak6paa1JVa33yw4DcAPIWNSdAnqg5AXKi5icBOVHzFjUnQE7UPAFyA8gtICdqbgC5pebGpKrWmlTVWpOqWmtSVWtNqmqtT36DmltqtgFyouaWmhMgT9ScADlRcwLkiZoTIDfUPAFyouYtat4C5AaQEzVPgLxhUlVrTapqrUlVrTWpqrUmVbXWJ78ByN9EzYmaEyC31JyouaXmBMiJmreoOQHyFiBvAXKi5tuAPFHzhklVrTWpqrUmVbXWpKrWmlTVWp+8SM1PAnIDyE8CcqLmRM0JkCdqTtScADlR8wTICZBvU/MWIG8BcqLmxqSq1ppU1VqTqlprUlVrTapqrUlVrfXJHwLkDWr+JkC+Tc0tICdq3qLmFpATID9FzQmQb5tU1VqTqlprUlVrTapqrUlVrfVJ/YuaJ0BOgNxScwLkLWpO1NwAcgvIiZq3qLkF5AaQEzVPgLxhUlVrTapqrUlVrTWpqrUmVbXWJ/UKNW9R8xYgb1DzBMgNIE/U3AByS80JkLeoecOkqtaaVNVak6paa1JVa02qaq1P/hA126g5AfJEzQmQW2reAOSJmhMgN4D8JCA31DwB8reYVNVak6paa1JVa02qaq1JVa01qaq18JdcAvI3UXMC5JaatwA5UfMWIN+m5gTIRmpOgJyoOQHyRM0bJlW11qSq1ppU1VqTqlprUlVr4S+pqpUmVbXWpKrWmlTVWpOqWmtSVWtNqmqtSVWtNamqtSZVtdakqtaaVNVa/wNS2RzbVfcd7QAAAABJRU5ErkJggg==";
+var QROBJ=null,QROK=false;
+(function(){var i=new Image();i.onload=function(){QROBJ=i;QROK=true};i.onerror=function(){QROK=false};i.src=QRP})();
+function rcptCanvas(v){
+  var W=576,SC=2,PAD=22,F='system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif';
+  var cv=document.createElement('canvas');cv.width=W*SC;cv.height=2600*SC;
+  var x=cv.getContext('2d');x.scale(SC,SC);
+  x.fillStyle='#fff';x.fillRect(0,0,W,2600);x.fillStyle='#000';x.textBaseline='top';
+  var y=14,R=W-PAD,L=PAD;
+  function setf(px,w){x.font=(w||700)+' '+px+'px '+F}
+  function ctr(t,px,w,mt){setf(px,w);x.direction='rtl';x.textAlign='center';x.fillText(t,W/2,y);y+=(mt||px+8)}
+  function rt(t,px,w,mt,ltr){setf(px,w);x.direction=ltr?'ltr':'rtl';x.textAlign='right';x.fillText(t,R,y);y+=(mt||px+8)}
+  function dash(){x.save();x.strokeStyle='#000';x.lineWidth=2;x.setLineDash([7,6]);x.beginPath();x.moveTo(L,y+5);x.lineTo(R,y+5);x.stroke();x.restore();y+=18}
+  function solid(){x.save();x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(L,y+3);x.lineTo(R,y+3);x.stroke();x.restore();y+=12}
+  function wrap(t,px,w,maxW){
+    setf(px,w);x.direction='rtl';
+    var ws=String(t||'').split(' '),out=[],cur='';
+    for(var i=0;i<ws.length;i++){var tt=cur?cur+' '+ws[i]:ws[i];
+      if(x.measureText(tt).width>maxW&&cur){out.push(cur);cur=ws[i]}else cur=tt}
+    if(cur)out.push(cur);return out.length?out:[''];
   }
-  h+='</tbody></table><div style="border-top:1px dashed #000;margin:5px 0"></div>'
-   +'<div style="display:flex;justify-content:space-between;font-size:10.5px"><span>الإجمالي قبل الخصم</span><span>'+m(v.subtotal)+'</span></div>'
-   +(v.disc>0?'<div style="display:flex;justify-content:space-between;font-size:10.5px"><span>الخصم</span><span>-'+m(v.disc)+'</span></div>':'')
-   +'<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;border-top:1px solid #000;margin-top:4px;padding-top:4px"><span>الإجمالي</span><span>'+m(v.total)+' ج.م</span></div>'
-   +'<div style="font-size:10.5px;margin-top:3px">طريقة الدفع: '+esc(v.pay||"كاش")+'</div>'
-   +(v.note?'<div style="font-size:10px;margin-top:3px">ملاحظات: '+esc(v.note)+'</div>':'')
-   +'<div style="border-top:1px dashed #000;margin:6px 0"></div>'
-   +'<div style="text-align:center;font-size:10.5px;font-weight:800">شكراً لتعاملكم مع مكتبة المهندس</div>'
-   +'<div style="text-align:center;font-size:9.5px">الاستبدال خلال ٣ أيام بشرط الفاتورة</div>';
-  return h;
+  function pair(lbl,val,px,w){setf(px,w);x.direction='rtl';x.textAlign='right';x.fillText(lbl,R,y);x.textAlign='left';x.fillText(val,L,y);y+=px+9}
+  ctr(SHOP,33,800,44);
+  ctr('العبور — ت: 01154322664',18,700,25);
+  ctr('واتساب: 01122273609',18,700,28);
+  dash();
+  rt('فاتورة رقم: '+v.no,23,800,32);
+  rt(v.day+'   '+v.time,18,700,27,true);
+  if(v.customer)rt('العميل: '+v.customer+(v.phone?' — '+v.phone:''),18,700,27);
+  dash();
+  setf(18,800);x.direction='rtl';x.textAlign='right';x.fillText('الصنف',R,y);
+  x.textAlign='center';x.fillText('كمية',168,y);
+  x.textAlign='left';x.fillText('إجمالي',L,y);
+  y+=26;dash();
+  var nmMax=282;
+  for(var i=0;i<v.items.length;i++){
+    var it=v.items[i],lt=it.t!=null?it.t:Math.round(it.q*it.s*100)/100;
+    var ls=wrap(it.n,19,700,nmMax),y0=y;
+    setf(19,700);x.direction='rtl';x.textAlign='right';
+    for(var k=0;k<ls.length;k++){x.fillText(ls[k],R,y);y+=24}
+    setf(15,600);x.fillText(String(it.c)+' × '+m(it.s),R,y);
+    setf(20,800);x.direction='ltr';x.textAlign='center';x.fillText(String(it.q),168,y0);
+    x.textAlign='left';x.fillText(m(lt),L,y0);
+    y+=22;
+  }
+  dash();
+  pair('الإجمالي قبل الخصم',m(v.subtotal),19,700);
+  if(v.disc>0)pair('الخصم','- '+m(v.disc),19,700);
+  solid();
+  pair('الإجمالي',m(v.total)+' ج.م',27,800);
+  pair('طريقة الدفع',v.pay||'كاش',18,700);
+  if(v.note){var nl=wrap('ملاحظات: '+v.note,16,600,W-2*PAD);
+    for(var z=0;z<nl.length;z++){setf(16,600);x.direction='rtl';x.textAlign='right';x.fillText(nl[z],R,y);y+=21}}
+  y+=6;dash();
+  if(QROK&&QROBJ){var qs=190,qx=(W-qs)/2;x.drawImage(QROBJ,qx,y,qs,qs);y+=qs+10}
+  var dl=wrap('عندنا توصيل — اطلب من الموقع الإلكتروني',19,800,W-2*PAD);
+  for(var d2=0;d2<dl.length;d2++){setf(19,800);x.direction='rtl';x.textAlign='center';x.fillText(dl[d2],W/2,y);y+=26}
+  y+=4;dash();
+  ctr('شكراً لتعاملكم مع مكتبة المهندس',18,800,25);
+  ctr('الاستبدال خلال ٣ أيام بشرط الفاتورة',15,600,24);
+  y+=10;
+  var h=Math.min(Math.ceil(y*SC),cv.height);
+  var out=document.createElement('canvas');out.width=W*SC;out.height=h;
+  var o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,out.width,out.height);
+  o.drawImage(cv,0,0,W*SC,h,0,0,W*SC,h);
+  return out;
 }
+function rcptURL(v){return rcptCanvas(v).toDataURL('image/png')}
+function drawRcpt(v){
+  if(!QROK){setTimeout(function(){drawRcpt(v)},100);return}
+  var u=rcptURL(v);S.rcu=u;
+  $("rcpt").innerHTML='<img src="'+u+'" alt="">';
+  var p=$("rcprev");if(p)p.innerHTML='<img src="'+u+'" alt="" style="width:100%;display:block;border:1px solid #dfe6f6;border-radius:8px">';
+}
+
 function openInvoice(v,fresh){
   S.inv=v;S.openedAt=Date.now();
-  $("rcpt").innerHTML=rcptHTML(v);
+  S.rcu=null;drawRcpt(v);
   $("m-hint").hidden=true;
   $("mdlBody").innerHTML=(fresh?'<div class="ok">اتحفظت الفاتورة رقم '+esc(v.no)+'</div>':'')
     +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">فاتورة رقم '+esc(v.no)+'</div>'
