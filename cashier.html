@@ -49,6 +49,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#1d4ed8;backgroun
 .kpi{background:#fff;border:1px solid #dfe6f6;border-radius:14px;padding:10px 12px;box-shadow:0 4px 14px rgba(11,31,77,.05)}
 .kpi .kl{font-size:11.5px;color:#5b6b86;font-weight:700}
 .kpi .kv{font-size:17px;font-weight:800;color:#0b1f4d;margin-top:2px}
+.prow{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px}
+.prow>div{flex:1;min-width:130px}
+.pres .it{cursor:pointer}
 .rq{display:flex;gap:6px;margin-bottom:8px}
 .rq button{flex:1;border:1.5px solid #cfdaf1;background:#fff;color:#41506b;border-radius:10px;padding:8px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .rq button.on{background:#0b1f4d;color:#fff;border-color:#0b1f4d}
@@ -111,6 +114,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   #v-arch{grid-column:1/-1;grid-row:1}
   body[data-view="arch"] #v-sell,body[data-view="arch"] #v-cart{display:none!important}
   body[data-view="rep"] #v-sell,body[data-view="rep"] #v-cart{display:none!important}
+  body[data-view="pur"] #v-sell,body[data-view="pur"] #v-cart{display:none!important}
+  #v-pur{grid-column:1/-1;grid-row:1}
   #v-rep{grid-column:1/-1;grid-row:1}
   #bar{display:none!important}
 }
@@ -147,6 +152,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-sell" class="on">الأصناف</button>
     <button id="t-cart">الفاتورة <span class="cnt" id="cnt">0</span></button>
     <button id="t-arch">الأرشيف</button>
+    <button id="t-pur">المشتريات</button>
     <button id="t-rep">التقارير</button>
   </div>
   <div class="wrap">
@@ -206,6 +212,48 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       </div>
     </section>
 
+    <section id="v-pur" hidden>
+      <div class="card">
+        <h2>فاتورة مشتريات جديدة</h2>
+        <div class="prow">
+          <div><label for="psup">المورد</label><select id="psup"></select></div>
+          <div style="flex:0 0 auto;min-width:0"><button class="btn gh sm" id="paddsup" style="margin-top:0">مورد جديد</button></div>
+        </div>
+        <div class="prow">
+          <div><label for="pdate">تاريخ الفاتورة</label><input type="date" id="pdate"></div>
+          <div><label for="pdoc">رقم فاتورة المورد</label><input id="pdoc" type="text" placeholder="S5854"></div>
+        </div>
+        <label for="pbranch">الفرع / المخزن</label>
+        <input id="pbranch" type="text" list="brlist" placeholder="فرع 1 - المخزن الرئيسي">
+        <datalist id="brlist"><option value="فرع 1 - المخزن الرئيسي"></option><option value="فرع 3 - الأبرار"></option></datalist>
+      </div>
+      <div class="card">
+        <h2>إضافة بند</h2>
+        <div class="srch"><input id="pq" type="search" placeholder="ابحث بالكود أو الاسم…" autocomplete="off"></div>
+        <div id="pres"></div>
+        <button class="btn gh sm" id="pnew">مش لاقيه؟ اعمل صنف جديد</button>
+        <div id="pnewbox" hidden style="margin-top:8px">
+          <div class="prow"><div><label>كود الصنف</label><input id="npc" type="text" dir="ltr"></div><div><label>اسم الصنف</label><input id="npn" type="text"></div></div>
+          <div class="prow"><div><label>سعر الشراء</label><input id="npb" type="number" step="0.01" inputmode="decimal"></div><div><label>سعر البيع</label><input id="nps" type="number" step="0.01" inputmode="decimal"></div></div>
+          <button class="btn nv sm" id="npgo">أضف الصنف للكاشير وللفاتورة</button>
+          <p class="err" id="nperr" hidden></p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>بنود الفاتورة</h2>
+        <div id="plines"></div>
+        <div id="pempty" class="empty">مفيش بنود — ابحث عن صنف فوق.</div>
+        <div class="disc"><span style="font-weight:800;font-size:13px">خصم الفاتورة (جنيه)</span><input id="pdisc" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" style="text-align:center"></div>
+        <div class="sumrow" style="margin-top:10px"><span>الإجمالي</span><span id="p-total">0</span></div>
+        <div class="sumrow"><span>الخصم</span><span id="p-disc">0</span></div>
+        <div class="sumrow big"><span>الصافي</span><span id="p-net">0</span></div>
+        <button class="btn" id="psave">حفظ فاتورة المشتريات</button>
+        <button class="btn gh sm" id="pclear">تفريغ</button>
+        <p class="err" id="perr" hidden></p>
+      </div>
+      <div class="card" id="plist"><div class="empty">…</div></div>
+    </section>
+
     <section id="v-arch" hidden>
       <div class="card" style="padding:10px">
         <div class="srch"><input id="aq" type="search" placeholder="ابحث برقم الفاتورة أو الاسم أو التليفون…" autocomplete="off"></div>
@@ -251,12 +299,12 @@ function api(body){
   body.k=key();
   return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),credentials:"omit"}).then(function(r){return r.json()});
 }
-function barFix(){var b=$("bar");if(b)b.hidden=(S.view==="arch"||S.view==="rep")||window.innerWidth>=980}
+function barFix(){var b=$("bar");if(b)b.hidden=(S.view!=="sell"&&S.view!=="cart")||window.innerWidth>=980}
 window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep"].forEach(function(n){
+  ["sell","cart","arch","rep","pur"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -264,6 +312,7 @@ function show(v){
   window.scrollTo(0,0);
   if(v==="arch")loadArch();
   if(v==="rep")loadRep();
+  if(v==="pur")loadPur();
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
@@ -590,7 +639,7 @@ function loadRep(){
 }
 function repHTML(LIM){
   var d=REP;if(!d)return "";
-  var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("الربح",m(d.profit)+" ج.م")+kpi("عدد الفواتير",String(d.count))+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+'</div>';
+  var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("الربح",m(d.profit)+" ج.م")+kpi("عدد الفواتير",String(d.count))+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+'</div>';
   h+='<div class="card"><h2>أكثر الأصناف مبيعًا</h2>';
   if(!d.top.length)h+='<div class="empty">مفيش مبيعات في الفترة دي.</div>';
   else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th></tr></thead><tbody>';
@@ -650,6 +699,150 @@ $("rcsv").addEventListener("click",function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="تقرير-"+REP.from+"-"+REP.to+".csv";
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 });
+/* ===== فواتير المشتريات ===== */
+var PC={lines:[],sup:[],disc:0};
+function loadPur(){
+  if(!$("pdate").value)$("pdate").value=today();
+  api({kind:"suppliers"}).then(function(d){
+    if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}return}
+    PC.sup=d.suppliers||[];
+    var h="";for(var i=0;i<PC.sup.length;i++)h+='<option>'+esc(PC.sup[i])+'</option>';
+    $("psup").innerHTML=h;
+    if(PC.sup.length&&!$("psup").value)$("psup").value=PC.sup[0];
+  }).catch(function(){});
+  loadPurList();
+}
+function loadPurList(){
+  $("plist").innerHTML='<div class="empty">…</div>';
+  api({kind:"plist"}).then(function(d){
+    if(!d||!d.ok){$("plist").innerHTML='<div class="empty">مش قادر أجيب فواتير المشتريات.</div>';return}
+    var v=d.purchases||[],h='<h2>فواتير المشتريات</h2>';
+    if(!v.length){$("plist").innerHTML=h+'<div class="empty">مفيش فواتير مشتريات محفوظة.</div>';return}
+    var tt=0;
+    h+='<table class="rt"><thead><tr><th>رقم</th><th>التاريخ</th><th>المورد / الفرع</th><th>الصافي</th><th></th></tr></thead><tbody>';
+    for(var i=0;i<v.length;i++){var r=v[i];tt+=r.net;
+      h+='<tr><td>#'+esc(r.no)+'</td><td>'+esc(r.date)+'<div class="sm">'+esc(r.doc||"")+'</div></td><td>'+esc(r.sup)+'<div class="sm">'+esc(r.branch||"")+'</div></td><td>'+m(r.net)+'</td><td><button class="del" data-pdel="'+esc(r.no)+'">حذف</button></td></tr>'}
+    h+='</tbody></table><p class="hint">الإجمالي: '+m(tt)+' ج.م — '+v.length+' فاتورة</p>';
+    $("plist").innerHTML=h;
+  }).catch(function(){$("plist").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function purSearch(){
+  var q=($("pq").value||"").trim().toLowerCase();
+  if(!q){$("pres").innerHTML="";return}
+  var out=[],n=0;
+  for(var i=0;i<S.items.length&&n<12;i++){
+    var it=S.items[i];
+    if((it.n||"").toLowerCase().indexOf(q)>-1||String(it.c).toLowerCase().indexOf(q)>-1||String(it.bc||"").indexOf(q)>-1){out.push(it);n++}
+  }
+  if(!out.length){$("pres").innerHTML='<div class="empty">مفيش صنف بالاسم أو الكود ده — استخدم «اعمل صنف جديد».</div>';return}
+  var h="";
+  for(var j=0;j<out.length;j++){var it2=out[j];
+    h+='<div class="it" data-pc="'+esc(it2.c)+'"><div class="nm"><div class="t">'+esc(it2.n)+'</div><div class="m"><span class="cd">'+esc(it2.c)+'</span><span>شراء: '+m(it2.b||0)+'</span><span>متاح: '+m(it2.q)+'</span></div></div></div>'}
+  $("pres").innerHTML=h;
+}
+function addPurLine(code){
+  var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
+  if(!it)return;
+  var ln=null;for(var j=0;j<PC.lines.length;j++)if(String(PC.lines[j].c)===String(code)){ln=PC.lines[j];break}
+  if(ln)ln.q=ln.q+1;
+  else PC.lines.push({c:it.c,n:it.n,g:it.g,s:Number(it.b)||0,q:1});
+  $("pq").value="";$("pres").innerHTML="";
+  drawPur();
+}
+function drawPur(){
+  var h="",tot=0;
+  for(var i=0;i<PC.lines.length;i++){
+    var L=PC.lines[i],lt=Math.round(L.q*L.s*100)/100;tot+=lt;
+    h+='<div class="ln" data-pi="'+i+'"><div class="nm">'+esc(L.n)+'<small>'+esc(L.c)+'</small></div>'
+      +'<div class="q"><button data-pa="mn">−</button><span class="n">'+L.q+'</span><button data-pa="pl">+</button></div>'
+      +'<input class="lp" type="number" min="0" step="0.5" inputmode="decimal" value="'+L.s+'" data-pa="pr">'
+      +'<div class="lt">'+m(lt)+'</div><button class="dl" data-pa="dl">×</button></div>';
+  }
+  $("plines").innerHTML=h;
+  $("pempty").hidden=!!PC.lines.length;
+  tot=Math.round(tot*100)/100;
+  var disc=Math.min(PC.disc,tot);disc=Math.round(disc*100)/100;
+  $("p-total").textContent=m(tot)+" ج.م";
+  $("p-disc").textContent=m(disc)+" ج.م";
+  $("p-net").textContent=m(tot-disc)+" ج.م";
+  $("psave").disabled=!PC.lines.length;
+}
+$("pq").addEventListener("input",purSearch);
+$("pres").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-pc]"):null;if(!b)return;
+  addPurLine(b.getAttribute("data-pc"));
+});
+$("plines").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-pa]"):null;if(!b)return;
+  var row=b.closest(".ln"),i=parseInt(row.getAttribute("data-pi"),10),L=PC.lines[i];if(!L)return;
+  var a=b.getAttribute("data-pa");
+  if(a==="pl")L.q=L.q+1;
+  else if(a==="mn"){L.q=L.q-1;if(L.q<=0)PC.lines.splice(i,1)}
+  else if(a==="dl")PC.lines.splice(i,1);
+  else return;
+  drawPur();
+});
+$("plines").addEventListener("change",function(e){
+  var b=e.target.closest?e.target.closest("[data-pa='pr']"):null;if(!b)return;
+  var row=b.closest(".ln"),i=parseInt(row.getAttribute("data-pi"),10),L=PC.lines[i];if(!L)return;
+  var v=parseFloat(b.value);L.s=isFinite(v)&&v>=0?v:0;drawPur();
+});
+$("pdisc").addEventListener("input",function(){var v=parseFloat(this.value);PC.disc=isFinite(v)&&v>0?v:0;drawPur()});
+$("pclear").addEventListener("click",function(){if(!PC.lines.length)return;if(!confirm("تفريغ بنود الفاتورة؟"))return;PC.lines=[];PC.disc=0;$("pdisc").value="";drawPur()});
+$("pnew").addEventListener("click",function(){var b=$("pnewbox");b.hidden=!b.hidden;if(!b.hidden)$("npc").focus()});
+$("npgo").addEventListener("click",function(){
+  var c=$("npc").value.trim(),n=$("npn").value.trim(),b=parseFloat($("npb").value),s=parseFloat($("nps").value);
+  var e=$("nperr");
+  if(!c||!n){e.textContent="اكتب الكود والاسم";e.hidden=false;return}
+  if(!isFinite(b)||b<0){e.textContent="اكتب سعر الشراء";e.hidden=false;return}
+  e.hidden=true;
+  var btn=this;btn.disabled=true;
+  api({kind:"newitem",c:c,n:n,b:b,s:isFinite(s)?s:0,q:0,g:"أخرى"}).then(function(d){
+    btn.disabled=false;
+    if(!d||!d.ok){e.textContent=(d&&d.error==="dup")?"الكود مستخدم قبل كده":"مش قادر أضيف الصنف";e.hidden=false;return}
+    S.items.push({c:c,n:n,g:"أخرى",b:b,s:isFinite(s)?s:0,q:0,bc:""});
+    addPurLine(c);
+    $("npc").value="";$("npn").value="";$("npb").value="";$("nps").value="";$("pnewbox").hidden=true;
+  }).catch(function(){btn.disabled=false;e.textContent="مش قادر أوصل للسيرفر";e.hidden=false});
+});
+$("paddsup").addEventListener("click",function(){
+  var n=prompt("اسم المورد الجديد:");if(!n)return;
+  n=n.trim();if(!n)return;
+  api({kind:"supadd",name:n}).then(function(d){
+    if(!d||!d.ok){alert("مش قادر أضيف المورد");return}
+    loadPur();
+    setTimeout(function(){for(var i=0;i<$("psup").options.length;i++)if($("psup").options[i].value===n)$("psup").selectedIndex=i},400);
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+});
+$("psave").addEventListener("click",function(){
+  var b=this;if(!PC.lines.length)return;
+  b.disabled=true;b.textContent="بنحفظ…";
+  var h={sup:$("psup").value,date:$("pdate").value,doc:$("pdoc").value.trim(),branch:$("pbranch").value.trim(),
+    disc:PC.disc,items:PC.lines.map(function(L){return {c:L.c,n:L.n,g:L.g,q:L.q,s:L.s}})};
+  api({kind:"psave",h:h}).then(function(d){
+    b.textContent="حفظ فاتورة المشتريات";
+    if(!d||!d.ok){b.disabled=false;return err(d&&d.error==="busy"?"السيرفر مشغول — جرّب تاني":"مش قادر أحفظ الفاتورة — جرّب تاني.")}
+    if(d.stock){for(var c in d.stock){for(var i=0;i<S.items.length;i++){if(String(S.items[i].c)===String(c)){S.items[i].q=d.stock[c];break}}}
+      try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}renderItems()}
+    PC.lines=[];PC.disc=0;$("pdisc").value="";$("pdoc").value="";
+    drawPur();loadPurList();
+    var e=$("perr");e.style.color="#0f7a3d";e.textContent="اتحفظت فاتورة المشتريات رقم "+d.no+" — الإجمالي "+m(d.total)+" والصافي "+m(d.net);e.hidden=false;
+    setTimeout(function(){e.hidden=true},6000);
+  }).catch(function(){b.disabled=false;b.textContent="حفظ فاتورة المشتريات";err("مش قادر أوصل للسيرفر — جرّب تاني.")});
+});
+$("plist").addEventListener("click",function(e){
+  var d=e.target.closest?e.target.closest("[data-pdel]"):null;if(!d)return;
+  var no=d.getAttribute("data-pdel");
+  if(!confirm("حذف فاتورة المشتريات رقم "+no+"؟ الكميات هتترجع زي ما كانت."))return;
+  d.disabled=true;d.textContent="…";
+  api({kind:"pdel",no:no}).then(function(r){
+    if(!r||!r.ok){alert("مش قادر أمسح الفاتورة");d.disabled=false;d.textContent="حذف";return}
+    if(r.stock){for(var c in r.stock){for(var i=0;i<S.items.length;i++){if(String(S.items[i].c)===String(c)){S.items[i].q=r.stock[c];break}}}
+      try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}renderItems()}
+    loadPurList();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر");d.disabled=false;d.textContent="حذف"});
+});
+
 /* ===== الدخول والخروج ===== */
 function lockOut(){
   setKey("");
@@ -682,6 +875,7 @@ $("t-sell").addEventListener("click",function(){show("sell")});
 $("t-cart").addEventListener("click",function(){show("cart")});
 $("t-arch").addEventListener("click",function(){show("arch")});
 $("t-rep").addEventListener("click",function(){show("rep")});
+$("t-pur").addEventListener("click",function(){show("pur")});
 $("b-go").addEventListener("click",function(){show(S.view==="cart"?"sell":"cart")});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){$("mdl").hidden=true}
