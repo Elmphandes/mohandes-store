@@ -588,7 +588,7 @@ function loadRep(){
     REP=d;drawRep();
   }).catch(function(){$("repBody").innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر — جرّب تاني.</div></div>'});
 }
-function repHTML(){
+function repHTML(LIM){
   var d=REP;if(!d)return "";
   var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("الربح",m(d.profit)+" ج.م")+kpi("عدد الفواتير",String(d.count))+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+'</div>';
   h+='<div class="card"><h2>أكثر الأصناف مبيعًا</h2>';
@@ -596,11 +596,14 @@ function repHTML(){
   else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th></tr></thead><tbody>';
     for(var i=0;i<d.top.length;i++){var t=d.top[i];h+='<tr><td>'+esc(t.n)+'<div class="sm">'+esc(t.c)+'</div></td><td>'+m(t.q)+'</td><td>'+m(t.rev)+'</td></tr>'}
     h+='</tbody></table>'}
-  h+='</div><div class="card"><h2>مخزون قرب يخلص ('+d.lowCount+')</h2>';
+  var lim=LIM||25;
+  h+='</div><div class="card"><h2>مخزون محتاج متابعة ('+d.lowCount+')'+(d.out?' — منهم '+d.out+' خلص':'')+'</h2>';
   if(!d.low.length)h+='<div class="empty">كله تمام — مفيش صنف تحت الحد.</div>';
   else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>المتاح</th></tr></thead><tbody>';
-    for(var j=0;j<d.low.length;j++){var l=d.low[j];h+='<tr><td>'+esc(l.n)+'<div class="sm">'+esc(l.c)+'</div></td><td>'+(l.q<=0?'<b style="color:#c2265a">خلص</b>':m(l.q))+'</td></tr>'}
-    h+='</tbody></table>'}
+    var n=Math.min(d.low.length,lim);
+    for(var j=0;j<n;j++){var l=d.low[j];h+='<tr><td>'+esc(l.n)+'<div class="sm">'+esc(l.c)+'</div></td><td>'+(l.q<=0?'<b style="color:#c2265a">خلص</b>':m(l.q))+'</td></tr>'}
+    h+='</tbody></table>';
+    if(d.low.length>n)h+='<p class="hint">بيان بأول '+n+' صنف من '+d.lowCount+' — الباقي في تصدير CSV.</p>'}
   return h+'</div>';
 }
 function drawRep(){$("repBody").innerHTML=repHTML()}
@@ -629,7 +632,7 @@ function printRep(){
     +'h2{font-size:13px;margin:14px 0 6px}table{width:100%;border-collapse:collapse;font-size:11px}'
     +'th,td{border:1px solid #bbb;padding:4px 5px;text-align:right}td .sm{font-size:9px;color:#555}'
     +'.empty{color:#666;font-size:11px}@page{size:A4;margin:12mm}</style></head><body>'
-    +head+repHTML()+'</body></html>');
+    +head+repHTML(200)+'</body></html>');
   d.close();
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}},350);
 }
