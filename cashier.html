@@ -250,6 +250,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card" style="padding:10px">
         <button class="btn nv sm" id="rprint">طباعة التقرير</button>
         <button class="btn gh sm" id="rcsv">تصدير Excel</button>
+        <button class="btn gh sm" id="rpdf">تصدير PDF</button>
         <p class="hint">الربح = سعر البيع − سعر الشراء − الخصومات. البيانات من الفواتير المحفوظة في الشيت.</p>
       </div>
     </section>
@@ -775,6 +776,9 @@ function loadRep(){
 function repHTML(LIM){
   var d=REP;if(!d)return "";
   var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("إجمالي التكلفة",m(d.cost||0)+" ج.م")+kpi("المكسب",m(d.profit)+" ج.م")+kpi("نسبة المكسب",m(d.profitPct||0)+"%")+kpi("عدد الفواتير",String(d.count))+kpi("المرتجعات",m(d.returns||0)+" ج.م")+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+'</div>';
+  if(d.pays&&d.pays.length){h+='<div class="card"><h2>طرق الدفع</h2><table class="rt"><thead><tr><th>الطريقة</th><th>عدد الفواتير</th><th>الإجمالي</th></tr></thead><tbody>';
+    for(var pi=0;pi<d.pays.length;pi++){var py=d.pays[pi];h+='<tr><td>'+esc(py.p)+'</td><td>'+m(py.n)+'</td><td>'+m(py.t)+' ج.م</td></tr>'}
+    h+='</tbody></table></div>'}
   h+='<div class="card"><h2>أكثر الأصناف مبيعًا</h2>';
   if(!d.top.length)h+='<div class="empty">مفيش مبيعات في الفترة دي.</div>';
   else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th><th>المكسب</th></tr></thead><tbody>';
@@ -821,6 +825,24 @@ function printRep(){
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}},350);
 }
 $("rprint").addEventListener("click",printRep);
+function repA4HTML(){
+  var head='<div style="text-align:center;margin-bottom:10px"><div style="font-size:18px;font-weight:800">مكتبة المهندس — تقرير مبيعات وأرباح</div>'
+    +'<div style="font-size:12px">من '+esc(REP.from)+' إلى '+esc(REP.to)+' — طُبع في '+esc(today())+'</div></div>';
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير '+esc(REP.from)+'</title><style>'
+    +'body{font-family:Tahoma,Arial,sans-serif;color:#000;padding:10mm;margin:0;font-size:12px;direction:rtl}'
+    +'.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}'
+    +'.kpi{border:1px solid #999;border-radius:6px;padding:6px 8px}.kpi .kl{font-size:10px;color:#444}.kpi .kv{font-size:14px;font-weight:800}'
+    +'h2{font-size:13px;margin:14px 0 6px}table{width:100%;border-collapse:collapse;font-size:11px}'
+    +'th,td{border:1px solid #bbb;padding:4px 5px;text-align:right}td .sm{font-size:9px;color:#555}'
+    +'.empty{color:#666;font-size:11px}@page{size:A4;margin:12mm}</style></head><body>'+head+repHTML(200)+'</body></html>';
+}
+$("rpdf").addEventListener("click",function(){
+  if(!REP)return;
+  var w=window.open("","_blank");
+  if(!w){alert("المتصفح منع فتح الصفحة — اسمح بالنوافذ المنبثقة للبرنامج");return}
+  w.document.open();w.document.write(repA4HTML());w.document.close();
+  setTimeout(function(){try{w.focus()}catch(e){}},300);
+});
 $("rcsv").addEventListener("click",function(){
   if(!REP)return;
   var R=REP,x="";
@@ -840,6 +862,10 @@ $("rcsv").addEventListener("click",function(){
   x+=row(td("الخصومات")+td(m(R.disc),1));
   x+=row(td("متوسط الفاتورة")+td(m(R.avg),1));
   x+=row(td("قطع مباعة")+td(m(R.qty),1));
+  x+='</table><br><table dir="rtl" style="font-family:Tahoma;font-size:12px">';
+  x+=row('<td colspan="3" style="font-weight:bold;font-size:13px">طرق الدفع</td>');
+  x+=row(th("الطريقة")+th("عدد الفواتير")+th("الإجمالي"));
+  for(var pi2=0;pi2<(R.pays||[]).length;pi2++){var py2=R.pays[pi2];x+=row(td(py2.p)+td(m(py2.n))+td(m(py2.t)))}
   x+='</table><br><table dir="rtl" style="font-family:Tahoma;font-size:12px">';
   x+=row('<td colspan="5" style="font-weight:bold;font-size:13px">أعلى الأصناف مبيعًا</td>');
   x+=row(th("الكود")+th("الصنف")+th("الكمية")+th("الإيراد")+th("المكسب"));
