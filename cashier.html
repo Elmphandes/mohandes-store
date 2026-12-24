@@ -187,6 +187,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-arch">الأرشيف</button>
     <button id="t-pur">المشتريات</button>
     <button id="t-sup">الموردين</button>
+    <button id="t-draw">الدرج</button>
     <button id="t-rep">التقارير</button>
   </div>
   <div class="wrap">
@@ -230,6 +231,30 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       </div>
     </section>
 
+    <section id="v-draw" hidden>
+      <div class="card">
+        <h2>درج الكاش</h2>
+        <div class="rdates">
+          <div><label for="dday">اليوم</label><input type="date" id="dday"></div>
+          <div style="flex:0 0 auto;min-width:0"><button class="btn sm" id="dgo" style="margin-top:0">اعرض</button></div>
+        </div>
+        <div id="dsum"><div class="empty">…</div></div>
+      </div>
+      <div class="card">
+        <h2>حركة جديدة</h2>
+        <div class="prow">
+          <div><label for="dtype">النوع</label><select id="dtype"><option>بداية اليوم</option><option>سحب</option><option>إيداع</option></select></div>
+          <div><label for="damt">المبلغ</label><input id="damt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        </div>
+        <label for="dnote">ملاحظات (اختياري)</label>
+        <input id="dnote" type="text" maxlength="60" placeholder="مثال: عهدة بداية اليوم">
+        <button class="btn nv sm" id="dadd">تسجيل الحركة</button>
+      </div>
+      <div class="card">
+        <h2>حركة اليوم</h2>
+        <div id="dmoves"><div class="empty">…</div></div>
+      </div>
+    </section>
     <section id="v-sup" hidden>
       <div class="card">
         <h2>دفتر الموردين</h2>
@@ -358,7 +383,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -368,6 +393,7 @@ function show(v){
   if(v==="rep")loadRep();
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
+  if(v==="draw")loadDraw();
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
@@ -955,6 +981,72 @@ $("rcsv").addEventListener("click",function(){
   var b=new Blob(["\ufeff"+html],{type:"application/vnd.ms-excel;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="تقرير-"+R.from+"-"+R.to+".xls";
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+});
+
+/* ===== درج الكاش ===== */
+var DRAW=null;
+function loadDraw(){
+  if(!$("dday").value)$("dday").value=today();
+  $("dsum").innerHTML='<div class="empty">…</div>';
+  api({kind:"drawer",day:$("dday").value}).then(function(d){
+    if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("dsum").innerHTML='<div class="empty">مش قادر أجيب الدرج.</div>';return}
+    DRAW=d;drawDrawer();
+  }).catch(function(){$("dsum").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function drawDrawer(){
+  var d=DRAW;if(!d)return;
+  var h='<div class="kpis">'
+    +kpi("بداية اليوم",m(d.opening)+" ج.م")
+    +kpi("مبيعات كاش",m(d.cashSales)+" ج.م")
+    +kpi("مرتجعات كاش",m(d.retCash)+" ج.م")
+    +kpi("سحب",m(d.pulls)+" ج.م")
+    +kpi("إيداع",m(d.deposits)+" ج.م")
+    +kpi("المتوقع في الدرج",m(d.expected)+" ج.م")
+    +'</div>';
+  h+='<div class="prow" style="margin-top:10px"><div><label for="dreal">الفلوس الفعلية اللي عدّيتها</label><input id="dreal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div></div>'
+    +'<div class="sumrow big"><span>الفرق</span><span id="ddiff">—</span></div>';
+  if(d.pays&&d.pays.length){
+    h+='<h3 style="font-size:14px;margin:10px 0 4px">مبيعات اليوم بطرق الدفع</h3><table class="rt"><thead><tr><th>الطريقة</th><th>الإجمالي</th></tr></thead><tbody>';
+    for(var i=0;i<d.pays.length;i++)h+='<tr><td>'+esc(d.pays[i].p)+'</td><td>'+m(d.pays[i].t)+' ج.م</td></tr>';
+    h+='</tbody></table>';
+  }
+  $("dsum").innerHTML=h;
+  var r=$("dreal");
+  if(r)r.addEventListener("input",function(){
+    var v=parseFloat(r.value||0);if(isNaN(v)){ $("ddiff").textContent="—";return }
+    var diff=Math.round((v-(DRAW?DRAW.expected:0))*100)/100;
+    $("ddiff").textContent=(diff>0?"زيادة ":diff<0?"عجز ":"مطابق ")+m(Math.abs(diff))+" ج.م";
+    $("ddiff").style.color=diff===0?"#0f7a3d":(diff<0?"#c2265a":"#a85b00");
+  });
+  var mv=d.moves||[],mh="";
+  if(!mv.length)mh='<div class="empty">مفيش حركات مسجلة النهاردة.</div>';
+  else{
+    mh='<table class="rt"><thead><tr><th>الوقت</th><th>النوع</th><th>المبلغ</th><th>ملاحظات</th><th></th></tr></thead><tbody>';
+    for(var j=0;j<mv.length;j++){var x=mv[j];
+      mh+='<tr><td>'+esc(x.time)+'</td><td>'+esc(x.type)+'</td><td>'+m(x.amt)+'</td><td class="sm">'+esc(x.note||'')+'</td><td><button class="del" data-dropdel="'+esc(x.id)+'">حذف</button></td></tr>'}
+    mh+='</tbody></table>';
+  }
+  $("dmoves").innerHTML=mh;
+}
+$("dgo").addEventListener("click",loadDraw);
+$("dadd").addEventListener("click",function(){
+  var t=$("dtype").value,a=parseFloat($("damt").value||0);
+  if(!(a>0)){alert("اكتب المبلغ");return}
+  var b=this;b.disabled=true;
+  api({kind:"drop",type:t,amt:a,note:$("dnote").value.trim()}).then(function(r){
+    b.disabled=false;
+    if(!r||!r.ok){alert("مش قادر أسجل الحركة");return}
+    $("damt").value="";$("dnote").value="";loadDraw();
+  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
+});
+$("dmoves").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-dropdel]"):null;if(!b)return;
+  if(!confirm("أحذف الحركة دي؟"))return;
+  b.disabled=true;
+  api({kind:"dropdel",id:b.getAttribute("data-dropdel")}).then(function(r){
+    if(!r||!r.ok){alert("مش قادر أحذف الحركة");b.disabled=false;return}
+    loadDraw();
+  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
 });
 /* ===== فواتير المشتريات ===== */
 var PC={lines:[],sup:[],disc:0};
