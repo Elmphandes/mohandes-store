@@ -135,6 +135,13 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .it .th img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
 .it .th.lt{font-size:20px}
 .chips button img.ci{width:20px;height:20px;flex:0 0 20px;border-radius:6px;object-fit:cover;display:block;background:#eef2fa}
+.itypes{display:flex;gap:6px;margin-bottom:9px}
+.itypes button{flex:1;padding:9px 6px;border-radius:10px;border:1.5px solid #d9e4fb;background:#fff;color:#0b1f4d;font-weight:800;font-size:13.5px;cursor:pointer}
+.itypes button.on{background:#0b1f4d;color:#fff;border-color:#0b1f4d}
+.itypes button.on.ret{background:#a85b00;border-color:#a85b00}
+.itypes button.on.swap{background:#0f7a3d;border-color:#0f7a3d}
+.ln .rtg{font-size:10.5px;padding:2px 6px;border-radius:6px;border:1px solid #c9d9f7;background:#eef4ff;color:#1d4ed8;font-weight:800;cursor:pointer;white-space:nowrap}
+.ln .rtg.on{background:#fff1e6;border-color:#f6a83a;color:#a85b00}
 .supall{background:#f3f7ff;border:1.5px solid #d9e4fb;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px;font-weight:800;color:#0b1f4d;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .supc{border:1.5px solid #e6ecf9;border-radius:14px;padding:11px 12px;margin:8px 0;background:#fbfcff}
 .supc .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -186,6 +193,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
     <section id="v-sell">
       <div class="card" style="padding:10px">
+        <div class="itypes" id="itypes"><button data-it="sale" class="on">فاتورة بيع</button><button data-it="ret">فاتورة مرتجع</button><button data-it="swap">فاتورة استبدال</button></div>
         <div class="srch"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود…" autocomplete="off"></div>
         <div class="cats" id="chips"></div>
         <div class="catnav" id="catnav"></div>
@@ -202,9 +210,9 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <div class="tog"><button id="dt-a" class="on">خصم جنيه</button><button id="dt-p">خصم %</button></div>
           <input id="dv" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" style="text-align:center">
         </div>
-        <div class="sumrow" style="margin-top:10px"><span>الإجمالي قبل الخصم</span><span id="s-sub">0</span></div>
-        <div class="sumrow"><span>الخصم</span><span id="s-disc">0</span></div>
-        <div class="sumrow big"><span>الإجمالي</span><span id="s-tot">0</span></div>
+        <div class="sumrow" style="margin-top:10px"><span id="l-sub">الإجمالي قبل الخصم</span><span id="s-sub">0</span></div>
+        <div class="sumrow"><span id="l-disc">الخصم</span><span id="s-disc">0</span></div>
+        <div class="sumrow big"><span id="l-tot">الإجمالي</span><span id="s-tot">0</span></div>
       </div>
       <div class="card">
         <h2>بيانات الفاتورة</h2>
@@ -330,7 +338,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 var U="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";
 var K="mh-cash-key";
 var SHOP="مكتبة المهندس", PH="01154322664", WA="01122273609", ADDR="العبور";
-var S={items:[],cart:[],discType:"amount",discVal:0,view:"sell",arch:[],pin:"",inv:null};
+var S={items:[],cart:[],discType:"amount",discVal:0,view:"sell",arch:[],pin:"",inv:null,mode:"sale"};
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -472,11 +480,12 @@ function addItem(code){
   drawCart();
 }
 function drawCart(){
-  var h="",sub=0,n=0;
+  var h="",sub=0,n=0,newT=0,retT=0;
   for(var i=0;i<S.cart.length;i++){
     var L=S.cart[i],lt=Math.round(L.q*L.s*100)/100;
     sub+=lt;n+=L.q;
-    h+='<div class="ln" data-i="'+i+'"><div class="nm">'+esc(L.n)+'<small>'+esc(L.c)+'</small></div>'
+    if(S.mode==="swap"){ if(L.r)retT+=lt; else newT+=lt; }
+    h+='<div class="ln" data-i="'+i+'">'+(S.mode==="swap"?'<button class="rtg'+(L.r?' on':'')+'" data-a="tg">'+(L.r?'راجع':'جديد')+'</button>':'')+'<div class="nm">'+esc(L.n)+'<small>'+esc(L.c)+'</small></div>'
       +'<div class="q"><button data-a="mn">−</button><span class="n">'+L.q+'</span><button data-a="pl">+</button></div>'
       +'<input class="lp" type="number" min="0" step="0.5" inputmode="decimal" value="'+L.s+'" data-a="pr">'
       +'<div class="lt">'+m(lt)+'</div><button class="dl" data-a="dl">×</button></div>';
@@ -487,10 +496,33 @@ function drawCart(){
   var disc=S.discType==="percent"?Math.round(sub*Math.min(S.discVal,100))/100:Math.min(S.discVal,sub);
   disc=Math.round(disc*100)/100;
   var tot=Math.round((sub-disc)*100)/100;
-  $("s-sub").textContent=m(sub)+" ج.م";
-  $("s-disc").textContent=m(disc)+" ج.م";
-  $("s-tot").textContent=m(tot)+" ج.م";
-  $("b-tot").textContent=m(tot);
+  newT=Math.round(newT*100)/100;retT=Math.round(retT*100)/100;
+  if(S.mode==="swap"){
+    var diff=Math.round((newT-retT)*100)/100;
+    $("l-sub").textContent="قيمة الجديد";
+    $("l-disc").textContent="قيمة الراجع";
+    $("l-tot").textContent=diff<0?"مسترد للعميل":"الفرق المستحق على العميل";
+    $("s-sub").textContent=m(newT)+" ج.م";
+    $("s-disc").textContent=m(retT)+" ج.م";
+    $("s-tot").textContent=m(Math.abs(diff))+" ج.م";
+    $("b-tot").textContent=m(Math.abs(diff));
+  }else if(S.mode==="ret"){
+    $("l-sub").textContent="قيمة المرتجع";
+    $("l-disc").textContent="الخصم";
+    $("l-tot").textContent="الإجمالي المسترد";
+    $("s-sub").textContent=m(sub)+" ج.م";
+    $("s-disc").textContent=m(disc)+" ج.م";
+    $("s-tot").textContent=m(tot)+" ج.م";
+    $("b-tot").textContent=m(tot);
+  }else{
+    $("l-sub").textContent="الإجمالي قبل الخصم";
+    $("l-disc").textContent="الخصم";
+    $("l-tot").textContent="الإجمالي";
+    $("s-sub").textContent=m(sub)+" ج.م";
+    $("s-disc").textContent=m(disc)+" ج.م";
+    $("s-tot").textContent=m(tot)+" ج.م";
+    $("b-tot").textContent=m(tot);
+  }
   $("cnt").textContent=String(n);
   $("save").disabled=!S.cart.length;
 }
@@ -501,6 +533,7 @@ $("lines").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b)return;
   var row=b.closest(".ln"),i=parseInt(row.getAttribute("data-i"),10),L=S.cart[i];if(!L)return;
   var a=b.getAttribute("data-a");
+  if(a==="tg"){L.r=!L.r;drawCart();return}
   if(a==="pl")L.q=L.q+1;
   else if(a==="mn"){L.q=L.q-1;if(L.q<=0)S.cart.splice(i,1)}
   else if(a==="dl")S.cart.splice(i,1);
@@ -539,6 +572,17 @@ $("q").addEventListener("keydown",function(e){
 $("dv").addEventListener("input",function(){var v=parseFloat($("dv").value);S.discVal=isFinite(v)&&v>0?v:0;drawCart()});
 $("dt-a").addEventListener("click",function(){S.discType="amount";$("dt-a").className="on";$("dt-p").className="";drawCart()});
 $("dt-p").addEventListener("click",function(){S.discType="percent";$("dt-p").className="on";$("dt-a").className="";drawCart()});
+$("itypes").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-it]"):null;if(!b)return;
+  var m=b.getAttribute("data-it");
+  if(S.cart.length&&!confirm("تغيير نوع الفاتورة هيفضّي السلة — أكمل؟"))return;
+  S.mode=m;S.cart=[];S.discVal=0;$("dv").value="";
+  var bs=this.querySelectorAll("button");
+  for(var i=0;i<bs.length;i++){var k=bs[i].getAttribute("data-it");bs[i].className=(bs[i]===b?("on "+k):"")}
+  document.querySelector(".disc").style.display=(m==="sale")?"":"none";
+  $("save").textContent=m==="sale"?"إتمام البيع وحفظ الفاتورة":(m==="ret"?"تسجيل المرتجع":"تسجيل الاستبدال");
+  drawCart();
+});
 $("clear").addEventListener("click",function(){
   if(!S.cart.length)return;
   if(!confirm("تفريغ الفاتورة؟"))return;
@@ -546,6 +590,34 @@ $("clear").addEventListener("click",function(){
 });
 $("save").addEventListener("click",function(){
   var b=this;if(!S.cart.length)return;
+  if(S.mode==="ret"){
+    b.disabled=true;b.textContent="بنحفظ…";
+    var rl=S.cart.map(function(L){return {c:L.c,n:L.n,q:L.q,s:L.s}});
+    api({kind:"retsave",lines:rl,note:$("cnote").value.trim()}).then(function(d){
+      b.disabled=false;b.textContent="تسجيل المرتجع";
+      if(!d||!d.ok){err("مش قادر أسجل المرتجع — جرّب تاني");return}
+      if(d.stock)applyStock(d.stock);
+      S.cart=[];S.discVal=0;$("dv").value="";$("cnote").value="";drawCart();
+      note("اتسجل مرتجع "+m(d.amount)+" ج.م والكمية رجعت للمخزون");
+    }).catch(function(){b.disabled=false;b.textContent="تسجيل المرتجع";err("مش قادر أوصل للسيرفر — جرّب تاني")});
+    return;
+  }
+  if(S.mode==="swap"){
+    var nw=[],rt=[];
+    for(var z=0;z<S.cart.length;z++){var L2=S.cart[z];(L2.r?rt:nw).push({c:L2.c,n:L2.n,q:L2.q,s:L2.s})}
+    if(!nw.length){err("ضيف الأصناف الجديدة اللي العميل واخدها الأول");return}
+    b.disabled=true;b.textContent="بنحفظ…";
+    api({kind:"swap",lines:nw,rets:rt,pay:$("pay").value,customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:$("cnote").value.trim()}).then(function(d){
+      b.disabled=false;b.textContent="تسجيل الاستبدال";
+      if(!d||!d.ok){err("مش قادر أسجل الاستبدال — جرّب تاني");return}
+      if(d.stock)applyStock(d.stock);
+      S.cart=[];S.discVal=0;$("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";drawCart();
+      var msg="استبدال رقم "+d.no+" — جديد "+m(d.newSub)+"، راجع "+m(d.retTotal)+"، ";
+      msg+= d.excess>0 ? ("مسترد للعميل "+m(d.excess)+" ج.م") : ("الفرق المستحق "+m(d.total)+" ج.م");
+      note(msg);
+    }).catch(function(){b.disabled=false;b.textContent="تسجيل الاستبدال";err("مش قادر أوصل للسيرفر — جرّب تاني")});
+    return;
+  }
   b.disabled=true;b.textContent="بنحفظ…";
   var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:L.q,s:L.s,b:0}}),discType:S.discType,discVal:S.discVal,pay:$("pay").value,customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:$("cnote").value.trim()};
   api({kind:"save",inv:inv}).then(function(d){
