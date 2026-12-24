@@ -185,36 +185,36 @@ var BOOKS=[
   {n:"الامتحان علوم ١ع",p:205,r:175},
   {n:"الامتحان مواد ١ع",p:199}
 ,
-  {n:"سلاح التلميذ عربي أولي ابتدائي",p:null},
-  {n:"سلاح التلميذ عربي ثانية ابتدائي",p:null},
-  {n:"سلاح التلميذ رياضة أولي ابتدائي",p:null},
-  {n:"سلاح التلميذ رياضة ثالثة ابتدائي",p:null},
-  {n:"سلاح التلميذ دين رابعة ابتدائي",p:null},
-  {n:"سلاح التلميذ دين خامسة ابتدائي",p:null},
-  {n:"سلاح التلميذ دين سادسة ابتدائي",p:null},
-  {n:"سلاح التلميذ دين أولي اعدادي",p:null},
-  {n:"سلاح التلميذ عربي أولي اعدادي",p:null},
-  {n:"سلاح التلميذ عربي ثانية اعدادي",p:null},
-  {n:"سلاح التلميذ رياضة أولي اعدادي",p:null},
-  {n:"سلاح التلميذ رياضة ثانية اعدادي",p:null},
-  {n:"سلاح التلميذ دراسات أولي اعدادي",p:null},
-  {n:"سلاح التلميذ دراسات ثانية اعدادي",p:null},
-  {n:"الامتحان مواد 2ع",p:null},
-  {n:"الامتحان عربي 2ع",p:null},
-  {n:"الامتحان عربي 4ب",p:null},
-  {n:"الامتحان مواد 4ب",p:null},
-  {n:"المعاصر انجليزي 2ع",p:null},
-  {n:"المعاصر بلس 2ع",p:null},
-  {n:"استيب اهد أولي اعدادي",p:null},
-  {n:"استيب اهد ثانية اعدادي",p:null},
-  {n:"استيب اهد أولي اعدادي بلس",p:null},
-  {n:"الباهر انجليزي 4ب",p:null},
-  {n:"الباهر انجليزي 5ب",p:null},
-  {n:"الباهر انجليزي 6ب",p:null},
-  {n:"سندباد عربي 5ب",p:null},
-  {n:"سندباد مواد 4ب",p:null},
-  {n:"سندباد مواد 6ب",p:null},
-  {n:"سندباد علوم 4ب",p:null}];
+  {n:"سلاح التلميذ عربي أولي ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ عربي ثانية ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ رياضة أولي ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ رياضة ثالثة ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ دين رابعة ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ دين خامسة ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ دين سادسة ابتدائي",p:null,nd:1},
+  {n:"سلاح التلميذ دين أولي اعدادي",p:null,nd:1},
+  {n:"سلاح التلميذ عربي أولي اعدادي",p:null,nd:1},
+  {n:"سلاح التلميذ عربي ثانية اعدادي",p:null,nd:1},
+  {n:"سلاح التلميذ رياضة أولي اعدادي",p:null,nd:1},
+  {n:"سلاح التلميذ رياضة ثانية اعدادي",p:null,nd:1},
+  {n:"سلاح التلميذ دراسات أولي اعدادي",p:null,nd:1},
+  {n:"سلاح التلميذ دراسات ثانية اعدادي",p:null,nd:1},
+  {n:"الامتحان مواد 2ع",p:null,nd:1},
+  {n:"الامتحان عربي 2ع",p:null,nd:1},
+  {n:"الامتحان عربي 4ب",p:null,nd:1},
+  {n:"الامتحان مواد 4ب",p:null,nd:1},
+  {n:"المعاصر انجليزي 2ع",p:null,nd:1},
+  {n:"المعاصر بلس 2ع",p:null,nd:1},
+  {n:"استيب اهد أولي اعدادي",p:null,nd:1},
+  {n:"استيب اهد ثانية اعدادي",p:null,nd:1},
+  {n:"استيب اهد أولي اعدادي بلس",p:null,nd:1},
+  {n:"الباهر انجليزي 4ب",p:null,nd:1},
+  {n:"الباهر انجليزي 5ب",p:null,nd:1},
+  {n:"الباهر انجليزي 6ب",p:null,nd:1},
+  {n:"سندباد عربي 5ب",p:null,nd:1},
+  {n:"سندباد مواد 4ب",p:null,nd:1},
+  {n:"سندباد مواد 6ب",p:null,nd:1},
+  {n:"سندباد علوم 4ب",p:null,nd:1}];
 var Q=[];for(var _i=0;_i<BOOKS.length;_i++)Q.push(0);
 var listEl=document.getElementById("list"),othEl=document.getElementById("oth"),othqEl=document.getElementById("othq");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -235,12 +235,12 @@ function otherQty(){var v=parseInt(othqEl.value,10);if(!(v>0))v=0;return Math.mi
 function otherEff(){var on=(othEl.value||"").trim();if(!on)return 0;var q=otherQty();return q>0?q:1}
 function qtyTotal(){var t=otherEff();for(var i=0;i<Q.length;i++)t+=Q[i];return t}
 function coverTotal(){var t=0;for(var i=0;i<Q.length;i++)t+=Q[i]*(BOOKS[i].p||0);return t}
-function calcRes(){var cov=0,net=0,fix=false;for(var i=0;i<Q.length;i++){if(Q[i]>0){var _p=BOOKS[i].p||0;cov+=Q[i]*_p;if(BOOKS[i].r!=null){net+=Q[i]*BOOKS[i].r;fix=true}else{net+=Q[i]*_p*0.85}}}var dis=Math.round((cov-net)*100)/100;return {cov:cov,net:Math.round(net*100)/100,dis:dis,fixed:fix}}
+function calcRes(){var cov=0,net=0,fix=false;for(var i=0;i<Q.length;i++){if(Q[i]>0){var _p=BOOKS[i].p||0;cov+=Q[i]*_p;if(BOOKS[i].r!=null){net+=Q[i]*BOOKS[i].r;fix=true}else if(BOOKS[i].nd){net+=Q[i]*_p;fix=true}else{net+=Q[i]*_p*0.85}}}var dis=Math.round((cov-net)*100)/100;return {cov:cov,net:Math.round(net*100)/100,dis:dis,fixed:fix}}
 function refresh(){
   var q=qtyTotal();
   document.getElementById("dep").textContent=String(DEP*(q>0?q:1));
   var cl=document.getElementById("covline");
-  var dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;var _on=(othEl.value||"").trim(),_c=coverTotal();if(q>0){var _np=false;for(var _k=0;_k<Q.length;_k++)if(Q[_k]>0&&BOOKS[_k].p==null)_np=true;var _do=document.getElementById("disonly");if(_do)_do.innerHTML=_np?'<span>سعر الغلاف والخصم</span><span><b>يتحددوا لما الأسعار توصل</b></span>':'<span>خصم الحجز</span><span><b>١٥٪ من سعر الغلاف</b></span>';if(_on||!SHOW_PRICES||!(_c>0)||_np){ol.hidden=false}else{var _r=calcRes();document.getElementById("cov").textContent=String(_c);document.getElementById("dis").textContent=money(_r.dis);document.getElementById("net").textContent=money(_r.net);var _lb=document.getElementById("dislabel");if(_lb)_lb.textContent=(_r.fixed?"خصم الحجز":"خصم الحجز ١٥٪ من سعر الغلاف");var _nb=document.getElementById("netlabel");if(_nb)_nb.textContent=(_r.fixed?"الإجمالي بعد خصم الحجز":"الإجمالي بعد خصم ١٥٪");cl.hidden=false;dl.hidden=false;nl.hidden=false}}
+  var dl=document.getElementById("disline"),nl=document.getElementById("netline"),ol=document.getElementById("disonly");cl.hidden=true;dl.hidden=true;nl.hidden=true;ol.hidden=true;var _on=(othEl.value||"").trim(),_c=coverTotal();if(q>0){var _np=false;for(var _k=0;_k<Q.length;_k++)if(Q[_k]>0&&BOOKS[_k].p==null)_np=true;var _do=document.getElementById("disonly");if(_do)_do.innerHTML=_np?'<span>سعر الغلاف والخصم</span><span><b>يتحددوا لما الأسعار توصل</b></span>':'<span>خصم الحجز</span><span><b>١٥٪ من سعر الغلاف</b></span>';if(_on||!SHOW_PRICES||!(_c>0)||_np){ol.hidden=false}else{var _r=calcRes();document.getElementById("cov").textContent=String(_c);document.getElementById("dis").textContent=money(_r.dis);document.getElementById("net").textContent=money(_r.net);var _lb=document.getElementById("dislabel");var _nb=document.getElementById("netlabel");if(_r.fixed&&_r.dis===0){if(_lb)_lb.textContent="خصم الحجز";if(_nb)_nb.textContent="الإجمالي (من غير خصم حجز)"}else{if(_lb)_lb.textContent=(_r.fixed?"خصم الحجز":"خصم الحجز ١٥٪ من سعر الغلاف");if(_nb)_nb.textContent=(_r.fixed?"الإجمالي بعد خصم الحجز":"الإجمالي بعد خصم ١٥٪")}cl.hidden=false;dl.hidden=false;nl.hidden=false}}
 }
 function booksTxt(){
   var out=[];
