@@ -188,6 +188,11 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .ic .av{font-size:10.5px;color:#5b6b86;font-weight:700;white-space:nowrap}
 .ic.out{opacity:.6}
 @media(max-width:760px){
+  html,body{overflow-x:hidden;max-width:100%}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .tabs button{flex:0 0 auto;padding:9px 13px}
+  .wrap{max-width:100%;min-width:0}
+  .postop button{font-size:12px;padding:9px 2px}
   .pos{grid-template-columns:minmax(0,1fr)}
   .poscats{flex-direction:row;overflow-x:auto;position:static;max-height:none;padding:0 0 4px}
   .poscats button{flex:0 0 auto;min-width:76px;padding:6px 6px;font-size:11px}
