@@ -785,20 +785,25 @@ function loadSup(){
   api({kind:"supledger"}).then(function(d){
     if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("suplist").innerHTML='<div class="empty">مش قادر أجيب الموردين.</div>';return}
     SUPS=d.suppliers||[];SUPPAYS=d.payments||[];
-    var ti=0,tp=0;
-    for(var z=0;z<SUPS.length;z++){ti+=SUPS[z].inv;tp+=SUPS[z].paid}
-    $("supall").innerHTML='<span>إجمالي فواتير الموردين: '+m(ti)+' ج.م</span><span>المدفوع: '+m(tp)+' ج.م</span><span>المتبقي: '+m(ti-tp)+' ج.م</span>';
+    var ti=0,tp=0,to=0;
+    for(var z=0;z<SUPS.length;z++){ti+=SUPS[z].inv;tp+=SUPS[z].paid;to+=(SUPS[z].open||0)}
+    $("supall").innerHTML='<span>فواتير الموردين: '+m(ti)+' ج.م</span>'
+      +(to?'<span>رصيد سابق: '+m(to)+' ج.م</span>':'')
+      +'<span>الإجمالي: '+m(ti+to)+' ج.م</span><span>المدفوع: '+m(tp)+' ج.م</span><span>المتبقي: '+m(ti+to-tp)+' ج.م</span>';
     if(!SUPS.length){$("suplist").innerHTML='<div class="empty">مفيش موردين مسجلين.</div>';return}
     var h="";
     for(var i=0;i<SUPS.length;i++){
       var x=SUPS[i];
       h+='<div class="supc" data-sup="'+esc(x.n)+'">'
         +'<div class="shead"><div class="snm">'+esc(x.n)+'</div>'+(x.ph?'<a class="sph" href="tel:'+esc(x.ph)+'" dir="ltr">'+esc(x.ph)+'</a>':'')+'</div>'
-        +'<div class="srows"><div><span>الفواتير</span><b>'+m(x.inv)+'</b></div><div><span>المدفوع</span><b>'+m(x.paid)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(x.rest)+'</b></div></div>'
+        +'<div class="srows"><div><span>الفواتير</span><b>'+m(x.inv)+'</b></div>'
+        +(x.open?'<div><span>رصيد سابق</span><b>'+m(x.open)+'</b></div><div><span>الإجمالي</span><b>'+m(x.total)+'</b></div>':'')
+        +'<div><span>المدفوع</span><b>'+m(x.paid)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(x.rest)+'</b></div></div>'
         +(x.note?'<p class="snote">'+esc(x.note)+'</p>':'')
         +'<div class="sbtns"><button class="btn sm" data-pay="'+esc(x.n)+'">تسجيل دفعة</button>'
         +'<button class="btn gh sm" data-edit="'+esc(x.n)+'">تعديل البيانات</button>'
-        +'<button class="btn gh sm" data-inv="'+esc(x.n)+'">الفواتير والمدفوعات ('+x.cnt+')</button></div>'
+        +'<button class="btn gh sm" data-inv="'+esc(x.n)+'">الفواتير والمدفوعات ('+x.cnt+')</button>'
+        +'<button class="btn gh sm" data-open="'+esc(x.n)+'">رصيد افتتاحي</button></div>'
         +'<div class="pbox" data-pbox="'+esc(x.n)+'" hidden></div>'
         +'</div>';
     }
@@ -824,9 +829,20 @@ function editBox(n){
     +'<button class="btn gh sm" data-close="1">إلغاء</button>';
   return h;
 }
+function openBox(n){
+  var x=null;for(var i=0;i<SUPS.length;i++)if(SUPS[i].n===n)x=SUPS[i];
+  var h='<div class="prow"><div><label>الرصيد السابق المرحّل</label><input type="number" step="0.01" inputmode="decimal" data-oamt value="'+esc(x&&x.open?x.open:'')+'" placeholder="0"></div></div>'
+    +'<label>ملاحظات (اختياري)</label><input type="text" data-onote value="'+esc(x?x.note:'')+'" placeholder="رصيد مرحّل من البرنامج القديم">'
+    +'<button class="btn nv sm" data-doopen="'+esc(n)+'">حفظ الرصيد</button>'
+    +'<button class="btn gh sm" data-close="1">إلغاء</button>'
+    +'<p class="hint">بند افتتاحي، مش فاتورة — بيتضاف على إجمالي الفواتير في حساب المتبقي.</p>';
+  return h;
+}
 function invPanel(n){
   var h='<h2>'+esc(n)+'</h2>';
   var pays=[];for(var i=0;i<SUPPAYS.length;i++)if(SUPPAYS[i].sup===n)pays.push(SUPPAYS[i]);
+  var xs=null;for(var ii=0;ii<SUPS.length;ii++)if(SUPS[ii].n===n)xs=SUPS[ii];
+  if(xs&&xs.open)h+='<div class="payrow" style="background:#fff8e6;border-radius:8px;padding:6px 8px"><span>رصيد سابق مرحّل (بند افتتاحي)</span><span><b>'+m(xs.open)+' ج.م</b></span></div>';
   h+='<h3 style="font-size:14px;margin:6px 0">الدفعات</h3>';
   if(!pays.length)h+='<div class="empty">مفيش دفعات مسجلة.</div>';
   else{
@@ -855,7 +871,7 @@ function invPanel(n){
   }).catch(function(){$("supinvbody").innerHTML='<div class="empty">مش قادر أجيب الفواتير.</div>'});
 }
 document.addEventListener("click",function(e){
-  var t=e.target.closest?e.target.closest("[data-pay],[data-edit],[data-inv],[data-dopay],[data-doedit],[data-close],[data-paydel]"):null;
+  var t=e.target.closest?e.target.closest("[data-pay],[data-edit],[data-inv],[data-dopay],[data-doedit],[data-close],[data-paydel],[data-open],[data-doopen]"):null;
   if(!t)return;
   var card=t.closest(".supc");
   if(t.hasAttribute("data-pay")){
@@ -865,6 +881,19 @@ document.addEventListener("click",function(e){
     var box2=card.querySelector("[data-pbox]");box2.innerHTML=editBox(t.getAttribute("data-edit"));box2.hidden=false;return;
   }
   if(t.hasAttribute("data-inv")){invPanel(t.getAttribute("data-inv"));return}
+  if(t.hasAttribute("data-open")){
+    var box3=card.querySelector("[data-pbox]");box3.innerHTML=openBox(t.getAttribute("data-open"));box3.hidden=false;return;
+  }
+  if(t.hasAttribute("data-doopen")){
+    var n3=t.getAttribute("data-doopen"),oa=card.querySelector("[data-oamt]").value,on=card.querySelector("[data-onote]").value.trim();
+    var ov=parseFloat(oa);if(!(ov>=0)||isNaN(ov)){note("اكتب مبلغ الرصيد (أو صفر)");return}
+    t.disabled=true;
+    api({kind:"supopen",name:n3,amt:ov,note:on}).then(function(r){
+      if(!r||!r.ok){note("مش قادر أحفظ الرصيد");t.disabled=false;return}
+      note("اتحفظ الرصيد");loadSup();
+    }).catch(function(){note("مش قادر أحفظ الرصيد");t.disabled=false});
+    return;
+  }
   if(t.hasAttribute("data-close")){if(card){var b=card.querySelector("[data-pbox]");b.hidden=true;b.innerHTML=""}return}
   if(t.hasAttribute("data-dopay")){
     var n=t.getAttribute("data-dopay"),amt=card.querySelector("[data-amt]").value,pd=card.querySelector("[data-pdate]").value,pn=card.querySelector("[data-pnote]").value;
