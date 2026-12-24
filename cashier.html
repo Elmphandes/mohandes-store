@@ -249,7 +249,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div id="repBody"></div>
       <div class="card" style="padding:10px">
         <button class="btn nv sm" id="rprint">طباعة التقرير</button>
-        <button class="btn gh sm" id="rcsv">تصدير CSV</button>
+        <button class="btn gh sm" id="rcsv">تصدير Excel</button>
         <p class="hint">الربح = سعر البيع − سعر الشراء − الخصومات. البيانات من الفواتير المحفوظة في الشيت.</p>
       </div>
     </section>
@@ -734,11 +734,11 @@ function loadRep(){
 }
 function repHTML(LIM){
   var d=REP;if(!d)return "";
-  var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("الربح",m(d.profit)+" ج.م")+kpi("عدد الفواتير",String(d.count))+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+'</div>';
+  var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("إجمالي التكلفة",m(d.cost||0)+" ج.م")+kpi("المكسب",m(d.profit)+" ج.م")+kpi("نسبة المكسب",m(d.profitPct||0)+"%")+kpi("عدد الفواتير",String(d.count))+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+'</div>';
   h+='<div class="card"><h2>أكثر الأصناف مبيعًا</h2>';
   if(!d.top.length)h+='<div class="empty">مفيش مبيعات في الفترة دي.</div>';
-  else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th></tr></thead><tbody>';
-    for(var i=0;i<d.top.length;i++){var t=d.top[i];h+='<tr><td>'+esc(t.n)+'<div class="sm">'+esc(t.c)+'</div></td><td>'+m(t.q)+'</td><td>'+m(t.rev)+'</td></tr>'}
+  else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th><th>المكسب</th></tr></thead><tbody>';
+    for(var i=0;i<d.top.length;i++){var t=d.top[i];h+='<tr><td>'+esc(t.n)+'<div class="sm">'+esc(t.c)+'</div></td><td>'+m(t.q)+'</td><td>'+m(t.rev)+'</td><td>'+m(t.cost||0)+'</td><td>'+m((t.rev||0)-(t.cost||0))+'</td></tr>'}
     h+='</tbody></table>'}
   var lim=LIM||25;
   h+='</div><div class="card"><h2>مخزون محتاج متابعة ('+d.lowCount+')'+(d.out?' — منهم '+d.out+' خلص':'')+'</h2>';
@@ -783,15 +783,39 @@ function printRep(){
 $("rprint").addEventListener("click",printRep);
 $("rcsv").addEventListener("click",function(){
   if(!REP)return;
-  var L=[["تقرير مبيعات مكتبة المهندس"],["من",REP.from],["إلى",REP.to],[],
-    ["إجمالي المبيعات",REP.revenue],["الخصومات",REP.disc],["الربح",REP.profit],["عدد الفواتير",REP.count],["متوسط الفاتورة",REP.avg],["قطع مباعة",REP.qty],[],
-    ["أكثر الأصناف مبيعًا"],["الكود","الصنف","الكمية","الإيراد"]];
-  for(var i=0;i<REP.top.length;i++)L.push([REP.top[i].c,REP.top[i].n,REP.top[i].q,REP.top[i].rev]);
-  L.push([],["مخزون قرب يخلص"],["الكود","الصنف","المتاح"]);
-  for(var j=0;j<REP.low.length;j++)L.push([REP.low[j].c,REP.low[j].n,REP.low[j].q]);
-  var csv="\ufeff"+L.map(function(r){return r.map(function(c){var t=String(c==null?"":c);return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(",")}).join("\r\n");
-  var b=new Blob([csv],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="تقرير-"+REP.from+"-"+REP.to+".csv";
+  var R=REP,x="";
+  function th(t){return '<td style="background:#0b1f4d;color:#fff;font-weight:bold;border:1px solid #999;padding:4px">'+esc(t)+'</td>'}
+  function td(t,b){return '<td style="border:1px solid #bbb;padding:4px'+(b?';font-weight:bold':'')+'">'+esc(t==null?"":t)+'</td>'}
+  function row(cells){return '<tr>'+cells+'</tr>'}
+  x+='<table dir="rtl" style="font-family:Tahoma;font-size:12px">';
+  x+=row('<td colspan="5" style="font-size:16px;font-weight:bold">مكتبة المهندس — تقرير مبيعات وأرباح</td>');
+  x+=row(td("من")+td(R.from)+td("إلى")+td(R.to)+td(""));
+  x+='</table><br><table dir="rtl" style="font-family:Tahoma;font-size:12px">';
+  x+=row(th("البيان")+th("القيمة"));
+  x+=row(td("إجمالي المبيعات")+td(m(R.revenue),1));
+  x+=row(td("إجمالي التكلفة")+td(m(R.cost||0),1));
+  x+=row(td("المكسب")+td(m(R.profit),1));
+  x+=row(td("نسبة المكسب")+td(m(R.profitPct||0)+"%",1));
+  x+=row(td("عدد الفواتير")+td(R.count,1));
+  x+=row(td("الخصومات")+td(m(R.disc),1));
+  x+=row(td("متوسط الفاتورة")+td(m(R.avg),1));
+  x+=row(td("قطع مباعة")+td(m(R.qty),1));
+  x+='</table><br><table dir="rtl" style="font-family:Tahoma;font-size:12px">';
+  x+=row('<td colspan="5" style="font-weight:bold;font-size:13px">أعلى الأصناف مبيعًا</td>');
+  x+=row(th("الكود")+th("الصنف")+th("الكمية")+th("الإيراد")+th("المكسب"));
+  for(var i=0;i<R.top.length;i++){var t=R.top[i];
+    x+=row(td(t.c)+td(t.n)+td(m(t.q))+td(m(t.rev))+td(m((t.rev||0)-(t.cost||0))))}
+  x+='</table><br><table dir="rtl" style="font-family:Tahoma;font-size:12px">';
+  x+=row('<td colspan="3" style="font-weight:bold;font-size:13px">مخزون قرب يخلص</td>');
+  x+=row(th("الكود")+th("الصنف")+th("المتاح"));
+  for(var j=0;j<R.low.length;j++)x+=row(td(R.low[j].c)+td(R.low[j].n)+td(m(R.low[j].q)));
+  x+='</table>';
+  var html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'
+    +'<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>تقرير</x:Name>'
+    +'<x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
+    +'</head><body>'+x+'</body></html>';
+  var b=new Blob(["\ufeff"+html],{type:"application/vnd.ms-excel;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="تقرير-"+R.from+"-"+R.to+".xls";
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 });
 /* ===== فواتير المشتريات ===== */
