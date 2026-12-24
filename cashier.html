@@ -1022,6 +1022,8 @@ function ldisc(L){
 }
 function lnet(L){return Math.round((ltot(L)-ldisc(L))*100)/100}
 function isBook(L){return /معاصر|الامتحان/.test(String(L.n||""))}
+function isAbrar(L){return /الأبرار|الابرار/.test(String(L.n||""))}
+function abrarPct(n){if(!(n>0))return 0;if(n<=2)return 12;if(n<=4)return 13;return 15}
 function tierPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=4)return 12;return 14}
 function lineNotes(){var a=[];for(var i=0;i<S.cart.length;i++){var L=S.cart[i];if(L.note)a.push(L.n+": "+L.note)}return a.join(" — ")}
 function drawCart(){
@@ -1042,10 +1044,12 @@ function drawCart(){
   sub=Math.round(sub*100)/100; ld=Math.round(ld*100)/100;
   var auto=null;
   if(S.mode==="sale"&&!(S.discVal>0)){
-    var nb=0,bn=0;
-    for(var t1=0;t1<S.cart.length;t1++){var Lb=S.cart[t1];if(isBook(Lb)){nb+=lq(Lb);bn+=lnet(Lb)}}
-    var pc=tierPct(nb);
-    if(pc>0&&bn>0)auto={n:nb,pct:pc,amt:Math.round(bn*pc)/100};
+    var nb=0,bn=0,ab=0,na=0;
+    for(var t1=0;t1<S.cart.length;t1++){var Lb=S.cart[t1];if(isAbrar(Lb)){na+=lq(Lb);ab+=lnet(Lb)}else if(isBook(Lb)){nb+=lq(Lb);bn+=lnet(Lb)}}
+    var pc=tierPct(nb),ap=abrarPct(na);
+    var tAmt=(pc>0&&bn>0)?Math.round(bn*pc)/100:0;
+    var aAmt=(ap>0&&ab>0)?Math.round(ab*ap)/100:0;
+    if(tAmt>0||aAmt>0)auto={n:nb,pct:pc,tier:tAmt,na:na,apct:ap,abr:aAmt,amt:Math.round((tAmt+aAmt)*100)/100};
   }
   S.tier=auto;
   var disc=auto?auto.amt:(S.discType==="percent"?Math.round(sub*Math.min(S.discVal,100))/100:Math.min(S.discVal,sub));
@@ -1073,7 +1077,7 @@ function drawCart(){
     $("b-tot").textContent=m(tot);
   }else{
     $("l-sub").textContent="الإجمالي قبل الخصم";
-    $("l-disc").textContent=auto?("خصم "+auto.n+" كتب "+auto.pct+"%"):"الخصم";
+    var _pl=[];if(auto){if(auto.tier>0)_pl.push("خصم "+auto.n+" كتب "+auto.pct+"%");if(auto.abr>0)_pl.push("خصم "+auto.na+" كتب أبرار "+auto.apct+"%")}$("l-disc").textContent=_pl.length?_pl.join(" + "):"الخصم";
     $("l-tot").textContent="الإجمالي";
     $("s-sub").textContent=m(sub)+" ج.م";
     $("s-disc").textContent=m(S.lastDisc)+" ج.م";
@@ -1082,7 +1086,7 @@ function drawCart(){
   }
   var th=document.getElementById("tierHint");
   if(th){
-    if(S.mode==="sale"&&S.tier){th.hidden=false;th.textContent="خصم "+S.tier.n+" كتب معاصر/امتحان "+S.tier.pct+"% = "+m(S.tier.amt)+" ج.م (بيتغيّر لو كتبت خصم بإيدك)";}
+    if(S.mode==="sale"&&S.tier){th.hidden=false;var _pp=[];if(S.tier.tier>0)_pp.push("خصم "+S.tier.n+" كتب معاصر/امتحان "+S.tier.pct+"% = "+m(S.tier.tier)+" ج.م");if(S.tier.abr>0)_pp.push("خصم "+S.tier.na+" كتب أبرار "+S.tier.apct+"% = "+m(S.tier.abr)+" ج.م");th.textContent=_pp.join(" + ")+" (بيتغيّر لو كتبت خصم بإيدك)";}
     else if(S.mode==="sale"){th.hidden=false;th.textContent="الخصم المتدرج لكتب المعاصر والامتحان: 1 كتاب 8% · 2 كتب 10% · 3–4 كتب 12% · 5 وأكتر 14%";}
     else{th.hidden=true}
   }
