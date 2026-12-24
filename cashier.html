@@ -958,7 +958,7 @@ function card_(it){
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
   var im=u?'<div class="im"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" data-l="'+esc(L)+'"></div>':'<div class="im">'+esc(L)+'</div>';
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
-  var av=out?'<span class="av" style="color:#c2265a">خلص</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
+  var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
   return '<div class="ic'+(out?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
     +'<div class="ft"><span class="pv'+(zero?" z":"")+'">'+(zero?"من غير سعر":m(pp)+" ج.م")+'</span>'+av+'</div></div>';
 }
@@ -991,9 +991,15 @@ function applyStock(map){
   for(var c in map){for(var i=0;i<S.items.length;i++){if(String(S.items[i].c)===String(c)){S.items[i].q=map[c];ch=true;break}}}
   if(ch){try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}renderItems()}
 }
+function isMgr(){var u=S.user||{};return u.name==="المدير"||u.role==="مدير"}
+function itemByCode(c){for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(c))return S.items[i];return null}
 function addItem(code){
   var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
   if(!it)return;
+  if(Number(it.q)<=0){
+    if(!isMgr()){note("«"+it.n+"» نفذت الكمية — متاح للحجز بعربون بس");return}
+    if(!confirm("«"+it.n+"» رصيده صفر. تبيع بالسالب؟"))return;
+  }
   var ln=null;for(var j=0;j<S.cart.length;j++)if(String(S.cart[j].c)===String(code)){ln=S.cart[j];break}
   if(ln)ln.q=ln.q+1;
   else S.cart.push({c:it.c,n:it.n,g:it.g,s:priceOf(it),q:1,lv:LEVEL});
@@ -1129,6 +1135,19 @@ $("clear").addEventListener("click",function(){
 });
 $("save").addEventListener("click",function(){
   var b=this;if(!S.cart.length)return;
+  if(S.mode!=="ret"){
+    var bad=[];
+    for(var zz=0;zz<S.cart.length;zz++){
+      var Lz=S.cart[zz];if(Lz.r)continue;
+      var iz=itemByCode(Lz.c);if(!iz)continue;
+      var have=Number(iz.q)||0;
+      if(lq(Lz)>have)bad.push(Lz.n+" (المتاح "+m(have)+")");
+    }
+    if(bad.length){
+      if(!isMgr()){err("مش هينفع تحفظ — الكمية خلصت في: "+bad.join(" — "));return}
+      if(!confirm("كمية أقل من المطلوب في: "+bad.join(" — ")+". تبيع بالسالب؟"))return;
+    }
+  }
   if(S.mode==="ret"){
     b.disabled=true;b.textContent="بنحفظ…";
     var rl=S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s}});
