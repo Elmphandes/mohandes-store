@@ -648,9 +648,29 @@ function openInvoice(v,fresh){
     +v.items.map(function(L){return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>'+esc(L.n)+' × '+L.q+'</span><span>'+m(L.t!=null?L.t:L.q*L.s)+'</span></div>'}).join("")
     +'</div>';
   $("mdl").hidden=false;
+  if(fresh)autoPrint();
+}
+var APT=null;
+function autoPrint(){
+  if(!S.inv)return;
+  var no=S.inv.no;
+  if(S.printedFor===no)return;
+  var tries=0;
+  (function wait(){
+    if(!S.inv||S.inv.no!==no)return;
+    if(S.printedFor===no)return;
+    tries++;
+    if(!QROK&&tries<25){APT=setTimeout(wait,100);return}
+    APT=setTimeout(function(){
+      if(!S.inv||S.inv.no!==no)return;
+      if(S.printedFor===no)return;
+      doPrint(false);
+    },400);
+  })();
 }
 function doPrint(pdf){
   if(!S.inv)return;
+  S.printedFor=S.inv.no;
   $("m-hint").hidden=!pdf;
   setTimeout(function(){window.print()},pdf?250:60);
 }
