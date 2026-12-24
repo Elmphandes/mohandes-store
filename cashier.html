@@ -301,6 +301,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div class="srch"><input id="aq" type="search" placeholder="ابحث برقم الفاتورة أو الاسم أو التليفون…" autocomplete="off"></div>
       </div>
       <div class="card" id="archList"><div class="empty">…</div></div>
+      <div class="card" id="retPanel" hidden></div>
     </section>
 
   </div>
@@ -691,13 +692,52 @@ function loadArch(){
       h+='<div class="arch" data-no="'+esc(r.no)+'"><span class="no">#'+esc(r.no)+'</span>'
        +'<span class="nm">'+esc(r.day)+' '+esc(r.time)+(r.customer?' — '+esc(r.customer):'')+(r.phone?' — '+esc(r.phone):'')+'</span>'
        +'<span class="tt">'+m(r.total)+' ج.م</span>'
+       +'<button class="del" data-ret="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">مرتجع</button>'
        +'<button class="del" data-del="'+esc(r.no)+'">حذف</button></div>';
     }
     $("archList").innerHTML=h;
   }).catch(function(){$("archList").innerHTML='<div class="empty">مش قادر أوصل للسيرفر — جرّب تاني.</div>'});
 }
 $("aq").addEventListener("input",function(){clearTimeout(window._at);window._at=setTimeout(loadArch,350)});
+function openRet(no){
+  var p=$("retPanel");p.hidden=false;p.innerHTML='<div class="empty">…</div>';
+  p.scrollIntoView({block:'start'});
+  api({kind:"get",no:no}).then(function(d){
+    if(!d||!d.ok){p.innerHTML='<div class="empty">مش قادر أفتح الفاتورة دي.</div>';return}
+    var v=d.invoice,h='<h2>مرتجع فاتورة #'+esc(v.no)+'</h2>'
+      +'<p class="hint">'+esc(v.day)+' — إجمالي الفاتورة '+m(v.total)+' ج.م. حدد الكمية اللي رجعت من كل صنف.</p>'
+      +'<table class="rt"><thead><tr><th>الصنف</th><th>المباع</th><th>السعر</th><th>الكمية المرتجعة</th></tr></thead><tbody>';
+    for(var i=0;i<v.items.length;i++){var L=v.items[i];
+      h+='<tr><td>'+esc(L.n)+'<div class="sm">'+esc(L.c)+'</div></td><td>'+m(L.q)+'</td><td>'+m(L.s)+'</td>'
+        +'<td><input type="number" min="0" max="'+L.q+'" step="1" inputmode="numeric" data-rq="'+esc(L.c)+'" placeholder="0" style="max-width:90px"></td></tr>'}
+    h+='</tbody></table>'
+      +'<div class="prow" style="margin-top:8px"><div><label>نوع المرتجع</label><select data-rmode>'
+      +'<option value="refund">استرداد فلوس للعميل</option><option value="swap">استبدال — بدون استرداد فلوس</option></select></div></div>'
+      +'<button class="btn nv sm" data-doret="'+esc(v.no)+'">تأكيد المرتجع</button> <button class="btn gh sm" data-rclose="1">إلغاء</button>';
+    p.innerHTML=h;
+  }).catch(function(){p.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-doret],[data-rclose]"):null;
+  if(!t)return;
+  var p=$("retPanel");
+  if(t.hasAttribute("data-rclose")){p.hidden=true;p.innerHTML="";return}
+  var no=t.getAttribute("data-doret"),lines=[];
+  var ins=p.querySelectorAll("[data-rq]");
+  for(var i=0;i<ins.length;i++){var q=parseFloat(ins[i].value||0);if(q>0)lines.push({c:ins[i].getAttribute("data-rq"),q:q})}
+  if(!lines.length){alert("اكتب الكمية المرتجعة جنب الصنف");return}
+  var mode=p.querySelector("[data-rmode]").value;
+  t.disabled=true;
+  api({kind:"ret",inv:no,mode:mode,lines:lines}).then(function(r){
+    if(!r||!r.ok){alert("مش قادر أسجل المرتجع — اتأكد إن الكمية مش أكتر من المباع");t.disabled=false;return}
+    if(r.stock)applyStock(r.stock);
+    p.innerHTML='<div class="ok">اتسجل المرتجع ('+esc(r.mode)+') — '+m(r.amount)+' ج.م، والكمية رجعت للمخزون.</div>';
+    loadArch();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني");t.disabled=false});
+});
 $("archList").addEventListener("click",function(e){
+  var rt=e.target.closest?e.target.closest("[data-ret]"):null;
+  if(rt){openRet(rt.getAttribute("data-ret"));return}
   var dl=e.target.closest?e.target.closest("[data-del]"):null;
   if(dl){
     var dno=dl.getAttribute("data-del");
@@ -734,7 +774,7 @@ function loadRep(){
 }
 function repHTML(LIM){
   var d=REP;if(!d)return "";
-  var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("إجمالي التكلفة",m(d.cost||0)+" ج.م")+kpi("المكسب",m(d.profit)+" ج.م")+kpi("نسبة المكسب",m(d.profitPct||0)+"%")+kpi("عدد الفواتير",String(d.count))+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+'</div>';
+  var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("إجمالي التكلفة",m(d.cost||0)+" ج.م")+kpi("المكسب",m(d.profit)+" ج.م")+kpi("نسبة المكسب",m(d.profitPct||0)+"%")+kpi("عدد الفواتير",String(d.count))+kpi("المرتجعات",m(d.returns||0)+" ج.م")+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+'</div>';
   h+='<div class="card"><h2>أكثر الأصناف مبيعًا</h2>';
   if(!d.top.length)h+='<div class="empty">مفيش مبيعات في الفترة دي.</div>';
   else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th><th>المكسب</th></tr></thead><tbody>';
