@@ -479,6 +479,12 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn nv sm" id="usaveBtn">حفظ المستخدم</button>
         <p class="err" id="uerr" hidden></p>
       </div>
+      <div class="card">
+        <h2>النسخة الاحتياطية</h2>
+        <p class="hint">نسخة يومية جوه نفس الشيت باسم «نسخة YYYY-MM-DD»، وبيتمسك آخر 7 نسخ.</p>
+        <button class="btn nv sm" id="bakBtn">نسخة احتياطية دلوقتي</button>
+        <div id="bakList" style="margin-top:8px"></div>
+      </div>
       <div id="usersBody"></div>
       <div class="card"><h2>سجل الحركات</h2><div id="logBody"><div class="empty">…</div></div></div>
     </section>
@@ -886,7 +892,7 @@ function show(v){
   if(v==="quo")loadQuotes();
   if(v==="cust")loadCust();
   if(v==="po")loadPo();
-  if(v==="users")loadUsers();
+  if(v==="users"){loadUsers();loadBaks()} 
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger();loadShift()}
@@ -2255,6 +2261,15 @@ $("custBody").addEventListener("click",function(e){
   if(v){custOpen(v);return}
   if(c){for(var i=0;i<CU.length;i++)if(CU[i].card===c){printCard(CU[i]);return}}
 });
+$("bakBtn").addEventListener("click",function(){
+  var b=this;b.disabled=true;b.textContent="بينسخ…";
+  api({kind:"backup",force:true}).then(function(d){
+    b.disabled=false;b.textContent="نسخة احتياطية دلوقتي";
+    if(!d||!d.ok){alert("مش قادر أعمل النسخة — جرّب تاني");return}
+    note("اتعملت نسخة: "+d.name+" ("+d.tabs+" تبويب)");
+    loadBaks();
+  }).catch(function(){b.disabled=false;b.textContent="نسخة احتياطية دلوقتي";alert("مش قادر أوصل للسيرفر")});
+});
 $("uperms").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-p]"):null;if(!b)return;
   var k=b.getAttribute("data-p");UPERM[k]=!UPERM[k];b.className=UPERM[k]?"on":"";
@@ -2477,6 +2492,25 @@ function loadUsers(){
     $("logBody").innerHTML=h;
   }).catch(function(){});
 }
+function loadBaks(){
+  api({kind:"baklist"}).then(function(d){
+    if(!d||!d.ok){$("bakList").innerHTML='';return}
+    var bs=d.backups||[];
+    if(!bs.length){$("bakList").innerHTML='<div class="empty" style="padding:6px">مفيش نسخ لسه.</div>';return}
+    var h='<div style="display:flex;flex-wrap:wrap;gap:6px">';
+    for(var i=0;i<bs.length;i++)h+='<span style="font-size:12px;background:#eef4ff;border:1px solid #c9d9f7;border-radius:8px;padding:4px 8px">'+esc(bs[i].name)+' · '+bs[i].rows+' صف</span>';
+    h+='</div>';
+    $("bakList").innerHTML=h;
+  }).catch(function(){});
+}
+function autoBak(){
+  if(!isMgr())return;
+  var today=new Date().toISOString().slice(0,10);
+  try{if(localStorage.getItem("mh-bakday")===today)return}catch(e){}
+  api({kind:"backup"}).then(function(d){
+    if(d&&d.ok){try{localStorage.setItem("mh-bakday",today)}catch(e){}}
+  }).catch(function(){});
+}
 function renderUsers(){
   if(!USERS.length){$("usersBody").innerHTML='<div class="card"><div class="empty">مفيش مستخدمين — ضيف أول واحد من فوق.</div></div>';return}
   var h='<div class="card" style="padding:6px;overflow:auto"><table class="rt"><thead><tr><th>الاسم</th><th>الدور</th><th>صلاحيات</th><th></th></tr></thead><tbody>';
@@ -2534,6 +2568,8 @@ function applyPerms(){
   var ts=$("t-stock");if(ts)ts.style.display=u.reports?"":"none";
   var tl=$("t-draw");if(tl)tl.style.display=u.reports?"":"none";
   if(S.view==="arch")loadArch();
+  if(S.view==="users")loadBaks();
+  autoBak();
   if(S.view==="rep")drawRep();
   var hd=document.querySelector(".hd .lg");
   if(hd&&u.name){var sp=document.getElementById("whoTag");if(!sp){sp=document.createElement("span");sp.id="whoTag";sp.style.cssText="font-size:11.5px;color:#dbe6ff;font-weight:700;margin-inline-start:6px";hd.parentNode.insertBefore(sp,hd.nextSibling)}sp.textContent="— "+u.name}
