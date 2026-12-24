@@ -353,6 +353,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn gh sm" id="pclear">تفريغ</button>
         <p class="err" id="perr" hidden></p>
       </div>
+      <div class="card" id="peditPanel" hidden></div>
       <div class="card" id="plist"><div class="empty">…</div></div>
     </section>
 
@@ -1011,6 +1012,74 @@ $("rcsv").addEventListener("click",function(){
 });
 
 
+
+/* ===== فتح/تعديل فاتورة مشتريات ===== */
+var PEDIT=null;
+function pEditTotal(){var t=0;if(!PEDIT)return 0;for(var i=0;i<PEDIT.lines.length;i++)t+=PEDIT.lines[i].q*PEDIT.lines[i].p;return Math.round(t*100)/100}
+function drawPEdit(){
+  if(!PEDIT)return;
+  var x=PEDIT,h='<h2>فاتورة مشتريات #'+esc(x.no)+'</h2>'
+    +'<p class="hint">'+esc(x.date)+' — '+esc(x.sup)+(x.doc?' — مستند '+esc(x.doc):'')+(x.branch?' — '+esc(x.branch):'')+'</p>';
+  h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الشراء</th><th>الإجمالي</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<x.lines.length;i++){var L=x.lines[i];
+    h+='<tr><td>'+esc(L.n)+'<div class="sm">'+esc(L.c)+'</div></td>'
+      +'<td><input type="number" min="0" step="1" inputmode="decimal" value="'+L.q+'" data-peq="'+i+'" style="max-width:80px"></td>'
+      +'<td><input type="number" min="0" step="0.01" inputmode="decimal" value="'+L.p+'" data-pep="'+i+'" style="max-width:95px"></td>'
+      +'<td>'+m(Math.round(L.q*L.p*100)/100)+'</td>'
+      +'<td><button class="del" data-pedel="'+i+'">حذف</button></td></tr>'}
+  h+='</tbody></table>';
+  var tot=pEditTotal(),ratio=(x.total>0?x.disc/x.total:0),disc=Math.round(tot*ratio*100)/100;
+  h+='<div class="sumrow" style="margin-top:10px"><span>الإجمالي الجديد</span><span>'+m(tot)+' ج.م</span></div>'
+    +'<div class="sumrow"><span>الخصم (بنفس نسبته الأصلية)</span><span>'+m(disc)+' ج.م</span></div>'
+    +'<div class="sumrow big"><span>الصافي</span><span>'+m(Math.round((tot-disc)*100)/100)+' ج.م</span></div>'
+    +'<p class="hint">أي تعديل في الكمية بيعدّل المخزون بنفس الفرق — الصنف اللي كميته تقل، مخزونه يقل. مفيش صنف بيتشال من المخزون كله.</p>'
+    +'<button class="btn nv sm" data-pesave="1">حفظ التعديل</button> <button class="btn gh sm" data-peclose="1">إغلاق</button>'
+    +'<p class="err" id="peerr" hidden></p>';
+  $("peditPanel").innerHTML=h;
+}
+function openPEdit(no){
+  var p=$("peditPanel");p.hidden=false;p.innerHTML='<div class="empty">…</div>';
+  p.scrollIntoView({block:'start'});
+  api({kind:"pget",no:no}).then(function(d){
+    if(!d||!d.ok){p.innerHTML='<div class="empty">مش قادر أفتح الفاتورة.</div>';return}
+    var v=d.purchase;
+    PEDIT={no:v.no,date:v.date,sup:v.sup,doc:v.doc,branch:v.branch,total:v.total,disc:v.disc,net:v.net,
+      lines:(v.items||[]).map(function(x){return {c:x.c,n:x.n,g:'',q:x.q,p:x.s}})};
+    drawPEdit();
+  }).catch(function(){p.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+$("peditPanel").addEventListener("change",function(e){
+  var t=e.target;
+  if(t.hasAttribute("data-peq")){var i=parseInt(t.getAttribute("data-peq"),10);var v=parseFloat(t.value);PEDIT.lines[i].q=(v>0?v:0);drawPEdit();return}
+  if(t.hasAttribute("data-pep")){var j=parseInt(t.getAttribute("data-pep"),10);var w=parseFloat(t.value);PEDIT.lines[j].p=(w>=0?w:0);drawPEdit();return}
+});
+$("peditPanel").addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-pedel],[data-pesave],[data-peclose]"):null;
+  if(!t)return;
+  if(t.hasAttribute("data-peclose")){$("peditPanel").hidden=true;$("peditPanel").innerHTML="";PEDIT=null;return}
+  if(t.hasAttribute("data-pedel")){
+    var i=parseInt(t.getAttribute("data-pedel"),10);
+    if(!confirm("تحذف البند ده من الفاتورة؟ كميته هتتشال من المخزون."))return;
+    PEDIT.lines.splice(i,1);
+    if(!PEDIT.lines.length){alert("الفاتورة لازم يفضل فيها بند واحد على الأقل");PEDIT.lines.push({c:'',n:'',q:0,p:0});}
+    drawPEdit();return;
+  }
+  if(t.hasAttribute("data-pesave")){
+    if(!PEDIT)return;
+    var lines=PEDIT.lines.filter(function(L){return L.c&&L.q>0}).map(function(L){return {c:L.c,n:L.n,q:L.q,p:L.p,g:L.g||''}});
+    if(!lines.length){alert("مفيش بنود صالحة");return}
+    t.disabled=true;t.textContent="بنحفظ…";
+    api({kind:"pedit",no:PEDIT.no,lines:lines}).then(function(r){
+      t.disabled=false;t.textContent="حفظ التعديل";
+      if(!r||!r.ok){var e2=$("peerr");if(e2){e2.hidden=false;e2.textContent="مش قادر أحفظ التعديل — جرّب تاني"}return}
+      if(r.stock)applyStock(r.stock);
+      PEDIT.total=r.total;PEDIT.disc=r.disc;PEDIT.net=r.net;
+      note("اتحفظ تعديل الفاتورة #"+r.no+" — الصافي "+m(r.net)+" ج.م");
+      loadPurList();loadSup();
+    }).catch(function(){t.disabled=false;t.textContent="حفظ التعديل";alert("مش قادر أوصل للسيرفر")});
+    return;
+  }
+});
 /* ===== الحجوزات ===== */
 var BLINES=[];
 function bTotal(){var t=0;for(var i=0;i<BLINES.length;i++)t+=BLINES[i].q*BLINES[i].s;return Math.round(t*100)/100}
@@ -1376,7 +1445,7 @@ function loadPurList(){
     var tt=0;
     h+='<table class="rt"><thead><tr><th>رقم</th><th>التاريخ</th><th>المورد / الفرع</th><th>الصافي</th><th></th></tr></thead><tbody>';
     for(var i=0;i<v.length;i++){var r=v[i];tt+=r.net;
-      h+='<tr><td>#'+esc(r.no)+'</td><td>'+esc(r.date)+'<div class="sm">'+esc(r.doc||"")+'</div></td><td>'+esc(r.sup)+'<div class="sm">'+esc(r.branch||"")+'</div></td><td>'+m(r.net)+'</td><td><button class="del" data-pdel="'+esc(r.no)+'">حذف</button></td></tr>'}
+      h+='<tr><td>#'+esc(r.no)+'</td><td>'+esc(r.date)+'<div class="sm">'+esc(r.doc||"")+'</div></td><td>'+esc(r.sup)+'<div class="sm">'+esc(r.branch||"")+'</div></td><td>'+m(r.net)+'</td><td><button class="del" data-pedit="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">فتح</button><button class="del" data-pdel="'+esc(r.no)+'">حذف</button></td></tr>'}
     h+='</tbody></table><p class="hint">الإجمالي: '+m(tt)+' ج.م — '+v.length+' فاتورة</p>';
     $("plist").innerHTML=h;
   }).catch(function(){$("plist").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
@@ -1486,6 +1555,8 @@ $("psave").addEventListener("click",function(){
   }).catch(function(){b.disabled=false;b.textContent="حفظ فاتورة المشتريات";err("مش قادر أوصل للسيرفر — جرّب تاني.")});
 });
 $("plist").addEventListener("click",function(e){
+  var op=e.target.closest?e.target.closest("[data-pedit]"):null;
+  if(op){openPEdit(op.getAttribute("data-pedit"));return}
   var d=e.target.closest?e.target.closest("[data-pdel]"):null;if(!d)return;
   var no=d.getAttribute("data-pdel");
   if(!confirm("حذف فاتورة المشتريات رقم "+no+"؟ الكميات هتترجع زي ما كانت."))return;
