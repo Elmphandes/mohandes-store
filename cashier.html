@@ -126,6 +126,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   #v-quo{grid-column:1/-1;grid-row:1}
   #v-cust{grid-column:1/-1;grid-row:1}
   #v-po{grid-column:1/-1;grid-row:1}
+  #v-users{grid-column:1/-1;grid-row:1}
+  body[data-view="users"] #v-sell,body[data-view="users"] #v-cart{display:none!important}
   body[data-view="po"] #v-sell,body[data-view="po"] #v-cart{display:none!important}
   body[data-view="cust"] #v-sell,body[data-view="cust"] #v-cart{display:none!important}
   body[data-view="quo"] #v-sell,body[data-view="quo"] #v-cart{display:none!important}
@@ -278,6 +280,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-quo">العروض</button>
     <button id="t-cust">العملاء</button>
     <button id="t-po">أوامر الشراء</button>
+    <button id="t-users">المستخدمين</button>
   </div>
   <div class="wrap">
 
@@ -459,6 +462,27 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       </div>
     </section>
 
+    <section id="v-users" hidden>
+      <div class="card">
+        <h2>المستخدمين والصلاحيات</h2>
+        <div class="prow">
+          <div><label for="unm">الاسم</label><input id="unm" type="text" maxlength="20" placeholder="اسم الموظف"></div>
+          <div><label for="upin">PIN (4-6 أرقام)</label><input id="upin" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="1234"></div>
+        </div>
+        <div class="quick" id="uperms">
+          <button data-p="disc" class="on">يخصم</button>
+          <button data-p="del" class="on">يلغي فاتورة</button>
+          <button data-p="price" class="on">يعدل سعر</button>
+          <button data-p="profit" class="on">يشوف الربح</button>
+          <button data-p="reports" class="on">يفتح التقارير</button>
+        </div>
+        <button class="btn nv sm" id="usaveBtn">حفظ المستخدم</button>
+        <p class="err" id="uerr" hidden></p>
+      </div>
+      <div id="usersBody"></div>
+      <div class="card"><h2>سجل الحركات</h2><div id="logBody"><div class="empty">…</div></div></div>
+    </section>
+
     <section id="v-po" hidden>
       <div class="card">
         <h2>أوامر الشراء</h2>
@@ -585,6 +609,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
 <div class="mdl" id="lnMdl" hidden><div class="in" id="lmBody"></div></div>
 <div class="mdl" id="payMdl" hidden><div class="in" id="payBody"></div></div>
+<div class="mdl" id="whoMdl" hidden><div class="in" id="whoBody"></div></div>
 <div class="mdl" id="unMdl" hidden><div class="in" id="unBody"></div></div>
 
 <div id="rcpt"></div>
@@ -824,7 +849,7 @@ function commitSale(printIt){
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
   var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:0}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,
-    pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,
+    pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,user:(S.user&&S.user.name)||"", 
     cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,
     customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
   api({kind:"save",inv:inv}).then(function(d){
@@ -839,6 +864,7 @@ function commitSale(printIt){
     $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
     drawCart();show("sell");updateHold();refreshDash();
     if(QFROM){api({kind:"qmark",no:QFROM,inv:d.no});QFROM=null;}
+    logAct("فاتورة بيع","#"+inv2.no+" — "+m(inv2.total)+" ج.م — "+inv2.pay);
     if(printIt===false)S.printedFor=inv2.no;
     openInvoice(inv2,true);
   }).catch(function(){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة";err("مش قادر أوصل للسيرفر — جرّب تاني.")});
@@ -848,7 +874,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po","users"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -860,6 +886,7 @@ function show(v){
   if(v==="quo")loadQuotes();
   if(v==="cust")loadCust();
   if(v==="po")loadPo();
+  if(v==="users")loadUsers();
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger();loadShift()}
@@ -2092,6 +2119,7 @@ $("t-stock").addEventListener("click",function(){show("stock")});
 $("t-quo").addEventListener("click",function(){show("quo")});
 $("t-cust").addEventListener("click",function(){show("cust")});
 $("t-po").addEventListener("click",function(){show("po")});
+$("t-users").addEventListener("click",function(){show("users")});
 $("t-pur").addEventListener("click",function(){show("pur")});
 $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
@@ -2125,6 +2153,26 @@ $("custBody").addEventListener("click",function(e){
   var v=b.getAttribute("data-cv"),c=b.getAttribute("data-cc");
   if(v){custOpen(v);return}
   if(c){for(var i=0;i<CU.length;i++)if(CU[i].card===c){printCard(CU[i]);return}}
+});
+$("uperms").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-p]"):null;if(!b)return;
+  var k=b.getAttribute("data-p");UPERM[k]=!UPERM[k];b.className=UPERM[k]?"on":"";
+});
+$("usaveBtn").addEventListener("click",function(){
+  var nm=$("unm").value.trim(),pin=$("upin").value.trim();
+  if(!nm){$("uerr").textContent="اكتب الاسم";$("uerr").hidden=false;return}
+  if(!/^\d{4,6}$/.test(pin)){$("uerr").textContent="PIN لازم 4-6 أرقام";$("uerr").hidden=false;return}
+  $("uerr").hidden=true;
+  api({kind:"usave",name:nm,pin:pin,role:"كاشير",disc:UPERM.disc,del:UPERM.del,price:UPERM.price,profit:UPERM.profit,reports:UPERM.reports}).then(function(d){
+    if(!d||!d.ok){$("uerr").textContent="مش قادر أحفظ — جرّب تاني";$("uerr").hidden=false;return}
+    $("unm").value="";$("upin").value="";loadUsers();logAct("إضافة/تعديل مستخدم",nm);
+  });
+});
+$("usersBody").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-ud]"):null;if(!b)return;
+  var nm=b.getAttribute("data-ud");
+  if(!confirm("حذف المستخدم "+nm+"؟"))return;
+  api({kind:"udel",name:nm}).then(function(d){if(d&&d.ok){loadUsers();logAct("حذف مستخدم",nm)}});
 });
 $("poNew").addEventListener("click",poNewForm);
 $("poList").addEventListener("click",function(e){
@@ -2308,6 +2356,88 @@ function saveUnits(){
 }
 
 
+
+
+/* ===== المستخدمين والدخول ===== */
+var USERS=[],UPERM={disc:true,del:true,price:true,profit:true,reports:true};
+function loadUsers(){
+  api({kind:"ulist"}).then(function(d){
+    if(!d||!d.ok)return;
+    USERS=d.users||[];renderUsers();
+  }).catch(function(){});
+  api({kind:"loglist"}).then(function(d){
+    if(!d||!d.ok)return;
+    var rows=d.rows||[];
+    if(!rows.length){$("logBody").innerHTML='<div class="empty" style="padding:8px">مفيش حركات مسجلة.</div>';return}
+    var h='<div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المستخدم</th><th>الحركة</th><th>التفاصيل</th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){var r=rows[i];
+      h+='<tr><td class="sm">'+esc(r.d)+'</td><td class="sm">'+esc(r.t)+'</td><td style="font-weight:800">'+esc(r.user)+'</td><td>'+esc(r.act)+'</td><td style="font-size:11.5px">'+esc(r.detail)+'</td></tr>'}
+    h+='</tbody></table></div>';
+    $("logBody").innerHTML=h;
+  }).catch(function(){});
+}
+function renderUsers(){
+  if(!USERS.length){$("usersBody").innerHTML='<div class="card"><div class="empty">مفيش مستخدمين — ضيف أول واحد من فوق.</div></div>';return}
+  var h='<div class="card" style="padding:6px;overflow:auto"><table class="rt"><thead><tr><th>الاسم</th><th>الدور</th><th>صلاحيات</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<USERS.length;i++){
+    var u=USERS[i],ps=[];
+    if(u.disc)ps.push("يخصم");if(u.del)ps.push("يلغي");if(u.price)ps.push("يعدل سعر");if(u.profit)ps.push("ربح");if(u.reports)ps.push("تقارير");
+    h+='<tr><td style="font-weight:800">'+esc(u.name)+'</td><td style="font-size:11.5px">'+esc(u.role)+'</td>'
+     +'<td style="font-size:11px">'+esc(ps.join(" · ")||"بدون")+'</td>'
+     +'<td><button class="btn sm gh" data-ud="'+esc(u.name)+'" style="display:inline-block;width:auto;margin:0;padding:6px 9px">حذف</button></td></tr>';
+  }
+  h+='</tbody></table></div>';
+  $("usersBody").innerHTML=h;
+}
+function whoLogin(){
+  api({kind:"ulist"}).then(function(d){
+    if(!d||!d.ok||!d.users||!d.users.length){S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};applyPerms();return}
+    USERS=d.users.filter(function(u){return u.active});
+    var h='<div style="text-align:center;font-weight:800;font-size:15px;margin-bottom:8px">مين اللي بيدخل؟</div>';
+    for(var i=0;i<USERS.length;i++){
+      h+='<button class="btn gh sm" data-who="'+esc(USERS[i].name)+'" style="margin:6px 0">'+esc(USERS[i].name)+' — '+esc(USERS[i].role)+'</button>';
+    }
+    h+='<div style="margin-top:8px"><input id="whoPin" type="password" inputmode="numeric" maxlength="6" dir="ltr" placeholder="PIN" style="text-align:center;font-size:20px;letter-spacing:6px"></div>'
+     +'<button class="btn" id="whoGo">دخول</button>'
+     +'<button class="btn gh sm" id="whoSkip">دخول كمدير</button><p class="err" id="whoErr" hidden></p>';
+    $("whoBody").innerHTML=h;$("whoMdl").hidden=false;
+    S.pick="";
+    var bs=$("whoBody").querySelectorAll("[data-who]");
+    for(var j=0;j<bs.length;j++)bs[j].addEventListener("click",function(){
+      S.pick=this.getAttribute("data-who");
+      var all=$("whoBody").querySelectorAll("[data-who]");
+      for(var k=0;k<all.length;k++)all[k].className="btn sm "+(all[k]===this?"nv":"gh");
+      $("whoPin").focus();
+    });
+    $("whoSkip").addEventListener("click",function(){
+      S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};
+      $("whoMdl").hidden=true;applyPerms();logAct("دخول","مدير");
+    });
+    $("whoGo").addEventListener("click",function(){
+      if(!S.pick){$("whoErr").textContent="اختار اسمك الأول";$("whoErr").hidden=false;return}
+      var pin=$("whoPin").value.trim();
+      if(!/^\d{4,6}$/.test(pin)){$("whoErr").textContent="PIN لازم 4-6 أرقام";$("whoErr").hidden=false;return}
+      api({kind:"ulog",name:S.pick,pin:pin}).then(function(r){
+        if(!r||!r.ok){$("whoErr").textContent=(r&&r.error==="pin")?"PIN غلط":((r&&r.error==="inactive")?"الحساب موقوف":"مش قادر أدخل");$("whoErr").hidden=false;return}
+        S.user=r.user;$("whoMdl").hidden=true;applyPerms();logAct("دخول","");
+      });
+    });
+  }).catch(function(){S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};applyPerms()});
+}
+function applyPerms(){
+  var u=S.user||{disc:true,del:true,price:true,profit:true,reports:true};
+  var disc=$("dv");if(disc)disc.disabled=!u.disc;
+  var tog=document.querySelector(".disc");if(tog)tog.style.display=u.disc?"":"none";
+  var tr=$("t-rep");if(tr)tr.style.display=u.reports?"":"none";
+  var ts=$("t-stock");if(ts)ts.style.display=u.reports?"":"none";
+  var tl=$("t-draw");if(tl)tl.style.display=u.reports?"":"none";
+  var hd=document.querySelector(".hd .lg");
+  if(hd&&u.name){var sp=document.getElementById("whoTag");if(!sp){sp=document.createElement("span");sp.id="whoTag";sp.style.cssText="font-size:11.5px;color:#dbe6ff;font-weight:700;margin-inline-start:6px";hd.parentNode.insertBefore(sp,hd.nextSibling)}sp.textContent="— "+u.name}
+}
+function logAct(act,detail){
+  var u=(S.user&&S.user.name)||"المدير";
+  api({kind:"logact",user:u,act:act,detail:detail||""}).catch(function(){});
+}
 
 /* ===== أوامر الشراء ===== */
 var PO=[],POCUR=null;
@@ -2746,7 +2876,7 @@ function stockTableHTML(){
 
 /* ===== بدء ===== */
 (function init(){
-  if(key()){$("gate").hidden=true;$("app").hidden=false;loadItems();drawCart();show("sell")}
+  if(key()){$("gate").hidden=true;$("app").hidden=false;loadItems();drawCart();show("sell");whoLogin()}
   else{$("gate").hidden=false;$("pk").focus()}
 })();
 })();
