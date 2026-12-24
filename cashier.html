@@ -224,6 +224,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <input id="cn" type="text" maxlength="40" placeholder="اسم العميل">
         <label for="cp">تليفون العميل (اختياري)</label>
         <input id="cp" type="tel" maxlength="11" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx">
+        <div id="bookNote" hidden style="margin-top:8px;background:#fff8e6;border:1.5px solid #f6ba28;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#7a4a00"></div>
         <label for="cnote">ملاحظات (اختياري)</label>
         <input id="cnote" type="text" maxlength="80" placeholder="ملاحظة على الفاتورة">
         <button class="btn" id="save">إتمام البيع وحفظ الفاتورة</button>
@@ -422,6 +423,7 @@ function show(v){
   if(v==="sup")loadSup();
   if(v==="draw")loadDraw();
   if(v==="book")loadBooks();
+  if(v==="sell")loadBookCache();
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
@@ -740,6 +742,11 @@ function rcptCanvas(v){
   solid();
   pair('الإجمالي',m(v.total)+' ج.م',27,800);
   pair('طريقة الدفع',v.pay||'كاش',18,700);
+  if(v.dep>0){
+    pair('عربون مدفوع يوم '+(v.depDate||''),'- '+m(v.dep)+' ج.م',17,700);
+    solid();
+    pair('المطلوب',m(Math.round((v.total-v.dep)*100)/100)+' ج.م',22,800);
+  }
   if(v.note){var nl=wrap('ملاحظات: '+v.note,16,600,W-2*PAD);
     for(var z=0;z<nl.length;z++){setf(16,600);x.direction='rtl';x.textAlign='right';x.fillText(nl[z],R,y);y+=21}}
   y+=6;dash();
@@ -1080,6 +1087,37 @@ $("peditPanel").addEventListener("click",function(e){
     return;
   }
 });
+
+/* ===== تنبيه حجز العميل في شاشة البيع ===== */
+var BK=[];
+function loadBookCache(){ api({kind:"blist"}).then(function(d){ if(d&&d.ok){BK=d.bookings||[];checkBookNote()} }).catch(function(){}) }
+function checkBookNote(){
+  var box=$("bookNote");if(!box)return;
+  var n=($("cn").value||"").trim(),ph=($("cp").value||"").trim();
+  if(!n&&!ph){box.hidden=true;return}
+  var hit=null;
+  for(var i=0;i<BK.length;i++){var b=BK[i];
+    if(ph&&b.phone&&String(b.phone)===ph){hit=b;break}
+    if(n&&b.customer&&(b.customer.indexOf(n)>=0||n.indexOf(b.customer)>=0)){hit=b;break}
+  }
+  if(!hit){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML='<div>عليه <b>حجز رقم '+esc(hit.no)+'</b> — إجمالي '+m(hit.total)+' ج.م'
+    +(hit.dep>0?(' — <b>عربون مدفوع '+m(hit.dep)+' ج.م يوم '+esc(hit.day)+'</b>'):' — مفيش عربون')
+    +' — المتبقي '+m(hit.total-hit.dep)+' ج.م</div>'
+    +'<button class="btn gh sm" data-bookgo="'+esc(hit.no)+'" style="margin-top:6px">افتح الحجز وسلّمه</button>';
+}
+$("cn").addEventListener("input",function(){clearTimeout(window._bt2);window._bt2=setTimeout(checkBookNote,300)});
+$("cp").addEventListener("input",function(){clearTimeout(window._bt2);window._bt2=setTimeout(checkBookNote,300)});
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-bookgo]"):null;if(!b)return;
+  var no=b.getAttribute("data-bookgo");
+  show("book");
+  setTimeout(function(){
+    var card=document.querySelector('#blist [data-bno="'+no+'"]');
+    if(card){card.scrollIntoView({block:"center"});card.style.outline="3px solid #f6ba28"}
+  },600);
+});
 /* ===== الحجوزات ===== */
 var BLINES=[];
 function bTotal(){var t=0;for(var i=0;i<BLINES.length;i++)t+=BLINES[i].q*BLINES[i].s;return Math.round(t*100)/100}
@@ -1146,7 +1184,7 @@ $("bsave").addEventListener("click",function(){
     $("berr").hidden=true;
     BLINES=[];drawBLines();$("bcn").value="";$("bcp").value="";$("bdep").value="";$("bnote").value="";$("bq").value="";$("bres").innerHTML="";
     note("اتحفظ حجز رقم "+d.no+" — إجمالي "+m(d.total)+" ج.م");
-    loadBooks();
+    loadBooks();loadBookCache();
   }).catch(function(){b.disabled=false;b.textContent="حفظ الحجز";$("berr").hidden=false;$("berr").textContent="مش قادر أوصل للسيرفر — جرّب تاني"});
 });
 function loadBooks(){
@@ -1183,7 +1221,7 @@ $("blist").addEventListener("click",function(e){
       dlv.disabled=false;dlv.textContent="تم التسليم";
       if(!r||!r.ok){alert("مش قادر أسلم الحجز — جرّب تاني");return}
       if(r.stock)applyStock(r.stock);
-      loadBooks();
+      loadBooks();loadBookCache();
       if(r.inv)openInvoice(r.inv,true);
     }).catch(function(){dlv.disabled=false;dlv.textContent="تم التسليم";alert("مش قادر أوصل للسيرفر — جرّب تاني")});
     return;
