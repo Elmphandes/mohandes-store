@@ -1,0 +1,44 @@
+name: stock-sync
+
+# بيقرا أرصدة الأصناف من شيت Stock العام ويحدّث stock.json.
+# المزامنة نفسها متوقفة لحد ما stock.json يبقى فيه "enabled": true.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Stock sheet CSV
+        env:
+          STOCK_CSV_URL: ${{ vars.STOCK_CSV_URL || 'https://docs.google.com/spreadsheets/d/1O65UPDsmYgpExj_ADj0AV9LmdWlFNvs2HSS_ZqEKEkY/gviz/tq?tqx=out:csv&sheet=stock' }}
+        run: |
+          curl -fsSL --retry 3 --max-time 30 "$STOCK_CSV_URL" -o /tmp/stock.csv
+          head -3 /tmp/stock.csv
+
+      - name: Build stock.json
+        run: python3 build-stock.py /tmp/stock.csv stock.json
+
+      - name: Commit if changed
+        run: |
+          git config user.name "stock-bot"
+          git config user.email "stock-bot@users.noreply.github.com"
+          git add stock.json
+          if git diff --cached --quiet; then
+            echo "لا تغيير"
+          else
+            git commit -m "stock: تحديث الأرصدة من شيت الكاشير"
+            git push
+          fi
