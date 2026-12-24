@@ -1023,7 +1023,7 @@ function ldisc(L){
 function lnet(L){return Math.round((ltot(L)-ldisc(L))*100)/100}
 function isBook(L){return /معاصر|الامتحان/.test(String(L.n||""))}
 function isAbrar(L){return /الأبرار|الابرار/.test(String(L.n||""))}
-function abrarPct(n){if(!(n>0))return 0;if(n<=2)return 12;if(n<=4)return 13;return 15}
+function abrarPct(n){if(!(n>0))return 0;if(n<=2)return 10;if(n<=4)return 13;return 15}
 function tierPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=4)return 12;return 14}
 function lineNotes(){var a=[];for(var i=0;i<S.cart.length;i++){var L=S.cart[i];if(L.note)a.push(L.n+": "+L.note)}return a.join(" — ")}
 function drawCart(){
