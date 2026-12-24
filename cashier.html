@@ -123,6 +123,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   #v-pur{grid-column:1/-1;grid-row:1}
   #v-rep{grid-column:1/-1;grid-row:1}
   #v-stock{grid-column:1/-1;grid-row:1}
+  #v-quo{grid-column:1/-1;grid-row:1}
+  body[data-view="quo"] #v-sell,body[data-view="quo"] #v-cart{display:none!important}
   body[data-view="stock"] #v-sell,body[data-view="stock"] #v-cart{display:none!important}
   #bar{display:none!important}
 }
@@ -264,6 +266,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-book">الحجوزات</button>
     <button id="t-rep">التقارير</button>
     <button id="t-stock">المخزون</button>
+    <button id="t-quo">العروض</button>
   </div>
   <div class="wrap">
 
@@ -294,7 +297,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
     <section id="v-cart" hidden>
       <div class="card">
-        <div class="itypes" id="itypes"><button data-it="sale" class="on">فاتورة بيع</button><button data-it="ret">فاتورة مرتجع</button><button data-it="swap">فاتورة استبدال</button></div>
+        <div class="itypes" id="itypes"><button data-it="sale" class="on">فاتورة بيع</button><button data-it="ret">فاتورة مرتجع</button><button data-it="swap">فاتورة استبدال</button><button data-it="quote">عرض سعر</button></div>
         <h2>الفاتورة</h2>
         <div id="lines"></div>
         <div id="cartEmpty" class="empty">الفاتورة فاضية — اضغط على أي صنف يضاف هنا.</div>
@@ -425,6 +428,14 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn gh sm" id="rpdf">تصدير PDF</button>
         <p class="hint">الربح = سعر البيع − سعر الشراء − الخصومات. البيانات من الفواتير المحفوظة في الشيت.</p>
       </div>
+    </section>
+
+    <section id="v-quo" hidden>
+      <div class="card">
+        <h2>عروض الأسعار</h2>
+        <p class="hint">عرض السعر مش بيخصم من المخزون ولا بيتحسب في المبيعات. لما العميل يوافق اضغط «تحويل لفاتورة».</p>
+      </div>
+      <div id="quoBody"><div class="card"><div class="empty">…</div></div></div>
     </section>
 
     <section id="v-stock" hidden>
@@ -760,6 +771,7 @@ function commitSale(printIt){
     S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;
     $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
     drawCart();show("sell");updateHold();refreshDash();
+    if(QFROM){api({kind:"qmark",no:QFROM,inv:d.no});QFROM=null;}
     if(printIt===false)S.printedFor=inv2.no;
     openInvoice(inv2,true);
   }).catch(function(){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة";err("مش قادر أوصل للسيرفر — جرّب تاني.")});
@@ -769,7 +781,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -778,6 +790,7 @@ function show(v){
   if(v==="arch")loadArch();
   if(v==="rep")loadRep();
   if(v==="stock")loadStock();
+  if(v==="quo")loadQuotes();
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger()}
@@ -1005,8 +1018,8 @@ $("itypes").addEventListener("click",function(e){
   S.mode=m;S.cart=[];S.discVal=0;$("dv").value="";
   var bs=this.querySelectorAll("button");
   for(var i=0;i<bs.length;i++){var k=bs[i].getAttribute("data-it");bs[i].className=(bs[i]===b?("on "+k):"")}
-  document.querySelector(".disc").style.display=(m==="sale")?"":"none";
-  $("save").textContent=m==="sale"?"إتمام البيع وحفظ الفاتورة":(m==="ret"?"تسجيل المرتجع":"تسجيل الاستبدال");
+  document.querySelector(".disc").style.display=(m==="ret")?"none":"";
+  $("save").textContent=m==="sale"?"إتمام البيع وحفظ الفاتورة":(m==="ret"?"تسجيل المرتجع":(m==="quote"?"حفظ عرض السعر":"تسجيل الاستبدال"));
   drawCart();
 });
 $("clear").addEventListener("click",function(){
@@ -1044,6 +1057,7 @@ $("save").addEventListener("click",function(){
     }).catch(function(){b.disabled=false;b.textContent="تسجيل الاستبدال";err("مش قادر أوصل للسيرفر — جرّب تاني")});
     return;
   }
+  if(S.mode==="quote"){quoteSave();return}
   if(S.mode==="sale"){openPay();return}
 });
 /* ===== الإيصال والطباعة ===== */
@@ -1074,8 +1088,10 @@ function rcptCanvas(v){
   ctr('العبور — ت: 01154322664',18,700,25);
   ctr('واتساب: 01122273609',18,700,28);
   dash();
-  rt('فاتورة رقم: '+v.no,23,800,32);
+  if(v.quote){ctr('عرض سعر',26,800,36);dash();}
+  rt((v.quote?'عرض رقم: ':'فاتورة رقم: ')+v.no,23,800,32);
   rt(v.day+'   '+v.time,18,700,27,true);
+  if(v.quote&&v.until)rt('صالح حتى: '+v.until,18,700,27,true);
   if(v.customer)rt('العميل: '+v.customer+(v.phone?' — '+v.phone:''),18,700,27);
   dash();
   setf(18,800);x.direction='rtl';x.textAlign='right';x.fillText('الصنف',R,y);
@@ -1133,8 +1149,8 @@ function openInvoice(v,fresh){
   S.inv=v;S.openedAt=Date.now();
   S.rcu=null;drawRcpt(v);
   $("m-hint").hidden=true;
-  $("mdlBody").innerHTML=(fresh?'<div class="ok">اتحفظت الفاتورة رقم '+esc(v.no)+'</div>':'')
-    +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">فاتورة رقم '+esc(v.no)+'</div>'
+  $("mdlBody").innerHTML=(fresh?'<div class="ok">'+(v.quote?'اتحفظ عرض السعر رقم ':'اتحفظت الفاتورة رقم ')+esc(v.no)+'</div>':'')
+    +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">'+(v.quote?'عرض سعر رقم ':'فاتورة رقم ')+esc(v.no)+'</div>'
     +'<div style="font-size:13px;color:#41506b;margin-bottom:8px">'+esc(v.day)+' — '+esc(v.time)+(v.customer?' — '+esc(v.customer):'')+'</div>'
     +'<div style="font-size:13.5px;margin-bottom:6px">'+v.items.length+' صنف — الإجمالي <b>'+m(v.total)+' ج.م</b></div>'
     +'<div style="max-height:30vh;overflow:auto;border:1px solid #dfe6f6;border-radius:12px;padding:8px">'
@@ -1999,6 +2015,7 @@ $("t-cart").addEventListener("click",function(){show("cart")});
 $("t-arch").addEventListener("click",function(){show("arch")});
 $("t-rep").addEventListener("click",function(){show("rep")});
 $("t-stock").addEventListener("click",function(){show("stock")});
+$("t-quo").addEventListener("click",function(){show("quo")});
 $("t-pur").addEventListener("click",function(){show("pur")});
 $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
@@ -2014,6 +2031,13 @@ $("pos-ret").addEventListener("click",function(){var b=document.querySelector('#
 $("pos-last").addEventListener("click",lastPrint);
 $("sgo").addEventListener("click",loadStock);
 $("lgo").addEventListener("click",loadLedger);
+$("quoBody").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var o=b.getAttribute("data-qo"),c=b.getAttribute("data-qc"),d=b.getAttribute("data-qd");
+  if(o){quoteOpen(o);return}
+  if(c){quoteToInvoice(c);return}
+  if(d){if(!confirm("حذف عرض السعر رقم "+d+"؟"))return;api({kind:"qdel",no:d}).then(function(r){if(r&&r.ok)loadQuotes();else alert("مش قادر أمسح العرض")});}
+});
 $("lfilters").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-lf]"):null;if(!b)return;
   LF=b.getAttribute("data-lf");
@@ -2122,6 +2146,73 @@ function ledgerTableHTML(){
     x+='<tr>'+td(r.d)+td(r.t)+td(r.ty)+td(r.desc)+td(r.inn?m(r.inn):"")+td(r.out?m(r.out):"")+td(m(run),1)+'</tr>'}
   x+='</table><br><table dir="rtl" style="font-family:Tahoma;font-size:12px"><tr>'+td("إجمالي الوارد")+td(m(inn))+td("إجمالي الصادر")+td(m(out))+td("صافي الحركة")+td(m(inn-out))+td("رصيد آخر المدة")+td(m(LED.open+inn-out),1)+'</tr></table>';
   return x;
+}
+
+
+/* ===== عروض الأسعار ===== */
+var QUO=[],QFROM=null;
+function quoteSave(){
+  if(!S.cart.length)return;
+  var b=$("save");b.disabled=true;b.textContent="بنحفظ…";
+  var base=$("cnote").value.trim(),ln=lineNotes();
+  var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
+  var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s}}),
+    discType:"amount",discVal:Number(S.lastDisc)||0,days:7,
+    customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
+  api({kind:"qsave",inv:inv}).then(function(d){
+    b.disabled=false;b.textContent="حفظ عرض السعر";
+    if(!d||!d.ok){err("مش قادر أحفظ عرض السعر — جرّب تاني");return}
+    var q={no:d.no,day:d.day,time:d.time,customer:inv.customer,phone:inv.phone,subtotal:d.subtotal,disc:d.disc,total:d.total,
+      until:d.until,quote:true,items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
+    S.cart=[];S.discVal=0;S.discType="amount";
+    $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
+    drawCart();show("sell");
+    openInvoice(q,true);
+  }).catch(function(){b.disabled=false;b.textContent="حفظ عرض السعر";err("مش قادر أوصل للسيرفر — جرّب تاني")});
+}
+function loadQuotes(){
+  $("quoBody").innerHTML='<div class="card"><div class="empty">…</div></div>';
+  api({kind:"qlist"}).then(function(d){
+    if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("quoBody").innerHTML='<div class="card"><div class="empty">مش قادر أجيب العروض.</div></div>';return}
+    QUO=d.quotes||[];renderQuotes();
+  }).catch(function(){$("quoBody").innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر.</div></div>'});
+}
+function renderQuotes(){
+  if(!QUO.length){$("quoBody").innerHTML='<div class="card"><div class="empty">مفيش عروض أسعار لسه.</div></div>';return}
+  var h='<div class="card" style="padding:6px;overflow:auto"><table class="rt"><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الإجمالي</th><th>صالح حتى</th><th>الحالة</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<QUO.length;i++){
+    var q=QUO[i],st=q.status||'عرض سعر';
+    h+='<tr><td class="sm">'+esc(q.no)+'</td><td class="sm">'+esc(q.day)+'</td><td>'+esc(q.customer||"—")+(q.phone?'<div class="sm" style="direction:ltr;text-align:right">'+esc(q.phone)+'</div>':'')+'</td>'
+      +'<td style="font-weight:800">'+m(q.total)+'</td><td class="sm">'+esc(q.until||"")+'</td>'
+      +'<td style="font-size:11.5px;font-weight:800;color:'+(st==='تم التحويل'?'#0f7a3d':'#41506b')+'">'+esc(st)+(q.inv?' #'+esc(q.inv):'')+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn sm gh" data-qo="'+esc(q.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">فتح</button>'
+      +'<button class="btn sm nv" data-qc="'+esc(q.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">تحويل لفاتورة</button>'
+      +'<button class="btn sm gh" data-qd="'+esc(q.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">حذف</button></td></tr>';
+  }
+  h+='</tbody></table></div>';
+  $("quoBody").innerHTML=h;
+}
+function quoteOpen(no){
+  api({kind:"qget",no:no}).then(function(d){
+    if(!d||!d.ok||!d.quote){alert("مش قادر أفتح العرض");return}
+    openInvoice(d.quote,false);
+  });
+}
+function quoteToInvoice(no){
+  api({kind:"qget",no:no}).then(function(d){
+    if(!d||!d.ok||!d.quote){alert("مش قادر أفتح العرض");return}
+    var q=d.quote;
+    if(S.cart.length&&!confirm("في فاتورة مفتوحة — أفضيها وأحمّل العرض؟"))return;
+    S.cart=(q.items||[]).map(function(L){return {c:L.c,n:L.n,g:L.g,s:L.s,q:L.q}});
+    S.discVal=Number(q.disc)||0;S.discType="amount";S.mode="sale";QFROM=q.no;
+    $("cn").value=q.customer||"";$("cp").value=q.phone||"";$("cnote").value="";
+    $("dv").value=S.discVal||"";
+    var bs=document.querySelectorAll("#itypes button");
+    for(var i=0;i<bs.length;i++)bs[i].className=(bs[i].getAttribute("data-it")==="sale"?"on sale":"");
+    $("save").textContent="إتمام البيع وحفظ الفاتورة";
+    drawCart();show("cart");
+    note("اتحمّل عرض السعر رقم "+q.no+" — كمّل الدفع عادي");
+  });
 }
 
 /* ===== تقرير المخزون ===== */
