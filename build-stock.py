@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""يبني stock.json من CSV شيت Stock (عمودين: code, qty) + stock-map.json."""
+"""يبني stock.json من CSV شيت Stock (عمودين: code, qty) + stock-map.json.
+
+لو الأرقام ما اتغيرتش ما بيكتبش الملف، عشان مايعملش كوميت كل نص ساعة.
+"""
 import csv, json, sys, datetime
+
+def read_csv(path):
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        return list(csv.reader(f))
 
 def main(csv_path, out_path):
     try:
-        with open(csv_path, newline='', encoding='utf-8-sig') as f:
-            rows = list(csv.reader(f))
+        rows = read_csv(csv_path)
     except Exception as e:
         print('CSV read failed:', e); return 1
     items = {}
@@ -26,8 +32,11 @@ def main(csv_path, out_path):
     old = {}
     try: old = json.load(open(out_path, encoding='utf-8'))
     except Exception: pass
+    enabled = bool(old.get('enabled', False))
+    if old.get('items') == mapped and old.get('map') == mp and old.get('enabled') == enabled:
+        print('no change:', len(mapped), 'mapped codes'); return 0
     out = {
-        'enabled': bool(old.get('enabled', False)),
+        'enabled': enabled,
         'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'note': old.get('note', ''),
         'items': mapped,
@@ -35,7 +44,7 @@ def main(csv_path, out_path):
     }
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
-    print('codes in csv:', len(items), '| mapped:', len(mapped), '| enabled:', out['enabled'])
+    print('codes in csv:', len(items), '| mapped:', len(mapped), '| enabled:', enabled)
     return 0
 
 if __name__ == '__main__':
