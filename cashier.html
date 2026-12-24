@@ -124,6 +124,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   #v-rep{grid-column:1/-1;grid-row:1}
   #v-stock{grid-column:1/-1;grid-row:1}
   #v-quo{grid-column:1/-1;grid-row:1}
+  #v-cust{grid-column:1/-1;grid-row:1}
+  body[data-view="cust"] #v-sell,body[data-view="cust"] #v-cart{display:none!important}
   body[data-view="quo"] #v-sell,body[data-view="quo"] #v-cart{display:none!important}
   body[data-view="stock"] #v-sell,body[data-view="stock"] #v-cart{display:none!important}
   #bar{display:none!important}
@@ -272,6 +274,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-rep">التقارير</button>
     <button id="t-stock">المخزون</button>
     <button id="t-quo">العروض</button>
+    <button id="t-cust">العملاء</button>
   </div>
   <div class="wrap">
 
@@ -327,6 +330,9 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <label for="cp">تليفون العميل (اختياري)</label>
         <input id="cp" type="tel" maxlength="11" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx">
         <div id="bookNote" hidden style="margin-top:8px;background:#fff8e6;border:1.5px solid #f6ba28;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#7a4a00"></div>
+        <label for="ccard">رقم كارت العميل (اختياري)</label>
+        <input id="ccard" type="text" inputmode="numeric" dir="ltr" maxlength="20" placeholder="امسح الكارت أو اكتب رقمه">
+        <div id="custNote" hidden style="margin-top:8px;background:#eef4ff;border:1.5px solid #1d4ed8;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#0b1f4d"></div>
         <label for="cnote">ملاحظات (اختياري)</label>
         <input id="cnote" type="text" maxlength="80" placeholder="ملاحظة على الفاتورة">
         <button class="btn" id="save">إتمام البيع وحفظ الفاتورة</button>
@@ -448,6 +454,17 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn gh sm" id="rpdf">تصدير PDF</button>
         <p class="hint">الربح = سعر البيع − سعر الشراء − الخصومات. البيانات من الفواتير المحفوظة في الشيت.</p>
       </div>
+    </section>
+
+    <section id="v-cust" hidden>
+      <div class="card">
+        <h2>العملاء</h2>
+        <div class="srch"><input id="cq" type="search" placeholder="ابحث بالاسم أو التليفون أو رقم الكارت…" autocomplete="off"></div>
+        <button class="btn nv sm" id="cnew">+ عميل جديد</button>
+        <p class="hint" id="crateHint"></p>
+      </div>
+      <div id="custBody"><div class="card"><div class="empty">…</div></div></div>
+      <div id="custDetail"></div>
     </section>
 
     <section id="v-quo" hidden>
@@ -794,6 +811,7 @@ function commitSale(printIt){
   var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:0}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,
     pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,
+    cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,
     customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
   api({kind:"save",inv:inv}).then(function(d){
     b.textContent="إتمام البيع وحفظ الفاتورة";
@@ -802,7 +820,8 @@ function commitSale(printIt){
       pay:d.pay||inv.pay,note:inv.note,dep:0,depDate:"",cash:inv.cash,card:inv.card,level:LEVEL,
       items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
     if(d.stock){applyStock(d.stock)}
-    S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;
+    S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
+    $("ccard").value="";$("custNote").hidden=true;
     $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
     drawCart();show("sell");updateHold();refreshDash();
     if(QFROM){api({kind:"qmark",no:QFROM,inv:d.no});QFROM=null;}
@@ -815,7 +834,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -825,6 +844,7 @@ function show(v){
   if(v==="rep")loadRep();
   if(v==="stock")loadStock();
   if(v==="quo")loadQuotes();
+  if(v==="cust")loadCust();
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger();loadShift()}
@@ -2055,6 +2075,7 @@ $("t-arch").addEventListener("click",function(){show("arch")});
 $("t-rep").addEventListener("click",function(){show("rep")});
 $("t-stock").addEventListener("click",function(){show("stock")});
 $("t-quo").addEventListener("click",function(){show("quo")});
+$("t-cust").addEventListener("click",function(){show("cust")});
 $("t-pur").addEventListener("click",function(){show("pur")});
 $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
@@ -2077,6 +2098,20 @@ $("pos-last").addEventListener("click",lastPrint);
 $("sgo").addEventListener("click",loadStock);
 $("lgo").addEventListener("click",loadLedger);
 $("sclose").addEventListener("click",closeShift);
+$("cq").addEventListener("input",renderCust);
+$("cnew").addEventListener("click",function(){
+  var nm=prompt("اسم العميل:");if(!nm)return;
+  var ph=prompt("تليفون العميل (اختياري):")||"";
+  api({kind:"custsave",name:nm,phone:ph}).then(function(d){if(d&&d.ok){loadCust();note("اتضاف العميل بكارت "+d.card)}else alert("مش قادر أضيف العميل")});
+});
+$("custBody").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var v=b.getAttribute("data-cv"),c=b.getAttribute("data-cc");
+  if(v){custOpen(v);return}
+  if(c){for(var i=0;i<CU.length;i++)if(CU[i].card===c){printCard(CU[i]);return}}
+});
+$("ccard").addEventListener("change",custLookup);
+$("ccard").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();custLookup()}});
 $("shiftList").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-shp]"):null;if(!b)return;
   var no=b.getAttribute("data-shp");
@@ -2246,6 +2281,143 @@ function saveUnits(){
     if(LM.t&&String(LM.t.c)===String(UN.c)){LM.t.f=1;LM.t.u=rows[0].u;drawLine()}
     renderItems();
   }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+}
+
+
+/* ===== العملاء ===== */
+var CU=[],CUR=10,CUSEL=null;
+function loadCust(){
+  $("custBody").innerHTML='<div class="card"><div class="empty">…</div></div>';
+  api({kind:"custlist"}).then(function(d){
+    if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("custBody").innerHTML='<div class="card"><div class="empty">مش قادر أجيب العملاء.</div></div>';return}
+    CU=d.customers||[];CUR=d.rate||10;
+    $("crateHint").textContent="كل "+m(CUR)+" ج.م = نقطة واحدة، والنقطة بتتخصم جنيه من الفاتورة.";
+    renderCust();
+  }).catch(function(){$("custBody").innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر.</div></div>'});
+}
+function renderCust(){
+  var q=($("cq").value||"").trim().toLowerCase(),h="";
+  var list=CU.filter(function(c){
+    if(!q)return true;
+    return (c.name||"").toLowerCase().indexOf(q)>-1||String(c.phone||"").indexOf(q)>-1||String(c.card||"").indexOf(q)>-1;
+  });
+  if(!list.length){$("custBody").innerHTML='<div class="card"><div class="empty">مفيش عملاء'+(q?' بالبحث ده':' لسه')+'.</div></div>';return}
+  h+='<div class="card" style="padding:6px;overflow:auto"><table class="rt"><thead><tr><th>الكارت</th><th>الاسم</th><th>التليفون</th><th>نقاط</th><th>آجل عليه</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<list.length;i++){
+    var c=list[i];
+    h+='<tr><td class="sm">'+esc(c.card)+'</td><td style="font-weight:800">'+esc(c.name)+'</td><td class="sm" style="direction:ltr;text-align:right">'+esc(c.phone||"")+'</td>'
+     +'<td>'+m(c.points)+'</td><td style="font-weight:800;color:'+(c.balance>0?'#c2265a':'#0f7a3d')+'">'+m(c.balance)+'</td>'
+     +'<td style="white-space:nowrap"><button class="btn sm gh" data-cv="'+esc(c.card)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">كشف</button>'
+     +'<button class="btn sm gh" data-cc="'+esc(c.card)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">كارت</button></td></tr>';
+  }
+  h+='</tbody></table></div>';
+  $("custBody").innerHTML=h;
+}
+function custOpen(card){
+  api({kind:"custget",key:card}).then(function(d){
+    if(!d||!d.ok){alert("مش قادر أفتح حساب العميل");return}
+    CUSEL=d;
+    var c=d.customer,rows=d.rows||[],deb=0,cre=0;
+    for(var i=0;i<rows.length;i++){deb+=rows[i].debit;cre+=rows[i].credit}
+    var h='<div class="card"><h2>كشف حساب — '+esc(c.name)+'</h2>'
+     +'<div class="kpis">'
+     +'<div class="kpi"><div class="kl">رقم الكارت</div><div class="kv">'+esc(c.card)+'</div></div>'
+     +'<div class="kpi"><div class="kl">النقاط</div><div class="kv">'+m(c.points)+'</div></div>'
+     +'<div class="kpi"><div class="kl">إجمالي الآجل</div><div class="kv">'+m(deb)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">المدفوع</div><div class="kv">'+m(cre)+' ج.م</div></div>'
+     +'<div class="kpi" style="background:#eef4ff"><div class="kl">الرصيد المستحق</div><div class="kv">'+m(c.balance)+' ج.م</div></div>'
+     +'</div>'
+     +'<div style="display:flex;gap:6px;margin:6px 0"><input id="cpayAmt" type="number" min="0" step="0.5" placeholder="مبلغ دفعة" style="flex:1"><button class="btn sm" id="cpayGo" style="flex:0 0 110px;margin:0">تسجيل دفعة</button></div>'
+     +'<div style="display:flex;gap:6px"><button class="btn sm gh" id="cprint" style="flex:1;margin:0">طباعة الكشف</button>'
+     +'<button class="btn sm gh" id="ccardBtn" style="flex:1;margin:0">طباعة الكارت</button>'
+     +'<button class="btn sm gh" id="cclose" style="flex:0 0 80px;margin:0">إغلاق</button></div>'
+     +'<div style="overflow:auto;margin-top:8px"><table class="rt"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>';
+    if(!rows.length)h+='<tr><td colspan="4" style="text-align:center;color:#8b98b0;padding:14px">مفيش حركات.</td></tr>';
+    for(var j=0;j<rows.length;j++){var r=rows[j];
+      h+='<tr><td class="sm">'+esc(r.d)+'</td><td style="font-size:12px">'+esc(r.ty)+(r.desc?' — '+esc(r.desc):'')+'</td><td style="color:#c2265a;font-weight:800">'+(r.debit?m(r.debit):"")+'</td><td style="color:#0f7a3d;font-weight:800">'+(r.credit?m(r.credit):"")+'</td></tr>'}
+    h+='</tbody></table></div></div>';
+    $("custDetail").innerHTML=h;
+    $("cclose").addEventListener("click",function(){$("custDetail").innerHTML=""});
+    $("cprint").addEventListener("click",function(){custPrint(d)});
+    $("ccardBtn").addEventListener("click",function(){printCard(c)});
+    $("cpayGo").addEventListener("click",function(){
+      var v=parseFloat($("cpayAmt").value);
+      if(!isFinite(v)||v<=0){alert("اكتب مبلغ الدفعة");return}
+      api({kind:"custpay",key:c.card,amt:v}).then(function(r){
+        if(!r||!r.ok){alert("مش قادر أسجل الدفعة");return}
+        loadCust();custOpen(c.card);
+      });
+    });
+  });
+}
+function custPrint(d){
+  var c=d.customer,rows=d.rows||[],deb=0,cre=0,x="";
+  function td(t,b){return '<td style="border:1px solid #bbb;padding:4px'+(b?';font-weight:bold':'')+'">'+esc(t==null?"":t)+'</td>'}
+  for(var i=0;i<rows.length;i++){deb+=rows[i].debit;cre+=rows[i].credit}
+  x+='<table dir="rtl" style="font-family:Tahoma;font-size:12px;border-collapse:collapse"><tr><td colspan="4" style="font-size:16px;font-weight:bold">مكتبة المهندس — كشف حساب</td></tr>'
+   +'<tr>'+td("العميل")+td(c.name)+td("الكارت")+td(c.card)+'</tr>'
+   +'<tr>'+td("التليفون")+td(c.phone||"")+td("النقاط")+td(m(c.points))+'</tr>'
+   +'<tr>'+td("إجمالي الآجل")+td(m(deb))+td("المدفوع")+td(m(cre))+'</tr>'
+   +'<tr>'+td("الرصيد المستحق")+td(m(c.balance),1)+td("","")+'</tr></table><br>'
+   +'<table dir="rtl" style="font-family:Tahoma;font-size:12px;border-collapse:collapse"><tr><td style="border:1px solid #999;padding:4px;background:#0b1f4d;color:#fff">التاريخ</td><td style="border:1px solid #999;padding:4px;background:#0b1f4d;color:#fff">البيان</td><td style="border:1px solid #999;padding:4px;background:#0b1f4d;color:#fff">مدين</td><td style="border:1px solid #999;padding:4px;background:#0b1f4d;color:#fff">دائن</td></tr>';
+  for(var j=0;j<rows.length;j++){var r=rows[j];x+='<tr>'+td(r.d)+td(r.ty+(r.desc?' — '+r.desc:''))+td(r.debit?m(r.debit):"")+td(r.credit?m(r.credit):"")+'</tr>'}
+  x+='</table>';
+  var w=window.open("","_blank");
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'</body></html>');
+  w.document.close();w.focus();setTimeout(function(){w.print()},400);
+}
+/* ===== باركود Code39 للكارت ===== */
+var C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
+function draw39(cv,txt){
+  var seq='*'+String(txt).toUpperCase().split('').filter(function(ch){return C39[ch]}).join('')+'*';
+  var mod=2,h=70,y0=10,x=10;
+  cv.width=Math.max(220,seq.length*16+20);cv.height=96;
+  var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+  for(var i=0;i<seq.length;i++){
+    var pat=C39[seq[i]];
+    for(var k=0;k<pat.length;k++){
+      var w=(pat[k]==='w'?3:1)*mod;
+      if(k%2===0)g.fillRect(x,y0,w,h);
+      x+=w;
+    }
+    x+=mod;
+  }
+}
+function printCard(c){
+  var cv=document.createElement('canvas');draw39(cv,c.card);
+  var img=cv.toDataURL('image/png');
+  var w=window.open("","_blank");
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كارت '+esc(c.card)+'</title><style>'
+   +'body{font-family:Tahoma,Arial,sans-serif;padding:10mm}.card{border:2px solid #0b1f4d;border-radius:14px;padding:14px;max-width:360px;text-align:center}'
+   +'.nm{font-size:18px;font-weight:800;margin:2px 0}.ph{font-size:13px;direction:ltr}.no{font-size:13px;margin-top:6px}img{width:100%;margin-top:8px}</style></head><body>'
+   +'<div class="card"><div style="font-weight:800;color:#0b1f4d">مكتبة المهندس</div><div class="nm">'+esc(c.name)+'</div>'
+   +'<div class="ph">'+esc(c.phone||"")+'</div><div class="no">كارت رقم: '+esc(c.card)+'</div>'
+   +'<img src="'+img+'" alt=""><div style="font-size:11px;margin-top:4px">اعرض الكارت عند الشراء لجمع النقاط</div></div></body></html>');
+  w.document.close();w.focus();setTimeout(function(){w.print()},400);
+}
+/* ===== بحث العميل في شاشة البيع ===== */
+function custLookup(){
+  var v=($("ccard").value||"").trim();
+  if(!v){$("custNote").hidden=true;S.custCard="";S.custPts=0;return}
+  api({kind:"custget",key:v}).then(function(d){
+    if(!d||!d.ok||!d.customer){$("custNote").hidden=false;$("custNote").textContent="مفيش عميل بالكارت أو التليفون ده";S.custCard="";S.custPts=0;return}
+    var c=d.customer;S.custCard=c.card;S.custPts=Number(c.points)||0;S.custName=c.name;
+    $("custNote").hidden=false;
+    $("custNote").innerHTML='العميل: <b>'+esc(c.name)+'</b> — كارت '+esc(c.card)+' — نقاط: <b>'+m(c.points)+'</b>'
+      +(c.balance>0?(' — عليه آجل <b>'+m(c.balance)+' ج.م</b>'):'')
+      +(c.points>0?('<div style="margin-top:6px"><button class="btn sm gh" id="usePts" style="width:auto;padding:6px 12px;margin:0">استخدم '+m(c.points)+' نقطة كخصم</button></div>'):'');
+    if(!$("cn").value)$("cn").value=c.name;
+    if(!$("cp").value&&c.phone)$("cp").value=c.phone;
+    var b=$("usePts");
+    if(b)b.addEventListener("click",function(){
+      var tot=Number(S.lastTotal)||0,use=Math.min(S.custPts,tot);
+      if(!(use>0))return;
+      S.ptsUse=Math.round(use*100)/100;
+      S.discVal=Math.round((Number(S.discVal)||0)+use)*100/100;
+      $("dv").value=S.discVal;drawCart();
+      note("اتستخدمت "+m(use)+" نقطة كخصم");
+    });
+  }).catch(function(){});
 }
 
 /* ===== عروض الأسعار ===== */
