@@ -1021,7 +1021,7 @@ function ldisc(L){
   return Math.round(Math.min(amt,base)*100)/100;
 }
 function lnet(L){return Math.round((ltot(L)-ldisc(L))*100)/100}
-function isBook(L){return !!L.g&&L.g!=="أدوات مكتبية"}
+function isBook(L){return /معاصر|الامتحان/.test(String(L.n||""))}
 function tierPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=4)return 12;return 14}
 function lineNotes(){var a=[];for(var i=0;i<S.cart.length;i++){var L=S.cart[i];if(L.note)a.push(L.n+": "+L.note)}return a.join(" — ")}
 function drawCart(){
@@ -1082,8 +1082,8 @@ function drawCart(){
   }
   var th=document.getElementById("tierHint");
   if(th){
-    if(S.mode==="sale"&&S.tier){th.hidden=false;th.textContent="خصم "+S.tier.n+" كتب "+S.tier.pct+"% = "+m(S.tier.amt)+" ج.م (بيتغيّر لو كتبت خصم بإيدك)";}
-    else if(S.mode==="sale"){th.hidden=false;th.textContent="الخصم المتدرج: 1 كتاب 8% · 2 كتب 10% · 3–4 كتب 12% · 5 وأكتر 14%";}
+    if(S.mode==="sale"&&S.tier){th.hidden=false;th.textContent="خصم "+S.tier.n+" كتب معاصر/امتحان "+S.tier.pct+"% = "+m(S.tier.amt)+" ج.م (بيتغيّر لو كتبت خصم بإيدك)";}
+    else if(S.mode==="sale"){th.hidden=false;th.textContent="الخصم المتدرج لكتب المعاصر والامتحان: 1 كتاب 8% · 2 كتب 10% · 3–4 كتب 12% · 5 وأكتر 14%";}
     else{th.hidden=true}
   }
   $("cnt").textContent=String(n);
