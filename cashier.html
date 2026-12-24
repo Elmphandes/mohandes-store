@@ -323,6 +323,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <div class="tog"><button id="dt-a" class="on">خصم جنيه</button><button id="dt-p">خصم %</button></div>
           <input id="dv" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0" style="text-align:center">
         </div>
+        <p class="hint" id="tierHint" hidden style="margin:6px 2px 0"></p>
         <div class="sumrow" style="margin-top:10px"><span id="l-sub">الإجمالي قبل الخصم</span><span id="s-sub">0</span></div>
         <div class="sumrow"><span id="l-disc">الخصم</span><span id="s-disc">0</span></div>
         <div class="sumrow big"><span id="l-tot">الإجمالي</span><span id="s-tot">0</span></div>
@@ -1020,6 +1021,8 @@ function ldisc(L){
   return Math.round(Math.min(amt,base)*100)/100;
 }
 function lnet(L){return Math.round((ltot(L)-ldisc(L))*100)/100}
+function isBook(L){return !!L.g&&L.g!=="أدوات مكتبية"}
+function tierPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=4)return 12;return 14}
 function lineNotes(){var a=[];for(var i=0;i<S.cart.length;i++){var L=S.cart[i];if(L.note)a.push(L.n+": "+L.note)}return a.join(" — ")}
 function drawCart(){
   var h="",sub=0,n=0,newT=0,retT=0,ld=0;
@@ -1037,7 +1040,15 @@ function drawCart(){
   $("lines").innerHTML=h;
   $("cartEmpty").hidden=!!S.cart.length;
   sub=Math.round(sub*100)/100; ld=Math.round(ld*100)/100;
-  var disc=S.discType==="percent"?Math.round(sub*Math.min(S.discVal,100))/100:Math.min(S.discVal,sub);
+  var auto=null;
+  if(S.mode==="sale"&&!(S.discVal>0)){
+    var nb=0,bn=0;
+    for(var t1=0;t1<S.cart.length;t1++){var Lb=S.cart[t1];if(isBook(Lb)){nb+=lq(Lb);bn+=lnet(Lb)}}
+    var pc=tierPct(nb);
+    if(pc>0&&bn>0)auto={n:nb,pct:pc,amt:Math.round(bn*pc)/100};
+  }
+  S.tier=auto;
+  var disc=auto?auto.amt:(S.discType==="percent"?Math.round(sub*Math.min(S.discVal,100))/100:Math.min(S.discVal,sub));
   disc=Math.round(disc*100)/100;
   var tot=Math.round((sub-disc-ld)*100)/100;
   newT=Math.round(newT*100)/100;retT=Math.round(retT*100)/100;
@@ -1062,12 +1073,18 @@ function drawCart(){
     $("b-tot").textContent=m(tot);
   }else{
     $("l-sub").textContent="الإجمالي قبل الخصم";
-    $("l-disc").textContent="الخصم";
+    $("l-disc").textContent=auto?("خصم "+auto.n+" كتب "+auto.pct+"%"):"الخصم";
     $("l-tot").textContent="الإجمالي";
     $("s-sub").textContent=m(sub)+" ج.م";
     $("s-disc").textContent=m(S.lastDisc)+" ج.م";
     $("s-tot").textContent=m(tot)+" ج.م";
     $("b-tot").textContent=m(tot);
+  }
+  var th=document.getElementById("tierHint");
+  if(th){
+    if(S.mode==="sale"&&S.tier){th.hidden=false;th.textContent="خصم "+S.tier.n+" كتب "+S.tier.pct+"% = "+m(S.tier.amt)+" ج.م (بيتغيّر لو كتبت خصم بإيدك)";}
+    else if(S.mode==="sale"){th.hidden=false;th.textContent="الخصم المتدرج: 1 كتاب 8% · 2 كتب 10% · 3–4 كتب 12% · 5 وأكتر 14%";}
+    else{th.hidden=true}
   }
   $("cnt").textContent=String(n);
   $("save").disabled=!S.cart.length;
