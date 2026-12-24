@@ -1246,6 +1246,33 @@ function drawRcpt(v){
   var p=$("rcprev");if(p)p.innerHTML='<img src="'+u+'" alt="" style="width:100%;display:block;border:1px solid #dfe6f6;border-radius:8px">';
 }
 
+
+/* ===== واتساب للعميل ===== */
+function waNum(x){
+  var d=String(x||"").replace(/\D/g,"");
+  if(!d)return "";
+  if(d.length===10&&d.charAt(0)==="1")d="20"+d;
+  else if(d.charAt(0)==="0")d="20"+d.slice(1);
+  return d;
+}
+function waBody(inv){
+  var t="فاتورة رقم "+inv.no+"\n"+inv.day+" "+inv.time+"\n";
+  if(inv.customer)t+="العميل: "+inv.customer+"\n";
+  t+="------------------------\n";
+  for(var i=0;i<inv.items.length;i++){var L=inv.items[i];t+=L.n+" × "+L.q+" = "+m(L.t!=null?L.t:L.q*L.s)+"\n"}
+  t+="------------------------\n";
+  if(inv.disc)t+="الخصم: "+m(inv.disc)+"\n";
+  t+="الإجمالي: "+m(inv.total)+" ج.م\n";
+  if(inv.pay)t+="طريقة الدفع: "+inv.pay+"\n";
+  t+="\nمكتبة المهندس — شكرًا لتعاملكم معنا";
+  return t;
+}
+function waSend(phone,inv){
+  var n=waNum(phone);
+  if(!n){alert("مفيش رقم تليفون للعميل — اكتبه الأول");return}
+  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(waBody(inv)),"_blank");
+}
+
 function openInvoice(v,fresh){
   S.inv=v;S.openedAt=Date.now();
   S.rcu=null;drawRcpt(v);
@@ -1256,7 +1283,8 @@ function openInvoice(v,fresh){
     +'<div style="font-size:13.5px;margin-bottom:6px">'+v.items.length+' صنف — الإجمالي <b>'+m(v.total)+' ج.م</b></div>'
     +'<div style="max-height:30vh;overflow:auto;border:1px solid #dfe6f6;border-radius:12px;padding:8px">'
     +v.items.map(function(L){return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>'+esc(L.n)+' × '+L.q+'</span><span>'+m(L.t!=null?L.t:L.q*L.s)+'</span></div>'}).join("")
-    +'</div>';
+    +'</div>'
+    +'<button class="btn nv sm" data-wa="'+esc(v.phone||'')+'" style="margin-top:8px">إرسال الفاتورة واتساب للعميل</button>';
   $("mdl").hidden=false;
   if(fresh)autoPrint();
 }
@@ -1302,6 +1330,7 @@ function loadArch(){
        +'<span class="nm">'+esc(r.day)+' '+esc(r.time)+(r.customer?' — '+esc(r.customer):'')+(r.phone?' — '+esc(r.phone):'')+'</span>'
        +'<span class="tt">'+m(r.total)+' ج.م</span>'
        +'<button class="del" data-ret="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">مرتجع</button>'
+       +'<button class="del" data-wa="'+esc(r.phone||'')+'" data-wano="'+esc(r.no)+'" style="background:#e8f7ee;color:#128c4a;border-color:#bfe6cf;margin-inline-end:6px">واتساب</button>'
        +(canDo("del")?'<button class="del" data-del="'+esc(r.no)+'">حذف</button>':'')+'</div>';
     }
     $("archList").innerHTML=h;
@@ -1344,9 +1373,24 @@ document.addEventListener("click",function(e){
     loadArch();
   }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني");t.disabled=false});
 });
+$("mdlBody").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-wa]"):null;
+  if(!b||!S.inv)return;
+  waSend(b.getAttribute("data-wa"),S.inv);
+});
 $("archList").addEventListener("click",function(e){
   var rt=e.target.closest?e.target.closest("[data-ret]"):null;
   if(rt){openRet(rt.getAttribute("data-ret"));return}
+  var wb=e.target.closest?e.target.closest("[data-wano]"):null;
+  if(wb){
+    var wn=wb.getAttribute("data-wano");
+    api({kind:"get",no:wn}).then(function(r3){
+      if(!r3||!r3.ok||!r3.invoice){alert("مش قادر أجيب الفاتورة");return}
+      var iv=r3.invoice;if(!iv.phone)iv.phone=wb.getAttribute("data-wa");
+      waSend(iv.phone,iv);
+    });
+    return;
+  }
   var dl=e.target.closest?e.target.closest("[data-del]"):null;
   if(dl){
     var dno=dl.getAttribute("data-del");
