@@ -1067,6 +1067,41 @@ function drawCart(){
   $("save").disabled=!S.cart.length;
 }
 
+function openInvEdit(no){
+  api({kind:"get",no:no}).then(function(r){
+    if(!r||!r.ok||!r.invoice){alert("مش قادر أجيب الفاتورة");return}
+    var iv=r.invoice, h='<div style="font-weight:800;font-size:15px;margin-bottom:6px">تعديل سعر بنود فاتورة #'+esc(iv.no)+'</div>';
+    h+='<div style="font-size:12.5px;color:#41506b;margin-bottom:8px">'+esc(iv.day)+' — '+esc(iv.time)+'</div>';
+    h+='<div id="ieList" style="max-height:40vh;overflow:auto">';
+    for(var i=0;i<iv.items.length;i++){var L=iv.items[i];
+      h+='<div class="lm-row" data-c="'+esc(L.c)+'" style="display:flex;align-items:center;gap:8px;padding:4px 0">'
+       +'<span style="flex:1;font-size:13px">'+esc(L.n)+' × '+m(L.q)+'</span>'
+       +'<input class="ieS" type="number" min="0" step="0.25" inputmode="decimal" value="'+L.s+'" style="width:96px;text-align:center;font-weight:800">'
+       +'</div>'}
+    h+='</div><button class="btn nv sm" id="ieSave" style="margin-top:10px">حفظ الأسعار</button>'
+     +'<p class="err" id="ieErr" hidden></p>';
+    $("mdlBody").innerHTML=h;$("mdl").hidden=false;
+    $("ieSave").addEventListener("click",function(){
+      var b=this;b.disabled=true;b.textContent="بنحفظ…";
+      var rows=$("ieList").querySelectorAll(".lm-row"),seq=[];
+      for(var k=0;k<rows.length;k++){
+        var c=rows[k].getAttribute("data-c"),v=rows[k].querySelector(".ieS").value.trim();
+        seq.push({c:c,s:Number(v)});
+      }
+      var idx=0;
+      function step(){
+        if(idx>=seq.length){b.disabled=false;b.textContent="حفظ الأسعار";$("mdl").hidden=true;note("اتعدلت أسعار الفاتورة #"+iv.no);loadArch();logAct("تعديل أسعار فاتورة","#"+iv.no);return}
+        var q=seq[idx++];
+        if(!(q.s>=0)){step();return}
+        api({kind:"lineset",no:iv.no,c:q.c,s:q.s}).then(function(d){
+          if(!d||!d.ok){b.disabled=false;b.textContent="حفظ الأسعار";$("ieErr").textContent="مش قادر أحفظ — جرّب تاني";$("ieErr").hidden=false;return}
+          step();
+        }).catch(function(){b.disabled=false;b.textContent="حفظ الأسعار";$("ieErr").textContent="مش قادر أوصل للسيرفر";$("ieErr").hidden=false});
+      }
+      step();
+    });
+  }).catch(function(){alert("مش قادر أجيب الفاتورة")});
+}
 function note(t){var e=$("cerr");e.style.color="#0f7a3d";e.textContent=t;e.hidden=false;setTimeout(function(){e.hidden=true},4000)}
 function err(t){var e=$("cerr");e.style.color="#c2265a";e.textContent=t;e.hidden=false}
 /* ===== الفاتورة: تعديل وحفظ ===== */
@@ -1349,6 +1384,7 @@ function loadArch(){
        +'<span class="nm">'+esc(r.day)+' '+esc(r.time)+(r.customer?' — '+esc(r.customer):'')+(r.phone?' — '+esc(r.phone):'')+'</span>'
        +'<span class="tt">'+m(r.total)+' ج.م</span>'
        +'<button class="del" data-ret="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">مرتجع</button>'
+       +(isMgr()?'<button class="del" data-iedit="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">تعديل</button>':'')
        +'<button class="del" data-wa="'+esc(r.phone||'')+'" data-wano="'+esc(r.no)+'" style="background:#e8f7ee;color:#128c4a;border-color:#bfe6cf;margin-inline-end:6px">واتساب</button>'
        +(canDo("del")?'<button class="del" data-del="'+esc(r.no)+'">حذف</button>':'')+'</div>';
     }
@@ -1400,6 +1436,8 @@ $("mdlBody").addEventListener("click",function(e){
 $("archList").addEventListener("click",function(e){
   var rt=e.target.closest?e.target.closest("[data-ret]"):null;
   if(rt){openRet(rt.getAttribute("data-ret"));return}
+  var ie=e.target.closest?e.target.closest("[data-iedit]"):null;
+  if(ie){openInvEdit(ie.getAttribute("data-iedit"));return}
   var wb=e.target.closest?e.target.closest("[data-wano]"):null;
   if(wb){
     var wn=wb.getAttribute("data-wano");
