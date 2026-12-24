@@ -384,6 +384,17 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div id="dmoves"><div class="empty">…</div></div>
       </div>
       <div class="card">
+        <h2>تقفيل الوردية</h2>
+        <div id="shiftNow"><div class="empty">…</div></div>
+        <label for="sact">الكاش الفعلي في الدرج</label>
+        <input id="sact" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0">
+        <label for="snote">ملاحظات (اختياري)</label>
+        <input id="snote" type="text" maxlength="60" placeholder="مثال: وردية الصبح — مصطفى">
+        <button class="btn nv sm" id="sclose">اقفل الوردية</button>
+        <p class="err" id="serr" hidden></p>
+        <div id="shiftList"></div>
+      </div>
+      <div class="card">
         <h2>دفتر الخزينة</h2>
         <div class="rdates">
           <div><label for="lfrom">من تاريخ</label><input type="date" id="lfrom"></div>
@@ -816,7 +827,7 @@ function show(v){
   if(v==="quo")loadQuotes();
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
-  if(v==="draw"){loadDraw();loadLedger()}
+  if(v==="draw"){loadDraw();loadLedger();loadShift()}
   if(v==="book")loadBooks();
   if(v==="sell"){loadBookCache();refreshDash()}
 }
@@ -2065,6 +2076,15 @@ $("pos-ret").addEventListener("click",function(){var b=document.querySelector('#
 $("pos-last").addEventListener("click",lastPrint);
 $("sgo").addEventListener("click",loadStock);
 $("lgo").addEventListener("click",loadLedger);
+$("sclose").addEventListener("click",closeShift);
+$("shiftList").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-shp]"):null;if(!b)return;
+  var no=b.getAttribute("data-shp");
+  api({kind:"shifts"}).then(function(r){
+    var x=(r.shifts||[]).filter(function(z){return String(z.no)===String(no)})[0];
+    if(x)shiftPrint(x);
+  });
+});
 $("quoBody").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
   var o=b.getAttribute("data-qo"),c=b.getAttribute("data-qc"),d=b.getAttribute("data-qd");
@@ -2292,6 +2312,67 @@ function quoteToInvoice(no){
     drawCart();show("cart");
     note("اتحمّل عرض السعر رقم "+q.no+" — كمّل الدفع عادي");
   });
+}
+
+
+/* ===== تقفيل الوردية ===== */
+var SH=null;
+function loadShift(){
+  var day=$("dday").value||today();
+  api({kind:"drawer",day:day}).then(function(d){
+    if(!d||!d.ok){$("shiftNow").innerHTML='<div class="empty">مش قادر أجيب أرقام اليوم.</div>';return}
+    SH=d;
+    $("shiftNow").innerHTML='<div class="kpis">'
+     +'<div class="kpi"><div class="kl">رصيد افتتاحي</div><div class="kv">'+m(d.opening)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">كاش المبيعات</div><div class="kv">'+m(d.cashSales)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">إيداعات</div><div class="kv">'+m(d.deposits)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">سحوبات</div><div class="kv">'+m(d.pulls)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">مرتجعات نقدية</div><div class="kv">'+m(d.retCash)+' ج.م</div></div>'
+     +'<div class="kpi" style="background:#eef4ff"><div class="kl">المتوقع في الدرج</div><div class="kv">'+m(d.expected)+' ج.م</div></div>'
+     +'</div>';
+  }).catch(function(){$("shiftNow").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+  api({kind:"shifts"}).then(function(r){
+    if(!r||!r.ok||!r.shifts.length){$("shiftList").innerHTML='<div class="empty" style="padding:10px">مفيش ورديات مقفولة لسه.</div>';return}
+    var h='<div style="overflow:auto;margin-top:8px"><table class="rt"><thead><tr><th>#</th><th>التاريخ</th><th>المتوقع</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    for(var i=0;i<r.shifts.length;i++){
+      var x=r.shifts[i],col=x.diff===0?'#0f7a3d':(x.diff>0?'#1d4ed8':'#c2265a');
+      h+='<tr><td class="sm">'+esc(x.no)+'</td><td class="sm">'+esc(x.day)+' '+esc(x.time)+'</td><td>'+m(x.expected)+'</td><td>'+m(x.actual)+'</td>'
+       +'<td style="font-weight:800;color:'+col+'">'+m(x.diff)+'</td><td style="font-size:11.5px;font-weight:800;color:'+col+'">'+esc(x.status)+'</td>'
+       +'<td><button class="btn sm gh" data-shp="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0;padding:6px 10px">طباعة</button></td></tr>';
+    }
+    h+='</tbody></table></div>';
+    $("shiftList").innerHTML=h;
+  }).catch(function(){});
+}
+function closeShift(){
+  var v=parseFloat($("sact").value);
+  if(!isFinite(v)||v<0){$("serr").textContent="اكتب الكاش الفعلي الأول";$("serr").hidden=false;return}
+  $("serr").hidden=true;
+  var day=$("dday").value||today();
+  if(!confirm("تقفل وردية "+day+" بالكاش الفعلي "+m(v)+" ج.م؟"))return;
+  var b=$("sclose");b.disabled=true;b.textContent="بيقفل…";
+  api({kind:"shift",day:day,actual:v,note:$("snote").value.trim(),user:"المدير"}).then(function(d){
+    b.disabled=false;b.textContent="اقفل الوردية";
+    if(!d||!d.ok){$("serr").textContent="مش قادر أقفل الوردية — جرّب تاني";$("serr").hidden=false;return}
+    $("sact").value="";$("snote").value="";
+    loadShift();
+    shiftPrint(d);
+  }).catch(function(){b.disabled=false;b.textContent="اقفل الوردية";$("serr").textContent="مش قادر أوصل للسيرفر";$("serr").hidden=false});
+}
+function shiftPrint(d){
+  var w=window.open("","_blank");
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>وردية '+esc(d.no)+'</title><style>'
+   +'body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:13px}table{border-collapse:collapse;width:100%;max-width:420px}'
+   +'td{border:1px solid #bbb;padding:6px}h2{font-size:17px;margin:0 0 4px}.c{text-align:center;margin-bottom:8px}</style></head><body>'
+   +'<div class="c"><h2>مكتبة المهندس — تقرير وردية</h2><div>وردية رقم '+esc(d.no)+' — '+esc(d.day)+' '+esc(d.time)+'</div></div>'
+   +'<table><tr><td>رصيد افتتاحي</td><td>'+m(d.opening)+'</td></tr>'
+   +'<tr><td>إجمالي الوارد</td><td>'+m(d.inn)+'</td></tr>'
+   +'<tr><td>إجمالي الصادر</td><td>'+m(d.out)+'</td></tr>'
+   +'<tr><td><b>المتوقع في الدرج</b></td><td><b>'+m(d.expected)+'</b></td></tr>'
+   +'<tr><td>الكاش الفعلي</td><td>'+m(d.actual)+'</td></tr>'
+   +'<tr><td><b>الفرق</b></td><td><b>'+m(d.diff)+' — '+esc(d.status)+'</b></td></tr></table>'
+   +'<p style="font-size:11px">طُبع في '+new Date().toLocaleString("ar-EG")+'</p></body></html>');
+  w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 
 /* ===== تقرير المخزون ===== */
