@@ -1102,9 +1102,10 @@ function checkBookNote(){
   }
   if(!hit){box.hidden=true;return}
   box.hidden=false;
+  var dep=Number(hit.deposit||0);
   box.innerHTML='<div>عليه <b>حجز رقم '+esc(hit.no)+'</b> — إجمالي '+m(hit.total)+' ج.م'
-    +(hit.dep>0?(' — <b>عربون مدفوع '+m(hit.dep)+' ج.م يوم '+esc(hit.day)+'</b>'):' — مفيش عربون')
-    +' — المتبقي '+m(hit.total-hit.dep)+' ج.م</div>'
+    +(dep>0?(' — <b>عربون مدفوع '+m(dep)+' ج.م يوم '+esc(hit.day)+'</b>'):' — مفيش عربون')
+    +' — المتبقي '+m(hit.total-dep)+' ج.م</div>'
     +'<button class="btn gh sm" data-bookgo="'+esc(hit.no)+'" style="margin-top:6px">افتح الحجز وسلّمه</button>';
 }
 $("cn").addEventListener("input",function(){clearTimeout(window._bt2);window._bt2=setTimeout(checkBookNote,300)});
