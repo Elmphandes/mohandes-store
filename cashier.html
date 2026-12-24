@@ -222,7 +222,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .keypad button{border:1.5px solid #cfdaf1;background:#fff;border-radius:10px;padding:12px 0;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 
-.dash{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.dash{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-top:4px;scrollbar-width:thin}
 .dcell{flex:0 0 auto;background:#fff;border:1.5px solid #e6ecf9;border-radius:12px;padding:6px 12px;min-width:88px;text-align:center}
 .dcell span{display:block;font-size:10.5px;color:#5b6b86;font-weight:700;white-space:nowrap}
 .dcell b{font-size:14px;font-weight:800;color:#0b1f4d;white-space:nowrap}
@@ -967,9 +967,9 @@ $("lines").addEventListener("change",function(e){
   var v=parseFloat(b.value);L.s=isFinite(v)&&v>=0?v:0;drawCart();
 });
 $("items").addEventListener("click",function(e){
-  var it=e.target.closest?e.target.closest(".it"):null;if(!it)return;
+  var it=e.target.closest?e.target.closest(".ic"):null;if(!it)return;
   addItem(it.getAttribute("data-c"));
-  var t=it.querySelector(".pr");if(t){t.style.transform="scale(1.06)";setTimeout(function(){t.style.transform=""},140)}
+  it.style.transform="scale(.96)";setTimeout(function(){it.style.transform=""},130);
 });
 $("chips").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
@@ -987,7 +987,7 @@ $("q").addEventListener("keydown",function(e){
   var hit=null;
   for(var i=0;i<S.items.length;i++){var it=S.items[i];
     if(String(it.bc||"")===q||String(it.c)===q){hit=it;break}}
-  if(!hit){var f=$("items").querySelector(".it");if(f)hit={c:f.getAttribute("data-c")}}
+  if(!hit){var f=$("items").querySelector(".ic");if(f)hit={c:f.getAttribute("data-c")}}
   if(hit){addItem(hit.c);this.value="";renderItems();}
 });
 $("dv").addEventListener("input",function(){var v=parseFloat($("dv").value);S.discVal=isFinite(v)&&v>0?v:0;drawCart()});
