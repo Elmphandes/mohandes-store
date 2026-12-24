@@ -188,6 +188,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-pur">المشتريات</button>
     <button id="t-sup">الموردين</button>
     <button id="t-draw">الدرج</button>
+    <button id="t-book">الحجوزات</button>
     <button id="t-rep">التقارير</button>
   </div>
   <div class="wrap">
@@ -231,6 +232,31 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       </div>
     </section>
 
+    <section id="v-book" hidden>
+      <div class="card">
+        <h2>حجز جديد</h2>
+        <p class="hint">الحجز مش بيخصم من المخزون. الخصم بيحصل وقت «تم التسليم» بس.</p>
+        <div class="prow">
+          <div><label for="bcn">اسم العميل</label><input id="bcn" type="text" maxlength="40" placeholder="اسم العميل"></div>
+          <div><label for="bcp">تليفون العميل</label><input id="bcp" type="tel" dir="ltr" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="prow">
+          <div><label for="bdep">عربون (اختياري)</label><input id="bdep" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+          <div><label for="bnote">ملاحظات (اختياري)</label><input id="bnote" type="text" maxlength="60" placeholder="مثال: يستلم الأسبوع الجاي"></div>
+        </div>
+        <label for="bq">ابحث عن الصنف</label>
+        <input id="bq" type="search" placeholder="اسم الصنف أو الكود…" autocomplete="off">
+        <div id="bres"></div>
+        <div id="blines"></div>
+        <div class="sumrow big"><span>إجمالي الحجز</span><span id="btot">0 ج.م</span></div>
+        <button class="btn" id="bsave">حفظ الحجز</button>
+        <p class="err" id="berr" hidden></p>
+      </div>
+      <div class="card">
+        <h2>حجوزات مفتوحة</h2>
+        <div id="blist"><div class="empty">…</div></div>
+      </div>
+    </section>
     <section id="v-draw" hidden>
       <div class="card">
         <h2>درج الكاش</h2>
@@ -383,7 +409,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -394,6 +420,7 @@ function show(v){
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
   if(v==="draw")loadDraw();
+  if(v==="book")loadBooks();
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
@@ -983,6 +1010,127 @@ $("rcsv").addEventListener("click",function(){
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 });
 
+
+/* ===== الحجوزات ===== */
+var BLINES=[];
+function bTotal(){var t=0;for(var i=0;i<BLINES.length;i++)t+=BLINES[i].q*BLINES[i].s;return Math.round(t*100)/100}
+function drawBLines(){
+  var h="";
+  for(var i=0;i<BLINES.length;i++){var L=BLINES[i];
+    h+='<div class="ln" data-bi="'+i+'"><div class="nm">'+esc(L.n)+'<small>'+esc(L.c)+'</small></div>'
+      +'<div class="q"><button data-ba="mn">−</button><span class="n">'+L.q+'</span><button data-ba="pl">+</button></div>'
+      +'<input class="lp" type="number" min="0" step="0.5" inputmode="decimal" value="'+L.s+'" data-ba="pr">'
+      +'<div class="lt">'+m(Math.round(L.q*L.s*100)/100)+'</div><button class="dl" data-ba="dl">×</button></div>';
+  }
+  $("blines").innerHTML=h||'<div class="empty">مفيش أصناف في الحجز — دوّر على الصنف وضيفه.</div>';
+  $("btot").textContent=m(bTotal())+" ج.م";
+}
+function bSearch(){
+  var q=($("bq").value||"").trim().toLowerCase();
+  if(!q){$("bres").innerHTML="";return}
+  var out=[],n=0;
+  for(var i=0;i<S.items.length&&n<8;i++){var it=S.items[i];
+    if((it.n||"").toLowerCase().indexOf(q)<0&&String(it.c).toLowerCase().indexOf(q)<0)continue;
+    n++;out.push(it);
+  }
+  var h="";
+  for(var j=0;j<out.length;j++){var x=out[j];
+    h+='<div class="it" data-badd="'+esc(x.c)+'" style="cursor:pointer"><div class="nm"><div class="t">'+esc(x.n)+'</div><div class="m"><span class="cd">'+esc(x.c)+'</span><span>متاح: '+m(x.q)+'</span></div></div><div class="pr">'+m(x.s)+'<small> ج.م</small></div></div>';
+  }
+  $("bres").innerHTML=h||'<div class="empty">مفيش صنف بالاسم ده.</div>';
+}
+$("bq").addEventListener("input",function(){clearTimeout(window._bt);window._bt=setTimeout(bSearch,250)});
+$("bres").addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-badd]"):null;if(!t)return;
+  var code=t.getAttribute("data-badd"),it=null;
+  for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===code){it=S.items[i];break}
+  if(!it)return;
+  var found=null;
+  for(var j=0;j<BLINES.length;j++)if(BLINES[j].c===code){found=BLINES[j];break}
+  if(found)found.q=found.q+1; else BLINES.push({c:it.c,n:it.n,q:1,s:it.s});
+  drawBLines();
+});
+$("blines").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-ba]"):null;if(!b)return;
+  var row=b.closest(".ln"),i=parseInt(row.getAttribute("data-bi"),10),L=BLINES[i];if(!L)return;
+  var a=b.getAttribute("data-ba");
+  if(a==="pl")L.q=L.q+1;
+  else if(a==="mn"){L.q=L.q-1;if(L.q<=0)BLINES.splice(i,1)}
+  else if(a==="dl")BLINES.splice(i,1);
+  drawBLines();
+});
+$("blines").addEventListener("change",function(e){
+  var b=e.target.closest?e.target.closest("[data-ba=pr]"):null;if(!b)return;
+  var row=b.closest(".ln"),i=parseInt(row.getAttribute("data-bi"),10),L=BLINES[i];if(!L)return;
+  var v=parseFloat(b.value);if(!(v>=0))v=0;L.s=v;drawBLines();
+});
+$("bsave").addEventListener("click",function(){
+  var cust=$("bcn").value.trim(),ph=$("bcp").value.trim();
+  if(!cust){$("berr").hidden=false;$("berr").textContent="اكتب اسم العميل";return}
+  if(!ph){$("berr").hidden=false;$("berr").textContent="اكتب تليفون العميل";return}
+  if(!BLINES.length){$("berr").hidden=false;$("berr").textContent="ضيف أصناف للحجز";return}
+  var dep=parseFloat($("bdep").value||0);if(!(dep>=0))dep=0;
+  var b=this;b.disabled=true;b.textContent="بنحفظ…";
+  api({kind:"bsave",customer:cust,phone:ph,deposit:dep,note:$("bnote").value.trim(),lines:BLINES}).then(function(d){
+    b.disabled=false;b.textContent="حفظ الحجز";
+    if(!d||!d.ok){$("berr").hidden=false;$("berr").textContent="مش قادر أحفظ الحجز — جرّب تاني";return}
+    $("berr").hidden=true;
+    BLINES=[];drawBLines();$("bcn").value="";$("bcp").value="";$("bdep").value="";$("bnote").value="";$("bq").value="";$("bres").innerHTML="";
+    note("اتحفظ حجز رقم "+d.no+" — إجمالي "+m(d.total)+" ج.م");
+    loadBooks();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ الحجز";$("berr").hidden=false;$("berr").textContent="مش قادر أوصل للسيرفر — جرّب تاني"});
+});
+function loadBooks(){
+  $("blist").innerHTML='<div class="empty">…</div>';
+  api({kind:"blist"}).then(function(d){
+    if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("blist").innerHTML='<div class="empty">مش قادر أجيب الحجوزات.</div>';return}
+    var v=d.bookings||[];
+    if(!v.length){$("blist").innerHTML='<div class="empty">مفيش حجوزات مفتوحة.</div>';return}
+    var h="";
+    for(var i=0;i<v.length;i++){var b=v[i];
+      var items=(b.items||[]).map(function(x){return esc(x.n)+' × '+x.q}).join(' — ');
+      h+='<div class="supc" data-bno="'+esc(b.no)+'">'
+        +'<div class="shead"><div class="snm">حجز #'+esc(b.no)+' — '+esc(b.customer)+'</div>'
+        +(b.phone?'<a class="sph" href="tel:'+esc(b.phone)+'" dir="ltr">'+esc(b.phone)+'</a>':'')+'</div>'
+        +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+'</b></div><div><span>العربون</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(b.total-b.deposit)+'</b></div></div>'
+        +'<p class="snote">'+items+'</p>'
+        +(b.note?'<p class="snote">'+esc(b.note)+'</p>':'')
+        +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+'</p>'
+        +'<div class="sbtns"><select data-bpay="'+esc(b.no)+'" style="max-width:150px"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
+        +'<button class="btn nv sm" data-bdlv="'+esc(b.no)+'">تم التسليم</button>'
+        +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button></div>'
+        +'</div>';
+    }
+    $("blist").innerHTML=h;
+  }).catch(function(){$("blist").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+$("blist").addEventListener("click",function(e){
+  var dlv=e.target.closest?e.target.closest("[data-bdlv]"):null;
+  if(dlv){
+    var no=dlv.getAttribute("data-bdlv"),card=dlv.closest(".supc"),sel=card.querySelector("[data-bpay]");
+    if(!confirm("تسليم الحجز رقم "+no+"؟ الكمية هتنزل من المخزون وتتطبع فاتورة."))return;
+    dlv.disabled=true;dlv.textContent="…";
+    api({kind:"bdeliver",no:no,pay:sel?sel.value:"كاش"}).then(function(r){
+      dlv.disabled=false;dlv.textContent="تم التسليم";
+      if(!r||!r.ok){alert("مش قادر أسلم الحجز — جرّب تاني");return}
+      if(r.stock)applyStock(r.stock);
+      loadBooks();
+      if(r.inv)openInvoice(r.inv,true);
+    }).catch(function(){dlv.disabled=false;dlv.textContent="تم التسليم";alert("مش قادر أوصل للسيرفر — جرّب تاني")});
+    return;
+  }
+  var can=e.target.closest?e.target.closest("[data-bcan]"):null;
+  if(can){
+    var no2=can.getAttribute("data-bcan");
+    if(!confirm("إلغاء الحجز رقم "+no2+"؟"+(can.closest(".supc").innerText.indexOf("العربون")>=0?" لو فيه عربون هيتسجل استرداد في الدرج.":"")))return;
+    can.disabled=true;
+    api({kind:"bdel",no:no2}).then(function(r){
+      if(!r||!r.ok){alert("مش قادر ألغي الحجز");can.disabled=false;return}
+      loadBooks();
+    }).catch(function(){can.disabled=false;alert("مش قادر أوصل للسيرفر")});
+    return;
+  }
+});
 /* ===== درج الكاش ===== */
 var DRAW=null;
 function loadDraw(){
@@ -1385,6 +1533,7 @@ $("t-rep").addEventListener("click",function(){show("rep")});
 $("t-pur").addEventListener("click",function(){show("pur")});
 $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
+$("t-book").addEventListener("click",function(){show("book")});
 $("b-go").addEventListener("click",function(){show(S.view==="cart"?"sell":"cart")});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){$("mdl").hidden=true}
