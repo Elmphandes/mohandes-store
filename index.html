@@ -1560,5 +1560,31 @@ document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)r
   });
 })();
 </script>
+<script id="mh-stock">
+(function(){
+ try{
+  fetch("stock.json?t="+Date.now()).then(function(r){return r.json()}).then(function(d){
+   if(!d||d.enabled!==true)return;
+   var items=d.items||{},map=d.map||{};
+   var byTitle={};
+   [].slice.call(document.querySelectorAll("li.book")).forEach(function(li){var t=li.querySelector(".title");if(t)byTitle[t.textContent.trim()]=li});
+   Object.keys(items).forEach(function(code){
+    var title=map[code];if(!title)return;
+    var li=byTitle[title];if(!li)return;
+    var q=items[code];
+    if(q<=0){
+     li.classList.add("mh2-oos-card");li.setAttribute("data-mh-stock","1");
+     if(!li.querySelector(".mh2-oos")){var p=document.createElement("p");p.className="mh2-oos";p.textContent="غير متوفر حاليًا";var pr=li.querySelector(".price");if(pr&&pr.parentNode)pr.parentNode.insertBefore(p,pr.nextSibling);else li.appendChild(p)}
+     var b=li.querySelector("button.add");if(b){b.disabled=true;b.setAttribute("aria-disabled","true");b.textContent="غير متوفر"}
+    }else if(li.getAttribute("data-mh-stock")==="1"){
+     li.classList.remove("mh2-oos-card");li.removeAttribute("data-mh-stock");
+     var e=li.querySelector(".mh2-oos");if(e&&e.parentNode)e.parentNode.removeChild(e);
+     var b2=li.querySelector("button.add");if(b2){b2.disabled=false;b2.removeAttribute("aria-disabled");b2.textContent="أضف للسلة"}
+    }
+   });
+  }).catch(function(){});
+ }catch(e){}
+})();
+</script>
 </body>
   </html>
