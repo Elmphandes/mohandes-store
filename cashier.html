@@ -234,6 +234,12 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .dcell span{display:block;font-size:10.5px;color:#5b6b86;font-weight:700;white-space:nowrap}
 .dcell b{font-size:14px;font-weight:800;color:#0b1f4d;white-space:nowrap}
 .dcell.hl b{color:#0f7a3d}
+
+.lvlbar{display:flex;gap:6px;margin:0 0 8px}
+.lvlbar button{flex:1;border:1.5px solid #d9e4fb;background:#fff;color:#41506b;border-radius:10px;padding:7px 4px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.lvlbar button.on{background:#0f7a3d;color:#fff;border-color:#0f7a3d}
+.lvlbar button[data-lv="wholesale"].on{background:#1d4ed8;border-color:#1d4ed8}
+.lvlbar button[data-lv="booking"].on{background:#a85b00;border-color:#a85b00}
 </style>
 </head>
 <body>
@@ -290,6 +296,11 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
             <button id="pos-last">طباعة آخر فاتورة</button>
           </div>
           <div class="posrow"><div class="srch"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود أو الباركود…" autocomplete="off"></div></div>
+          <div class="lvlbar" id="lvlbar">
+            <button data-lv="retail" class="on">قطاعي</button>
+            <button data-lv="wholesale">جملة</button>
+            <button data-lv="booking">حجز</button>
+          </div>
           <div id="items" class="grid"></div>
         </div>
       </div>
@@ -534,6 +545,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
 <div class="mdl" id="lnMdl" hidden><div class="in" id="lmBody"></div></div>
 <div class="mdl" id="payMdl" hidden><div class="in" id="payBody"></div></div>
+<div class="mdl" id="unMdl" hidden><div class="in" id="unBody"></div></div>
 
 <div id="rcpt"></div>
 <script>
@@ -547,6 +559,8 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function m(x){var n=Math.round(Number(x)*100)/100;return (n%1===0)?String(n):n.toFixed(2)}
 var THR=5;
+var LEVEL="retail",LEVELS={retail:"قطاعي",wholesale:"جملة",booking:"حجز"};
+function priceOf(it,lv){lv=lv||LEVEL;var p=Number(it.s)||0;if(lv==="wholesale"&&Number(it.w)>0)p=Number(it.w);else if(lv==="booking"&&Number(it.bk)>0)p=Number(it.bk);return p}
 var IMG={"BBMMWBWD8YY83810":"products/bk-mo-eng-1b.jpg","883811":"products/bk-mo-eng-2b.jpg","BBMMWBWESKM79077":"products/bk-mo-eng-3b.jpg","883813":"products/bk-mo-eng-4b.jpg","883815":"products/bk-mo-eng-5b.jpg","883816":"products/bk-mo-eng-6b.jpg","883835":"products/bk-bitbit-eng-1b.jpg","883836":"products/bk-bitbit-eng-2b.jpg","883837":"products/bk-bitbit-eng-3b.jpg","883848":"products/bk-3ar-1e.jpg","883854":"products/bk-mo-eng-1e-fu.jpg","883863":"products/bk-mo-math-prep1-ar.jpg","883866":"products/bk-3lm-1e.jpg","883950":"products/bk-mo-math-kg1.jpg","883952":"products/bk-mo-eng-kg1.jpg","883954":"products/bk-mo-plus-1e.jpg","883955":"products/bk-mo-math-1b.jpg","883957":"products/bk-tsis-ar-2b.jpg","883959":"products/bk-stepahead-eng-1.jpg","883960":"products/bk-stepahead-eng-2.jpg","883961":"products/bk-stepahead-eng-3.jpg","883962":"products/bk-stepahead-eng-4.jpg","883963":"products/bk-stepahead-eng-5.jpg","883964":"products/bk-stepahead-eng-6.jpg","883968":"products/bk-tsis-math-2b.jpg","003950":"covers/c39.svg","6223000445501":"covers/c51.svg","883912":"covers/c09-ai.jpg","883913":"covers/c10-ai.jpg","883914":"products/bk-top-letter-1.jpg","883927":"covers/c19-ai.jpg","883930":"covers/c14-ai.jpg","883940":"covers/c29.jpg","883931":"covers/c15-ai.jpg","27":"products/bk-abzar-math-1b.jpg","10":"products/bk-ninja-math-kg2.jpg","3":"products/bk-abzar-din-3b.jpg","4895114100373":"products/6722-out-real.svg","6941625142482":"products/deli-q98-out-real.svg","6221190010455":"products/26828-out-real.svg","6221190010431":"products/26828-out-real.svg","6221190010448":"products/26828-out-real.svg"};
 var CIMG={"الأول الابتدائي":"products/bk-bitbit-eng-1b.jpg","الثاني الابتدائي":"products/bk-mo-eng-2b.jpg","الثالث الابتدائي":"products/bk-mo-eng-3b.jpg","الرابع الابتدائي":"products/bk-mo-eng-4b.jpg","الخامس الابتدائي":"products/bk-mo-eng-5b.jpg","السادس الابتدائي":"products/bk-mo-eng-6b.jpg","الأول الإعدادي":"products/bk-3ar-1e.jpg","كيجي 1 (KG 1)":"covers/c14-ai.jpg","كيجي 2 (KG 2)":"covers/c10-ai.jpg","أدوات مكتبية":"covers/c39.svg"};
 function stk(q){q=Math.round(Number(q)*1000)/1000;if(q<=0)return '<span class="badge out">خلص</span>';if(q<=THR)return '<span class="badge low">آخر '+m(q)+'</span>';return ''}
@@ -619,7 +633,7 @@ function lastPrint(){
 var LM={i:-1,t:null};
 function openLine(i){
   var L=S.cart[i];if(!L)return;
-  LM.i=i;LM.t={c:L.c,n:L.n,g:L.g,q:L.q,s:L.s,f:Number(L.f)||1,u:L.u||"",dv:Number(L.dv)||0,dt:L.dt||"amount",note:L.note||"",r:L.r};
+  LM.i=i;LM.t={c:L.c,n:L.n,g:L.g,q:L.q,s:L.s,f:Number(L.f)||1,u:L.u||"",dv:Number(L.dv)||0,dt:L.dt||"amount",note:L.note||"",r:L.r,lv:L.lv||"retail"};
   drawLine();
   $("lnMdl").hidden=false;
 }
@@ -631,11 +645,16 @@ function drawLine(){
     +'<div style="font-weight:800;font-size:14px;margin-bottom:8px">'+esc(T.n)+'</div>'
     +'<div class="lm-row"><span class="lb">الكمية</span><div class="lm-q"><button data-lm="mn">−</button>'
     +'<input id="lmq" type="number" min="1" step="1" inputmode="numeric" value="'+T.q+'"><button data-lm="pl">+</button></div></div>';
+  h+='<div class="lm-row"><span class="lb">الوحدات</span><button class="btn sm gh" id="lmUnits" style="flex:1;margin:0;padding:8px">تعديل وحدات الصنف</button></div>';
   if(units.length>1){
     h+='<div class="lm-row"><span class="lb">الوحدة</span><div class="units">';
     for(var k=0;k<units.length;k++){var U=units[k];h+='<button data-u="'+k+'" class="'+(Number(T.f)===U.f?"on":"")+'">'+esc(U.u)+'</button>'}
     h+='</div></div>';
   }
+  h+='<div class="lm-row"><span class="lb">مستوى السعر</span><div class="units">';
+  var LVS=[["retail","قطاعي"],["wholesale","جملة"],["booking","حجز"]];
+  for(var li=0;li<LVS.length;li++)h+='<button data-lv2="'+LVS[li][0]+'" class="'+((T.lv||"retail")===LVS[li][0]?"on":"")+'">'+LVS[li][1]+'</button>';
+  h+='</div></div>';
   var up=Math.round(Number(T.s)*(Number(T.f)||1)*100)/100;
   h+='<div class="lm-row"><span class="lb">السعر</span><input id="lms" type="number" min="0" step="0.25" inputmode="decimal" value="'+up+'"></div>'
     +'<div class="lm-row"><span class="lb">الخصم</span><div class="lm-disc"><input id="lmd" type="number" min="0" step="0.25" inputmode="decimal" value="'+(T.dv||0)+'">'
@@ -652,16 +671,22 @@ function drawLine(){
   $("lms").addEventListener("input",function(){var v=parseFloat(this.value);var f=Number(LM.t.f)||1;LM.t.s=(isFinite(v)&&v>=0)?Math.round(v/f*1000)/1000:0;lineTotal()});
   $("lmd").addEventListener("input",function(){var v=parseFloat(this.value);LM.t.dv=isFinite(v)&&v>0?v:0;lineTotal()});
   $("lmn").addEventListener("input",function(){LM.t.note=this.value});
+  var ub=$("lmUnits");if(ub)ub.addEventListener("click",function(){openUnits(LM.t.c)});
   $("lmSave").addEventListener("click",function(){S.cart[LM.i]=LM.t;$("lnMdl").hidden=true;drawCart()});
   $("lmDel").addEventListener("click",function(){S.cart.splice(LM.i,1);$("lnMdl").hidden=true;drawCart()});
   $("lmCancel").addEventListener("click",function(){$("lnMdl").hidden=true});
   $("lmX").addEventListener("click",function(){$("lnMdl").hidden=true});
   var box=$("lnMdl");
   box.onclick=function(e){if(e.target===box)box.hidden=true};
-  var els=box.querySelectorAll("[data-lm],[data-u],[data-dt],[data-q]");
+  var els=box.querySelectorAll("[data-lm],[data-u],[data-dt],[data-q],[data-lv2]");
   for(var z=0;z<els.length;z++){
     els[z].addEventListener("click",function(e){
-      var a=this.getAttribute("data-lm"),u=this.getAttribute("data-u"),d=this.getAttribute("data-dt"),q=this.getAttribute("data-q");
+      var a=this.getAttribute("data-lm"),u=this.getAttribute("data-u"),d=this.getAttribute("data-dt"),q=this.getAttribute("data-q"),lv2=this.getAttribute("data-lv2");
+      if(lv2){
+        var itm=null;for(var z2=0;z2<S.items.length;z2++)if(String(S.items[z2].c)===String(LM.t.c)){itm=S.items[z2];break}
+        if(itm){LM.t.s=priceOf(itm,lv2);LM.t.lv=lv2}
+        drawLine();return;
+      }
       if(a==="pl")LM.t.q=(Number(LM.t.q)||0)+1;
       else if(a==="mn")LM.t.q=Math.max(1,(Number(LM.t.q)||1)-1);
       else if(u!=null){var U=itemUnits(LM.t.c)[parseInt(u,10)];LM.t.f=U.f;LM.t.u=U.u}
@@ -759,13 +784,13 @@ function commitSale(printIt){
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
   var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:0}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,
-    pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,
+    pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,
     customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
   api({kind:"save",inv:inv}).then(function(d){
     b.textContent="إتمام البيع وحفظ الفاتورة";
     if(!d||!d.ok){b.disabled=false;return err(d&&d.error==="busy"?"السيرفر مشغول — جرّب تاني":"مش قادر أحفظ الفاتورة — جرّب تاني.")}
     var inv2={no:d.no,day:d.day,time:d.time,customer:inv.customer,phone:inv.phone,subtotal:d.subtotal,disc:d.disc,total:d.total,
-      pay:d.pay||inv.pay,note:inv.note,dep:0,depDate:"",cash:inv.cash,card:inv.card,
+      pay:d.pay||inv.pay,note:inv.note,dep:0,depDate:"",cash:inv.cash,card:inv.card,level:LEVEL,
       items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
     if(d.stock){applyStock(d.stock)}
     S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;
@@ -855,15 +880,16 @@ function buildChips(){
 function match(it,q){
   if(!q)return true;
   q=q.toLowerCase();
+  var bcs=it.bcs||[];for(var bi=0;bi<bcs.length;bi++){if(String(bcs[bi]).toLowerCase().indexOf(q)>-1)return true}
   return (it.n||"").toLowerCase().indexOf(q)>-1||String(it.c).toLowerCase().indexOf(q)>-1||String(it.bc||"").toLowerCase().indexOf(q)>-1||(it.g||"").toLowerCase().indexOf(q)>-1;
 }
 function card_(it){
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
   var im=u?'<div class="im"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" data-l="'+esc(L)+'"></div>':'<div class="im">'+esc(L)+'</div>';
-  var zero=!(it.s>0), out=it.q<=0;
+  var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a">خلص</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
   return '<div class="ic'+(out?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
-    +'<div class="ft"><span class="pv'+(zero?" z":"")+'">'+(zero?"من غير سعر":m(it.s)+" ج.م")+'</span>'+av+'</div></div>';
+    +'<div class="ft"><span class="pv'+(zero?" z":"")+'">'+(zero?"من غير سعر":m(pp)+" ج.م")+'</span>'+av+'</div></div>';
 }
 function renderItems(){
   var q=($("q").value||"").trim(),h="",c=0,list=[];
@@ -899,7 +925,7 @@ function addItem(code){
   if(!it)return;
   var ln=null;for(var j=0;j<S.cart.length;j++)if(String(S.cart[j].c)===String(code)){ln=S.cart[j];break}
   if(ln)ln.q=ln.q+1;
-  else S.cart.push({c:it.c,n:it.n,g:it.g,s:it.s,q:1});
+  else S.cart.push({c:it.c,n:it.n,g:it.g,s:priceOf(it),q:1,lv:LEVEL});
   drawCart();
 }
 function lq(L){var f=Number(L.f)||1;return Math.round(L.q*f*1000)/1000}
@@ -1002,9 +1028,12 @@ $("q").addEventListener("keydown",function(e){
   if(e.key!=="Enter")return;
   var q=(this.value||"").trim();if(!q)return;
   e.preventDefault();
-  var hit=null;
+  var hit=null,multi=[];
   for(var i=0;i<S.items.length;i++){var it=S.items[i];
-    if(String(it.bc||"")===q||String(it.c)===q){hit=it;break}}
+    if(String(it.c)===q){hit=it;multi=[];break}
+    var bcs=it.bcs||[];for(var bi=0;bi<bcs.length;bi++){if(String(bcs[bi])===q){multi.push(it);break}}}
+  if(!hit&&multi.length===1)hit=multi[0];
+  if(!hit&&multi.length>1){alert("الباركود "+q+" متسجل على أكتر من صنف: "+multi.map(function(x){return x.n}).join(" / ")+"\nصحّحه في تبويب «الباركودات».");return}
   if(!hit){var f=$("items").querySelector(".ic");if(f)hit={c:f.getAttribute("data-c")}}
   if(hit){addItem(hit.c);this.value="";renderItems();}
 });
@@ -1092,6 +1121,7 @@ function rcptCanvas(v){
   rt((v.quote?'عرض رقم: ':'فاتورة رقم: ')+v.no,23,800,32);
   rt(v.day+'   '+v.time,18,700,27,true);
   if(v.quote&&v.until)rt('صالح حتى: '+v.until,18,700,27,true);
+  if(v.level&&v.level!=="retail")rt('مستوى السعر: '+(LEVELS[v.level]||v.level),18,700,27);
   if(v.customer)rt('العميل: '+v.customer+(v.phone?' — '+v.phone:''),18,700,27);
   dash();
   setf(18,800);x.direction='rtl';x.textAlign='right';x.fillText('الصنف',R,y);
@@ -2021,6 +2051,12 @@ $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
 $("t-book").addEventListener("click",function(){show("book")});
 $("b-go").addEventListener("click",function(){show(S.view==="cart"?"sell":"cart")});
+$("lvlbar").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-lv]"):null;if(!b)return;
+  LEVEL=b.getAttribute("data-lv");
+  var bs=this.querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].className=(bs[i]===b?"on":"");
+  renderItems();
+});
 $("pos-new").addEventListener("click",function(){
   if(S.cart.length&&!confirm("تفريغ الفاتورة وبدء جديدة؟"))return;
   S.cart=[];S.discVal=0;S.discType="amount";$("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";
@@ -2148,6 +2184,51 @@ function ledgerTableHTML(){
   return x;
 }
 
+
+
+/* ===== وحدات الصنف ===== */
+var UN={c:"",rows:[]};
+function openUnits(code){
+  UN.c=code;UN.rows=itemUnits(code).map(function(u){return {u:u.u,f:u.f}});
+  if(!UN.rows.length)UN.rows=[{u:"قطعة",f:1}];
+  drawUnits();$("unMdl").hidden=false;
+}
+function drawUnits(){
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:15px">وحدات الصنف</b>'
+   +'<button id="unX" style="border:0;background:#eef2fb;border-radius:9px;padding:5px 11px;font:inherit;font-weight:800;cursor:pointer">×</button></div>'
+   +'<div style="font-size:12.5px;color:#5b6b86;margin-bottom:8px">الوحدة الأولى هي الأساسية (معاملها 1). مثال: علبة = 1، كرتونة = 12، دستة = 6.</div>';
+  for(var i=0;i<UN.rows.length;i++){
+    h+='<div class="lm-row"><input data-un="'+i+'" type="text" value="'+esc(UN.rows[i].u)+'" placeholder="اسم الوحدة" style="flex:1">'
+     +'<input data-uf="'+i+'" type="number" min="1" step="1" value="'+UN.rows[i].f+'" style="width:88px;text-align:center">'
+     +'<button class="btn sm gh" data-ux="'+i+'" style="flex:0 0 44px;margin:0;padding:8px">×</button></div>';
+  }
+  h+='<button class="btn sm gh" id="unAdd" style="margin-top:6px">+ إضافة وحدة</button>'
+   +'<button class="btn" id="unSave" style="margin-top:8px">حفظ الوحدات</button>';
+  $("unBody").innerHTML=h;
+  $("unX").addEventListener("click",function(){$("unMdl").hidden=true});
+  $("unAdd").addEventListener("click",function(){UN.rows.push({u:"",f:1});drawUnits()});
+  var ins=$("unBody").querySelectorAll("[data-un]");
+  for(var k=0;k<ins.length;k++)ins[k].addEventListener("input",function(){UN.rows[+this.getAttribute("data-un")].u=this.value});
+  var fs=$("unBody").querySelectorAll("[data-uf]");
+  for(var k2=0;k2<fs.length;k2++)fs[k2].addEventListener("input",function(){var v=parseInt(this.value,10);UN.rows[+this.getAttribute("data-uf")].f=isFinite(v)&&v>0?v:1});
+  var xs=$("unBody").querySelectorAll("[data-ux]");
+  for(var k3=0;k3<xs.length;k3++)xs[k3].addEventListener("click",function(){var i=+this.getAttribute("data-ux");if(UN.rows.length<=1)return;UN.rows.splice(i,1);drawUnits()});
+  $("unSave").addEventListener("click",saveUnits);
+  var box=$("unMdl");box.onclick=function(e){if(e.target===box)box.hidden=true};
+}
+function saveUnits(){
+  var rows=UN.rows.filter(function(r){return String(r.u||"").trim()});
+  if(!rows.length){alert("اكتب اسم وحدة واحدة على الأقل");return}
+  rows[0].f=1;
+  var spec=rows.map(function(r){return String(r.u).trim()+"="+(Number(r.f)||1)}).join(";");
+  api({kind:"unitset",c:UN.c,spec:spec}).then(function(d){
+    if(!d||!d.ok){alert("مش قادر أحفظ الوحدات — جرّب تاني");return}
+    for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(UN.c))S.items[i].u=spec;
+    $("unMdl").hidden=true;
+    if(LM.t&&String(LM.t.c)===String(UN.c)){LM.t.f=1;LM.t.u=rows[0].u;drawLine()}
+    renderItems();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+}
 
 /* ===== عروض الأسعار ===== */
 var QUO=[],QFROM=null;
