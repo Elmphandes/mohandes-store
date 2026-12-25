@@ -141,6 +141,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   body>*{display:none!important}
   #rcpt{display:block!important;width:80mm;margin:0;padding:0}
   #drawSlip{display:block!important;width:80mm;margin:0;padding:0;text-align:center;font-family:Tahoma,Arial,sans-serif}
+  body.twocopy #rcpt2{display:block!important;width:80mm;margin:0;padding:0}
+  #rcpt2 img{width:72mm;display:block;margin:0 auto}
   #drawSlip p{font-size:16pt;font-weight:800;margin:2mm 0}
   body.drawmode #rcpt{display:none!important}
   #rcpt img{width:72mm;display:block;margin:0 auto}
@@ -641,6 +643,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 <div class="mdl" id="unMdl" hidden><div class="in" id="unBody"></div></div>
 
 <div id="rcpt"></div>
+<div id="rcpt2" style="display:none"></div>
 <div id="drawSlip" style="display:none"></div>
 <script>
 (function(){
@@ -1315,6 +1318,7 @@ function rcptCanvas(v){
   ctr('العبور — ت: 01154322664',18,700,25);
   ctr('واتساب: 01122273609',18,700,28);
   dash();
+  if(v.bk){ctr('إيصال حجز',26,800,36);if(v.bkLabel)ctr(v.bkLabel,16,700,22);dash();}
   if(v.quote){ctr('عرض سعر',26,800,36);dash();}
   rt((v.quote?'عرض رقم: ':'فاتورة رقم: ')+v.no,23,800,32);
   rt(v.day+'   '+v.time,18,700,27,true);
@@ -1379,6 +1383,36 @@ function drawRcpt(v){
 }
 
 
+/* ===== إيصال الحجز: نسختين + واتساب ===== */
+function bookReceipt(bk){
+  var v={bk:true,no:bk.no,day:bk.day,time:bk.time,customer:bk.customer,phone:bk.phone,
+         subtotal:bk.total,disc:0,total:bk.total,dep:bk.dep,depDate:bk.day,items:bk.items,pay:"عربون"};
+  S.inv=v;S.bkMode=true;S.rcu=null;
+  var u1=rcptURL(v);
+  var v2={};for(var k in v)v2[k]=v[k];v2.bkLabel="نسخة المكتبة";
+  var u2=rcptURL(v2);
+  S.rcu=u1;
+  $("rcpt").innerHTML='<img src="'+u1+'" alt="">';
+  $("rcpt2").innerHTML='<img src="'+u2+'" alt="">';
+  $("m-hint").hidden=true;
+  $("mdlBody").innerHTML='<div class="ok">اتحفظ حجز رقم '+esc(bk.no)+'</div>'
+    +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">إيصال حجز رقم '+esc(bk.no)+'</div>'
+    +'<div style="font-size:13px;color:#41506b;margin-bottom:8px">'+esc(bk.day)+' — '+esc(bk.time)+(bk.customer?' — '+esc(bk.customer):'')+'</div>'
+    +'<div style="font-size:13.5px;margin-bottom:6px">'+bk.items.length+' صنف — إجمالي الحجز <b>'+m(bk.total)+' ج.م</b> · عربون <b>'+m(bk.dep)+' ج.م</b> · المتبقي '+m(Math.max(0,bk.total-bk.dep))+' ج.م</div>'
+    +'<div style="max-height:26vh;overflow:auto;border:1px solid #dfe6f6;border-radius:12px;padding:8px">'
+    +bk.items.map(function(L){return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>'+esc(L.n)+' × '+L.q+'</span><span>'+m(L.q*(L.s||0))+'</span></div>'}).join("")
+    +'</div>'
+    +'<div id="rcprev2" style="margin-top:8px"></div>'
+    +'<button class="btn nv sm" id="bkPrint" style="margin-top:8px">طباعة نسختين (العميل + المكتبة)</button>'
+    +'<button class="btn gh sm" data-wa="'+esc(bk.phone||'')+'" style="margin-top:6px">إرسال إيصال الحجز واتساب</button>';
+  $("mdl").hidden=false;
+  var pv=$("rcprev2");if(pv)pv.innerHTML='<img src="'+u1+'" alt="" style="width:100%;display:block;border:1px solid #dfe6f6;border-radius:8px">';
+  $("bkPrint").addEventListener("click",function(){
+    document.body.classList.add("twocopy");
+    setTimeout(function(){window.print()},60);
+    setTimeout(function(){document.body.classList.remove("twocopy")},2500);
+  });
+}
 /* ===== واتساب للعميل ===== */
 function waNum(x){
   var d=String(x||"").replace(/\D/g,"");
@@ -1388,6 +1422,18 @@ function waNum(x){
   return d;
 }
 function waBody(inv){
+  if(inv.bk){
+    var b="إيصال حجز رقم "+inv.no+"\n"+inv.day+" "+inv.time+"\n";
+    if(inv.customer)b+="العميل: "+inv.customer+"\n";
+    b+="------------------------\n";
+    for(var i2=0;i2<inv.items.length;i2++){var L2=inv.items[i2];b+=L2.n+" × "+L2.q+"\n"}
+    b+="------------------------\n";
+    b+="إجمالي الحجز: "+m(inv.total)+" ج.م\n";
+    b+="العربون المدفوع: "+m(inv.dep||0)+" ج.م\n";
+    b+="المتبقي عند الاستلام: "+m(Math.max(0,(inv.total||0)-(inv.dep||0)))+" ج.م\n";
+    b+="\nالحجز مش مؤكد غير بعد دفع العربون.\nمكتبة المهندس — شكرًا لتعاملكم معنا";
+    return b;
+  }
   var t="فاتورة رقم "+inv.no+"\n"+inv.day+" "+inv.time+"\n";
   if(inv.customer)t+="العميل: "+inv.customer+"\n";
   t+="------------------------\n";
@@ -1853,6 +1899,8 @@ $("bsave").addEventListener("click",function(){
     $("berr").hidden=true;
     BLINES=[];drawBLines();$("bcn").value="";$("bcp").value="";$("bdep").value="";$("bnote").value="";$("bq").value="";$("bres").innerHTML="";
     note("اتحفظ حجز رقم "+d.no+" — إجمالي "+m(d.total)+" ج.م");
+    bookReceipt({no:d.no,day:d.day||new Date().toISOString().slice(0,10),time:d.time||"",
+      customer:cust,phone:ph,dep:dep,total:d.total,items:BLINES.slice()});
     loadBooks();loadBookCache();
   }).catch(function(){b.disabled=false;b.textContent="حفظ الحجز";$("berr").hidden=false;$("berr").textContent="مش قادر أوصل للسيرفر — جرّب تاني"});
 });
