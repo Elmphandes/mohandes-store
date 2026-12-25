@@ -1032,7 +1032,7 @@ function commitSale(printIt){
   var b=$("save");b.disabled=true;b.textContent="بنحفظ…";
   var base=$("cnote").value.trim(),ln=lineNotes();
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
-  var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:0}}),
+  var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:0,gift:!!L.gift}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,
     pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,user:(S.user&&S.user.name)||"", 
     cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,
