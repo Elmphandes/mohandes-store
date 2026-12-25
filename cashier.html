@@ -281,7 +281,11 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <div class="lg">مكتبة <span>المهندس</span> — كاشير</div>
     <div class="sp"></div>
     <a class="lk" href="index.html" style="text-decoration:none">المتجر</a>
+    <button class="lk" id="kbHelp" title="اختصارات الكيبورد">؟ اختصارات</button>
     <button class="lk" id="lock">خروج</button>
+  </div>
+  <div id="kbar" style="display:none;background:#0b1f4d;color:#dbe6ff;font-size:11.5px;font-weight:700;padding:4px 10px;gap:10px;flex-wrap:wrap">
+    <span>F1 بحث</span><span>F2 عميل</span><span>F3 خصم</span><span>F4 دفع</span><span>F5 فاتورة جديدة</span><span>F6 عرض سعر</span><span>F7 مرتجع</span><span>F8 طباعة</span><span>F9 ترحيل</span>
   </div>
   <div class="tabs">
     <button id="t-sell" class="on">الأصناف</button>
@@ -3761,6 +3765,33 @@ function custScan(){
 }
 $("cscango").addEventListener("click",custScan);
 $("cscan").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();custScan()}});
+
+
+/* ===== اختصارات الكيبورد ===== */
+function kbShow(on){var b=$("kbar");if(b)b.style.display=on?"flex":"none"}
+(function(){
+  var wide=(window.innerWidth>=980)&&(!window.matchMedia||window.matchMedia("(pointer:fine)").matches);
+  if(!wide)return;
+  kbShow(true);
+  $("kbHelp").addEventListener("click",function(){var b=$("kbar");kbShow(b.style.display==="none")});
+  document.addEventListener("keydown",function(e){
+    var k=e.key;
+    if(!/^F[1-9]$/.test(k))return;
+    var t=e.target,tag=(t&&t.tagName||"").toUpperCase();
+    var inField=(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable));
+    if(inField&&k!=="F9")return;
+    e.preventDefault();
+    if(k==="F1"){show("sell");setTimeout(function(){var q=$("q");if(q){q.focus();q.select()}},60)}
+    else if(k==="F2"){show("cart");setTimeout(function(){$("cn").focus()},60)}
+    else if(k==="F3"){show("cart");setTimeout(function(){$("dv").focus()},60)}
+    else if(k==="F4"){show("cart");setTimeout(function(){$("pay").focus()},60)}
+    else if(k==="F5"){openNew();show("sell");setTimeout(function(){var q=$("q");if(q)q.focus()},60);note("فاتورة جديدة")}
+    else if(k==="F6"){show("cart");var qb=document.querySelector('#itypes [data-it="quote"]');if(qb)qb.click()}
+    else if(k==="F7"){show("arch");setTimeout(function(){var a=$("ascan");if(a)a.focus()},80)}
+    else if(k==="F8"){if(S.inv)doPrint(false);else if(S.cart.length)$("save").click()}
+    else if(k==="F9"){if(S.cart.length)$("save").click()}
+  });
+})();
 
 
 /* ===== بدء ===== */
