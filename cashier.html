@@ -1624,10 +1624,10 @@ function rcptCanvas(v){
         if(_bits.charAt(_bi)==='1'){var _bj=_bi;while(_bj<_bits.length&&_bits.charAt(_bj)==='1')_bj++;
           x.fillRect(_bx+_bi*_mw,y,(_bj-_bi)*_mw,_bh);_bi=_bj-1}
       }
-      y+=_bh+4;
+      y+=_bh+8;
       x.fillStyle='#000';x.font='700 19px Tahoma, Arial';x.direction='ltr';x.textAlign='center';
-      x.fillText('#'+String(v.no),W/2,y+14);y+=26;
-      if(v.tmp){setf(17,800);x.fillStyle='#000';x.direction='rtl';x.textAlign='center';x.fillText('فاتورة مؤقتة — بتتزامن لما النت يرجع',W/2,y+12);y+=20;x.fillStyle='#000';x.direction='rtl';x.textAlign='right'}
+      x.fillText('#'+String(v.no),W/2,y+16);y+=44;
+      if(v.tmp){setf(17,800);x.fillStyle='#000';x.direction='rtl';x.textAlign='center';x.fillText('فاتورة مؤقتة — بتتزامن لما النت يرجع',W/2,y+12);y+=34;x.fillStyle='#000';x.direction='rtl';x.textAlign='right'}
       x.direction='rtl';x.textAlign='right';
     }
   }
