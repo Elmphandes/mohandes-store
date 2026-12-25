@@ -1536,7 +1536,7 @@ function loadOrders(){
         +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'
         +'<span style="font-weight:800">'+m(r["الإجمالي"]||0)+' ج.م · '+esc(r["الاستلام"]||"")+'</span>'
         +(done?'<span class="sm" style="color:#1d7a3d;font-weight:800">اتحولت لفاتورة</span>'
-             :'<button class="btn sm" data-ord="'+esc(r["رقم"]||"")+'" data-row="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">حوّلها لفاتورة</button>')
+             :'<button class="btn sm" data-wc="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">تأكيد وتحويل لفاتورة</button> <button class="btn gh sm" data-ord="'+esc(r["رقم"]||"")+'" data-row="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">راجعها في السلة</button>')
         +'</div></div>';
     }
     b.innerHTML=h;
@@ -5802,6 +5802,24 @@ document.addEventListener("click",function(e){
     note("اتحفظ إشعار "+d.type+" — "+m(d.amt)+" ج.م");
     loadSup();
   }).catch(function(){note("مش قادر أوصل للسيرفر");t.disabled=false});
+});
+/* ===== تأكيد طلب الموقع ===== */
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-wc]"):null;if(!b)return;
+  var row=b.getAttribute("data-wc");
+  if(!confirm("يتحول الطلب لفاتورة وتتخصم الكميات من المخزون؟"))return;
+  b.disabled=true;b.textContent="بيحول…";
+  api({kind:"woconfirm",row:row}).then(function(d){
+    b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";
+    if(!d||!d.ok){
+      if(d&&d.error==="nomatch"){alert("مفيش صنف اتطابق مع المخزون — راجع الطلب بإيدك.\n"+((d.unmatched||[]).join(" · ")));return}
+      alert("مش قادر أحوّل الطلب — جرّب تاني");return;
+    }
+    if(d.stock)applyStock(d.stock);
+    note((d.dup?"الطلب كان محوّل قبل كده — فاتورة #":"اتحول لفاتورة #")+d.no+" — "+m(d.total)+" ج.م");
+    if(d.unmatched&&d.unmatched.length)alert("أصناف مش متطابقة وماتخصمتش: "+d.unmatched.join(" · "));
+    loadOrders();
+  }).catch(function(){b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";alert("مش قادر أوصل للسيرفر")});
 });
 /* ===== بدء ===== */
 
