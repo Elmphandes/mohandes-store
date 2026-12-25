@@ -3462,7 +3462,7 @@ function closeShift(){
   if(!confirm("تقفل وردية "+day+" بالكاش الفعلي "+m(v)+" ج.م؟"))return;
   var b=$("sclose");b.disabled=true;b.textContent="بيقفل…";
   var _sk=($("skind")&&$("skind").value)||"صباحي";
-  api({kind:"shift",day:day,actual:v,kind:_sk,note:$("snote").value.trim(),user:(S.user&&S.user.name)||"المدير"}).then(function(d){
+  api({kind:"shift",day:day,actual:v,skind:_sk,note:$("snote").value.trim(),user:(S.user&&S.user.name)||"المدير"}).then(function(d){
     b.disabled=false;b.textContent="اقفل الوردية";
     if(!d||!d.ok){$("serr").textContent="مش قادر أقفل الوردية — جرّب تاني";$("serr").hidden=false;return}
     $("sact").value="";$("snote").value="";
