@@ -595,7 +595,13 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <section id="v-cust" hidden>
       <div class="card">
         <h2>العملاء</h2>
-        <div class="srch"><input id="cq" type="search" placeholder="ابحث بالاسم أو التليفون أو رقم الكارت…" autocomplete="off"></div>
+        <label for="cscan" style="font-weight:800;font-size:13px">امسح باركود كارت العميل</label>
+        <div style="display:flex;gap:6px">
+          <input id="cscan" type="search" inputmode="numeric" dir="ltr" placeholder="رقم الكارت" autocomplete="off" style="flex:1;text-align:center;font-size:16px;font-weight:800">
+          <button class="btn sm" id="cscango" style="width:auto;margin:0;padding:8px 14px">افتح</button>
+        </div>
+        <p class="err" id="cscanErr" hidden></p>
+        <div class="srch" style="margin-top:8px"><input id="cq" type="search" placeholder="أو ابحث بالاسم أو التليفون أو رقم الكارت…" autocomplete="off"></div>
         <button class="btn nv sm" id="cnew">+ عميل جديد</button>
         <p class="hint" id="crateHint"></p>
       </div>
@@ -1583,7 +1589,8 @@ function openInvoice(v,fresh){
     +'<div style="max-height:30vh;overflow:auto;border:1px solid #dfe6f6;border-radius:12px;padding:8px">'
     +v.items.map(function(L){return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>'+esc(L.n)+' × '+L.q+'</span><span>'+m(L.t!=null?L.t:L.q*L.s)+'</span></div>'}).join("")
     +'</div>'
-    +'<button class="btn nv sm" data-wa="'+esc(v.phone||'')+'" style="margin-top:8px">إرسال الفاتورة واتساب للعميل</button>';
+    +'<button class="btn nv sm" data-wa="'+esc(v.phone||'')+'" style="margin-top:8px">إرسال الفاتورة واتساب للعميل</button>'
+    +((v.cardno||v.phone)?('<button class="btn gh sm" data-cfile="'+esc(v.cardno||v.phone||'')+'" style="margin-top:8px">كارت العميل</button>'):'');
   $("mdl").hidden=false;
   if(fresh)autoPrint();
 }
@@ -1695,6 +1702,8 @@ document.addEventListener("click",function(e){
   }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني");t.disabled=false});
 });
 $("mdlBody").addEventListener("click",function(e){
+  var cf=e.target.closest?e.target.closest("[data-cfile]"):null;
+  if(cf){$("mdl").hidden=true;show("cust");setTimeout(function(){custOpen(cf.getAttribute("data-cfile"))},350);return}
   var b=e.target.closest?e.target.closest("[data-wa]"):null;
   if(!b||!S.inv)return;
   waSend(b.getAttribute("data-wa"),S.inv);
@@ -3075,7 +3084,11 @@ function custOpen(card){
      +'<div class="kpi"><div class="kl">إجمالي الآجل</div><div class="kv">'+m(deb)+' ج.م</div></div>'
      +'<div class="kpi"><div class="kl">المدفوع</div><div class="kv">'+m(cre)+' ج.م</div></div>'
      +'<div class="kpi" style="background:#eef4ff"><div class="kl">الرصيد المستحق</div><div class="kv">'+m(c.balance)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">إجمالي مشترياته</div><div class="kv">'+m(c.spent||0)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">عدد الفواتير</div><div class="kv">'+(c.invoices||0)+'</div></div>'
+     +'<div class="kpi"><div class="kl">خصم العميل الدائم</div><div class="kv">'+m(c.tier||0)+'%</div></div>'
      +'</div>'
+     +'<p class="hint" style="margin:4px 2px 0">'+(d.next?('فاضل '+m(d.next.remain)+' ج.م على شريحة '+d.next.pct+'% (بعد '+m(d.next.at)+' ج.م)'):('وصل لأعلى شريحة 5%'))+' — المشتريات بتتحسب من '+esc(d.resetFrom||"")+'</p>'
      +'<div style="display:flex;gap:6px;margin:6px 0"><input id="cpayAmt" type="number" min="0" step="0.5" placeholder="مبلغ دفعة" style="flex:1"><button class="btn sm" id="cpayGo" style="flex:0 0 110px;margin:0">تسجيل دفعة</button></div>'
      +'<div style="display:flex;gap:6px"><button class="btn sm gh" id="cprint" style="flex:1;margin:0">طباعة الكشف</button>'
      +'<button class="btn sm gh" id="ccardBtn" style="flex:1;margin:0">طباعة الكارت</button>'
@@ -3141,7 +3154,9 @@ function printCard(c){
    +'.nm{font-size:18px;font-weight:800;margin:2px 0}.ph{font-size:13px;direction:ltr}.no{font-size:13px;margin-top:6px}img{width:100%;margin-top:8px}</style></head><body>'
    +'<div class="card"><div style="font-weight:800;color:#0b1f4d">مكتبة المهندس</div><div class="nm">'+esc(c.name)+'</div>'
    +'<div class="ph">'+esc(c.phone||"")+'</div><div class="no">كارت رقم: '+esc(c.card)+'</div>'
-   +'<img src="'+img+'" alt=""><div style="font-size:11px;margin-top:4px">اعرض الكارت عند الشراء لجمع النقاط</div></div></body></html>');
+   +'<img src="'+img+'" alt=""><div style="margin-top:8px;height:16mm">'+bcSvg(String(c.card))+'</div>'
+   +'<div style="font-size:11px;letter-spacing:1px;direction:ltr;font-family:monospace">'+esc(String(c.card))+'</div>'
+   +'<div style="font-size:11px;margin-top:4px">اعرض الكارت عند الشراء لجمع النقاط</div></div></body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 /* ===== بحث العميل في شاشة البيع ===== */
@@ -3731,6 +3746,21 @@ function scanOpen(){
 }
 $("ascango").addEventListener("click",scanOpen);
 $("ascan").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();scanOpen()}});
+
+
+/* ===== فتح ملف العميل بالباركود ===== */
+function custScan(){
+  var v=($("cscan").value||"").trim(),e=$("cscanErr");
+  e.hidden=true;
+  if(!v){e.textContent="امسح كارت العميل أو اكتب رقمه";e.hidden=false;return}
+  api({kind:"custget",key:v}).then(function(d){
+    if(!d||!d.ok){e.textContent="مفيش عميل بالكارت ده";e.hidden=false;return}
+    $("cscan").value="";
+    custOpen(d.customer.card);
+  }).catch(function(){e.textContent="مش قادر أوصل للسيرفر";e.hidden=false});
+}
+$("cscango").addEventListener("click",custScan);
+$("cscan").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();custScan()}});
 
 
 /* ===== بدء ===== */
