@@ -516,7 +516,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <h2>إعدادات الطباعة</h2>
         <div class="prow">
           <div><label for="lsize">مقاس الملصق</label><select id="lsize">
-            <option value="50x30">50 × 30 مم — 3 في الصف</option>
+            <option value="50x30">50 × 30 مم — 4 في الصف</option>
             <option value="38x25">38 × 25 مم — 5 في الصف</option>
             <option value="70x36">70 × 36 مم — 2 في الصف</option>
             <option value="100x50">100 × 50 مم — 2 في الصف</option>
@@ -3292,7 +3292,7 @@ function stockTableHTML(){
 /* ===== ملصقات الباركود ===== */
 var LBL=[],LOPT={name:1,price:1,code:1,wh:0};
 var C128=("212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112").split(" ");
-var LSIZES={"50x30":[50,30,3],"38x25":[38,25,5],"70x36":[70,36,2],"100x50":[100,50,2]};
+var LSIZES={"50x30":[50,30,4],"38x25":[38,25,5],"70x36":[70,36,2],"100x50":[100,50,2]};
 function c128(str){
   str=String(str||"").replace(/[^\x20-\x7E]/g,"");
   if(!str)return "";
@@ -3314,11 +3314,11 @@ function bcSvg(txt){
 function lblBc(it){var b=String(it.bc||"").trim();if(!b||!/^[\x20-\x7E]+$/.test(b))b=String(it.c);return b}
 function lblCell(L,w,h){
   if(!L)return '<div class="lb" style="width:'+w+'mm;height:'+h+'mm"></div>';
-  var fs=Math.max(6,h*0.21),fp=Math.max(8,h*0.27);
+  var fs=Math.max(6,h*0.20),fp=Math.max(8.5,h*0.27);
   var s='<div class="lb" style="width:'+w+'mm;height:'+h+'mm;padding:1mm">';
   if(LOPT.name)s+='<div class="lb-n" style="font-size:'+fs.toFixed(1)+'pt;max-height:'+(h*0.32).toFixed(1)+'mm">'+esc(L.n)+'</div>';
-  s+='<div class="lb-b" style="height:'+(h*0.36).toFixed(1)+'mm">'+bcSvg(L.bc)+'</div>';
-  if(LOPT.code)s+='<div class="lb-c" style="font-size:'+Math.max(5,fs*0.82).toFixed(1)+'pt">'+esc(L.bc)+'</div>';
+  s+='<div class="lb-b" style="height:'+(h*0.34).toFixed(1)+'mm">'+bcSvg(L.bc)+'</div>';
+  if(LOPT.code)s+='<div class="lb-c" style="font-size:'+Math.max(5.5,fs*0.85).toFixed(1)+'pt">'+esc(L.bc)+'</div>';
   var pr=(LOPT.wh&&L.w>0)?L.w:L.s;
   if(LOPT.price)s+='<div class="lb-p" style="font-size:'+fp.toFixed(1)+'pt">'+m(pr)+' ج.م</div>';
   s+='</div>';
@@ -3381,7 +3381,7 @@ function lblPrint(){
    +'.lb-n{line-height:1.15;font-weight:700;overflow:hidden;width:100%;padding:0 0.5mm}'
    +'.lb-b{width:100%;padding:0 3mm}.lb-c{line-height:1;letter-spacing:0.3px;direction:ltr;font-family:monospace}'
    +'.lb-p{font-weight:800;line-height:1.1}'
-   +'#grid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0}';
+   +'#grid{display:grid;grid-template-columns:repeat('+Math.floor(202/w)+','+w+'mm);gap:0;justify-content:start}';
   var body='<div id="grid">';
   for(var i=0;i<cells.length;i++)body+=lblCell(cells[i],w,h);
   body+='</div>';
