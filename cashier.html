@@ -900,6 +900,12 @@ function commitSale(printIt){
     var inv2={no:d.no,day:d.day,time:d.time,customer:inv.customer,phone:inv.phone,subtotal:d.subtotal,disc:d.disc,total:d.total,
       pay:d.pay||inv.pay,note:inv.note,dep:0,depDate:"",cash:inv.cash,card:inv.card,level:LEVEL,
       items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
+    if(S.custCard){
+      var _earn=Math.floor((Number(d.total)||0)/(CUR||10));
+      inv2.ptsEarned=_earn;
+      inv2.ptsAfter=Math.max(0,(Number(S.custPts)||0)-(Number(S.ptsUse)||0)+_earn);
+      inv2.cardno=S.custCard;
+    }
     if(d.stock){applyStock(d.stock)}
     S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
     $("ccard").value="";$("custNote").hidden=true;
@@ -1337,6 +1343,10 @@ function rcptCanvas(v){
   solid();
   pair('الإجمالي',m(v.total)+' ج.م',27,800);
   if(v.disc>0){setf(22,800);x.direction='rtl';x.textAlign='center';x.fillStyle='#0f7a3d';x.fillText('وفّرت '+m(v.disc)+' جنيه',W/2,y);y+=31;x.fillStyle='#000'}
+  if(v.ptsAfter!=null){
+    pair('نقط الفاتورة دي','+'+m(v.ptsEarned),16,700);
+    pair('إجمالي نقطك بعد الفاتورة',m(v.ptsAfter),16,700);
+  }
   pair('طريقة الدفع',v.pay||'كاش',18,700);
   if(v.cash>0&&v.card>0){pair('كاش',m(v.cash)+' ج.م',16,700);pair('فيزا',m(v.card)+' ج.م',16,700);}
   if(v.dep>0){
@@ -1393,6 +1403,7 @@ function waBody(inv){
     t+="الإجمالي: "+m(inv.total)+" ج.م\n";
   }
   if(inv.pay)t+="طريقة الدفع: "+inv.pay+"\n";
+  if(inv.ptsAfter!=null){t+="نقط الفاتورة دي: +"+m(inv.ptsEarned)+"\n";t+="إجمالي نقطك: "+m(inv.ptsAfter)+"\n";}
   t+="\nمكتبة المهندس — شكرًا لتعاملكم معنا";
   return t;
 }
