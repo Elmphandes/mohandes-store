@@ -252,6 +252,15 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .lvlbar button{flex:1;border:1.5px solid #d9e4fb;background:#fff;color:#41506b;border-radius:10px;padding:7px 4px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .lvlbar button.on{background:#0f7a3d;color:#fff;border-color:#0f7a3d}
 .lvlbar button[data-lv="wholesale"].on{background:#1d4ed8;border-color:#1d4ed8}
+.lb{border:1px dashed #b9c6dd;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;background:#fff;border-radius:3px}
+.lb-n{line-height:1.15;font-weight:700;overflow:hidden;width:100%;padding:0 0.5mm}
+.lb-b{width:100%;padding:0 1mm}
+.lb-c{line-height:1;letter-spacing:0.3px;direction:ltr;font-family:monospace}
+.lb-p{font-weight:800;line-height:1.1}
+#lprev{display:flex;flex-wrap:wrap;gap:2mm;padding:2mm;background:#eef2fa;border-radius:10px;justify-content:center}
+.lrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #eef1f6}
+.lrow .lnm{flex:1;min-width:0;font-size:12.5px;line-height:1.3}
+.lrow .lnm small{display:block;color:#5b6b86;font-size:11px}
 </style>
 </head>
 <body>
@@ -3208,16 +3217,7 @@ function shiftPrint(d){
   var w=window.open("","_blank");
   w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>وردية '+esc(d.no)+'</title><style>'
    +'body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:13px}table{border-collapse:collapse;width:100%;max-width:420px}'
-   +'td{border:1px solid #bbb;padding:6px}h2{font-size:17px;margin:0 0 4px}.c{text-align:center;margin-bottom:8px}.lb{border:1px dashed #b9c6dd;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;background:#fff;border-radius:3px}
-.lb-n{line-height:1.15;font-weight:700;overflow:hidden;width:100%;padding:0 0.5mm}
-.lb-b{width:100%;padding:0 1mm}
-.lb-c{line-height:1;letter-spacing:0.3px;direction:ltr;font-family:monospace}
-.lb-p{font-weight:800;line-height:1.1}
-#lprev{display:flex;flex-wrap:wrap;gap:2mm;padding:2mm;background:#eef2fa;border-radius:10px;justify-content:center}
-.lrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #eef1f6}
-.lrow .lnm{flex:1;min-width:0;font-size:12.5px;line-height:1.3}
-.lrow .lnm small{display:block;color:#5b6b86;font-size:11px}
-</style></head><body>'
+   +'td{border:1px solid #bbb;padding:6px}h2{font-size:17px;margin:0 0 4px}.c{text-align:center;margin-bottom:8px}</style></head><body>'
    +'<div class="c"><h2>مكتبة المهندس — تقرير وردية</h2><div>وردية رقم '+esc(d.no)+' — '+esc(d.day)+' '+esc(d.time)+'</div></div>'
    +'<table><tr><td>رصيد افتتاحي</td><td>'+m(d.opening)+'</td></tr>'
    +'<tr><td>إجمالي الوارد</td><td>'+m(d.inn)+'</td></tr>'
