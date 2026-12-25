@@ -618,7 +618,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card">
         <h2>الحضور والانصراف</h2>
         <p class="hint">اختار اسمك واكتب رقمك السري، وبعدين دوس «حضور» أول ما توصل و«انصراف» قبل ما تمشي.</p>
-        <select id="attEmp" style="font-size:15px;width:100%"></select>
+        <input id="attEmp" list="attNames" placeholder="اسمك" style="font-size:15px;width:100%">
+        <datalist id="attNames"></datalist>
         <input id="attPin" type="password" inputmode="numeric" placeholder="الرقم السري (اختياري)" style="font-size:15px;margin-top:6px;width:100%">
         <div style="display:flex;gap:8px;margin-top:8px">
           <button class="btn" id="attIn" style="margin:0">حضور</button>
@@ -4528,10 +4529,10 @@ function attLoadUsers(){
   api({kind:"ulist"}).then(function(d){
     if(!d||!d.ok)return;
     ATT_USERS=(d.users||[]).filter(function(u){return u.active});
-    var s=$("attEmp");if(!s)return;
+    var dl=$("attNames");if(!dl)return;
     var h='';
-    for(var i=0;i<ATT_USERS.length;i++)h+='<option>'+esc(ATT_USERS[i].name)+'</option>';
-    s.innerHTML=h||'<option>مفيش مستخدمين</option>';
+    for(var i=0;i<ATT_USERS.length;i++)h+='<option value="'+esc(ATT_USERS[i].name)+'"></option>';
+    dl.innerHTML=h;
   }).catch(function(){});
 }
 function attMsg(t,bad){
