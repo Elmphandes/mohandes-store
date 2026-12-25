@@ -140,6 +140,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 @media print{
   body{background:#fff}
   body>*{display:none!important}
+  html,body{width:80mm;margin:0;padding:0;background:#fff}
   #rcpt{display:block!important;width:80mm;margin:0;padding:0}
   #drawSlip{display:block!important;width:80mm;margin:0;padding:0;text-align:center;font-family:Tahoma,Arial,sans-serif}
   body.twocopy #rcpt2{display:block!important;width:80mm;margin:0;padding:0}
@@ -764,8 +765,10 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <div id="rcprev" style="max-width:240px;margin:8px auto"></div>
     <button class="btn" id="m-print">طباعة الفاتورة</button>
     <button class="btn nv sm" id="m-pdf">حفظ PDF</button>
+    <button class="btn gh sm" id="m-a4">طباعة A4</button>
     <button class="btn gh sm" id="m-close">إغلاق</button>
     <p class="hint" id="m-hint" hidden>في نافذة الطباعة اختار «حفظ كـ PDF» عشان تنزل نسخة سوفت كوبي على الموبايل أو الكمبيوتر.</p>
+    <p class="hint" id="m-rhint">لو الفاتورة طلعت صغيرة في ركن ورقة كبيرة: في نافذة الطباعة اختار مقاس الورق <b>80mm</b> (أو Roll Paper) بدل A4. ولو عايز نسخة على ورق عادي دوس «طباعة A4».</p>
   </div>
 </div>
 
@@ -1771,8 +1774,20 @@ function doPrint(pdf){
   $("m-hint").hidden=!pdf;
   setTimeout(function(){window.print()},pdf?250:60);
 }
+function printA4(){
+  var el=document.getElementById("rcpt");
+  if(!el||!S.inv)return;
+  var w=window.open("","_blank");
+  if(!w){alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.");return}
+  var css='@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000;font-size:12.5pt;line-height:1.7}'
+   +'img{max-width:55mm;height:auto;display:block;margin:0 auto}table{width:100%;border-collapse:collapse;font-size:12pt}td,th{padding:3px 4px;border-bottom:1px solid #ddd}'
+   +'.rc-h{text-align:center;font-size:17pt;font-weight:800;margin-bottom:6px}';
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+esc(String(S.inv.no||""))+' — A4</title><style>'+css+'</style></head><body>'+el.innerHTML+'</body></html>');
+  w.document.close();w.focus();setTimeout(function(){w.print()},700);
+}
 $("m-print").addEventListener("click",function(){doPrint(false)});
 $("m-pdf").addEventListener("click",function(){doPrint(true)});
+$("m-a4").addEventListener("click",function(){printA4()});
 $("m-close").addEventListener("click",function(){$("mdl").hidden=true});
 $("mdl").addEventListener("click",function(e){if(e.target===$("mdl")&&Date.now()-(S.openedAt||0)>900)$("mdl").hidden=true});
 /* ===== الأرشيف ===== */
