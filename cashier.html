@@ -1535,8 +1535,8 @@ function loadOrders(){
         +'<div style="font-size:12.5px;color:#41506b;margin:4px 0">'+esc(r["الأصناف"]||"")+'</div>'
         +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'
         +'<span style="font-weight:800">'+m(r["الإجمالي"]||0)+' ج.م · '+esc(r["الاستلام"]||"")+'</span>'
-        +(done?'<span class="sm" style="color:#1d7a3d;font-weight:800">اتحولت لفاتورة</span>'
-             :'<button class="btn sm" data-wc="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">تأكيد وتحويل لفاتورة</button> <button class="btn gh sm" data-ord="'+esc(r["رقم"]||"")+'" data-row="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">راجعها في السلة</button>')
+        +(done?'<span class="sm" style="color:#1d7a3d;font-weight:800">اتحولت لفاتورة</span> <button class="del" data-wdel="'+esc(r["_row"]||"")+'">حذف</button>'
+             :'<button class="btn sm" data-wc="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">تأكيد وتحويل لفاتورة</button> <button class="btn gh sm" data-ord="'+esc(r["رقم"]||"")+'" data-row="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">راجعها في السلة</button> <button class=\"del\" data-wdel="'+esc(r["_row"]||"")+'">حذف</button>')
         +'</div></div>';
     }
     b.innerHTML=h;
@@ -5820,6 +5820,17 @@ document.addEventListener("click",function(e){
     if(d.unmatched&&d.unmatched.length)alert("أصناف مش متطابقة وماتخصمتش: "+d.unmatched.join(" · "));
     loadOrders();
   }).catch(function(){b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";alert("مش قادر أوصل للسيرفر")});
+});
+/* ===== حذف طلب موقع ===== */
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-wdel]"):null;if(!b)return;
+  if(!confirm("أحذف الطلب من الشيت؟ لو كان اتحول لفاتورة، الفاتورة نفسها مش هتتمسح — امسحها من الأرشيف لو محتاج."))return;
+  b.disabled=true;
+  api({kind:"wordel",row:b.getAttribute("data-wdel")}).then(function(d){
+    if(!d||!d.ok){alert("مش قادر أمسح الطلب — جرّب تاني");b.disabled=false;return}
+    note("اتمسح الطلب"+(d.no?(" رقم "+d.no):""));
+    loadOrders();
+  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
 });
 /* ===== بدء ===== */
 
