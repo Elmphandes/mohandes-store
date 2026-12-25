@@ -2439,7 +2439,7 @@ function loadBooks(){
         +'<div class="sbtns"><select data-bpay="'+esc(b.no)+'" style="max-width:150px"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
         +'<button class="btn nv sm" data-bdlv="'+esc(b.no)+'">تم التسليم</button>'
         +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button>'
-        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')
+        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'" data-paym="'+payM+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')
         +'</div>'
         +'<div data-depf="'+esc(b.no)+'" hidden style="margin-top:8px;border:1.5px dashed #cfdaf1;border-radius:10px;padding:8px;background:#f8fbff">'
         +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
@@ -4974,7 +4974,8 @@ $("blist").addEventListener("click",function(e){
     if(f){
       f.hidden=!f.hidden;
       f.setAttribute("data-mode",ad?"adjust":"collect");
-      if(!f.hidden){var a=f.querySelector("[data-damt]");if(a&&!a.value)a.value=Number((op||ad).getAttribute("data-def"))||0}
+      if(!f.hidden){var a=f.querySelector("[data-damt]");if(a&&!a.value)a.value=Number((op||ad).getAttribute("data-def"))||0;
+        if(ad){var sm=f.querySelector("[data-dmth]"),pm=ad.getAttribute("data-paym");if(sm&&pm){for(var oi=0;oi<sm.options.length;oi++){if(sm.options[oi].text===pm){sm.selectedIndex=oi;break}}}}}
     }
     return;
   }
