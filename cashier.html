@@ -1897,10 +1897,11 @@ $("bsave").addEventListener("click",function(){
     b.disabled=false;b.textContent="حفظ الحجز";
     if(!d||!d.ok){$("berr").hidden=false;$("berr").textContent="مش قادر أحفظ الحجز — جرّب تاني";return}
     $("berr").hidden=true;
+    var _bkLines=BLINES.slice();
     BLINES=[];drawBLines();$("bcn").value="";$("bcp").value="";$("bdep").value="";$("bnote").value="";$("bq").value="";$("bres").innerHTML="";
     note("اتحفظ حجز رقم "+d.no+" — إجمالي "+m(d.total)+" ج.م");
     bookReceipt({no:d.no,day:d.day||new Date().toISOString().slice(0,10),time:d.time||"",
-      customer:cust,phone:ph,dep:dep,total:d.total,items:BLINES.slice()});
+      customer:cust,phone:ph,dep:dep,total:d.total,items:_bkLines});
     loadBooks();loadBookCache();
   }).catch(function(){b.disabled=false;b.textContent="حفظ الحجز";$("berr").hidden=false;$("berr").textContent="مش قادر أوصل للسيرفر — جرّب تاني"});
 });
