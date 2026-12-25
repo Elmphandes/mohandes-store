@@ -1024,7 +1024,8 @@ function payCommit(printIt){
 function commitSale(printIt){
   if(!S.cart.length)return;
   var _pay=($("pay").value||"");
-  if(/فيزا|فوري/.test(_pay)){
+  var _visa=/فيزا|فوري/.test(_pay)||(typeof PM!=="undefined"&&PM&&(PM.mode==="visa"||PM.mode==="split"));
+  if(_visa){
     var _tn=($("transno").value||"").trim();
     if(!_tn){err("اكتب رقم العملية من ماكينة فوري الأول");$("transno").focus();return}
   }
