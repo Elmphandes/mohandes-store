@@ -1367,8 +1367,8 @@ function card_(it){
   var soon=it.st==="قريبًا";
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
-  return '<div class="ic'+((out||soon)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
-    +'<div class="ft"><span class="pv'+(zero||soon?" z":"")+'">'+(soon?"السعر قريبًا":(zero?"من غير سعر":m(pp)+" ج.م"))+'</span>'+(soon?'<span class="av" style="color:#1d4ed8;font-weight:800">غير متوفر</span>':av)+'</div></div>';
+  return '<div class="ic'+((out||soon||zero)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
+    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":m(pp)+" ج.م")+'</span>'+((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av)+'</div></div>';
 }
 function renderItems(){
   var q=($("q").value||"").trim(),h="",c=0,list=[];
@@ -1466,6 +1466,7 @@ function addItem(code){
   var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
   if(!it)return;
   if(it.st==="قريبًا"){note("«"+it.n+"» لسه ما نزلش — السعر قريبًا، ومتاح للحجز بعربون 100 جنيه");return}
+  if(!(priceOf(it)>0)){note("«"+it.n+"» السعر لسه مش محدد — هيتحدد قريبًا ومش بيتضاف للفاتورة");return}
   if(Number(it.q)<=0){
     if(!isMgr()){note("«"+it.n+"» نفذت الكمية — متاح للحجز بعربون بس");return}
     if(!confirm("«"+it.n+"» رصيده صفر. تبيع بالسالب؟"))return;
