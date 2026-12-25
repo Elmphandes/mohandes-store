@@ -303,6 +303,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-users">المستخدمين</button>
     <button id="t-cnt">الجرد</button>
     <button id="t-lbl">الملصقات</button>
+    <button id="t-close">التقفيلة</button>
   </div>
   <div class="wrap">
 
@@ -357,7 +358,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card">
         <h2>بيانات الفاتورة</h2>
         <label for="pay">طريقة الدفع</label>
-        <select id="pay"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>
+        <select id="pay"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا / فوري</option><option>آجل</option></select>
         <label for="cn">اسم العميل (اختياري)</label>
         <input id="cn" type="text" maxlength="40" placeholder="اسم العميل">
         <label for="cp">تليفون العميل (اختياري)</label>
@@ -513,6 +514,23 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card"><h2>آخر عمليات الجرد</h2><div id="cntHist"><div class="empty">…</div></div></div>
     </section>
 
+    <section id="v-close" hidden>
+      <div class="card">
+        <h2>تقفيلة اليوم</h2>
+        <div class="rdates">
+          <div><label for="clday">اليوم</label><input type="date" id="clday"></div>
+          <div style="flex:0 0 auto;min-width:0"><button class="btn sm" id="clgo" style="margin-top:0">اعرض</button></div>
+        </div>
+        <p class="hint">الكاش هو اللي بيتقفل في الدرج. فلوس الفيزا / فوري مش في الدرج — بتوصل الحساب بعدين، فبتتقفل لوحدها على تقرير الماكينة.</p>
+      </div>
+      <div id="closeBody"><div class="card"><div class="empty">اختار اليوم واضغط اعرض.</div></div></div>
+      <div class="card" id="closeFoot" hidden>
+        <button class="btn nv sm" id="clsave">حفظ التقفيلة</button>
+        <button class="btn gh sm" id="clprint">طباعة ورقة التقفيلة</button>
+        <p class="err" id="clerr" hidden></p>
+      </div>
+      <div class="card"><h2>تقفيلات محفوظة</h2><div id="clList"><div class="empty">…</div></div></div>
+    </section>
     <section id="v-lbl" hidden>
       <div class="card">
         <h2>ملصقات الباركود</h2>
@@ -1019,7 +1037,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po","users","cnt","lbl"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po","users","cnt","lbl","close"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -3537,6 +3555,11 @@ $("lblList").addEventListener("input",function(e){
 });
 $("lblClear").addEventListener("click",function(){LBL=[];lblDraw()});
 $("lprint").addEventListener("click",lblPrint);
+$("t-close").addEventListener("click",function(){
+  show("close");
+  if(!$("clday").value){var d=new Date();$("clday").value=d.toISOString().slice(0,10)}
+  loadClose();
+});
 $("t-lbl").addEventListener("click",function(){
   if(!$("lcat").options.length){var gs=groups(),h="";for(var i=0;i<gs.length;i++)h+='<option value="'+esc(gs[i])+'">'+esc(gs[i])+'</option>';$("lcat").innerHTML=h}
   show("lbl");lblDraw();
@@ -3792,6 +3815,149 @@ function kbShow(on){var b=$("kbar");if(b)b.style.display=on?"flex":"none"}
     else if(k==="F9"){if(S.cart.length)$("save").click()}
   });
 })();
+
+
+/* ===== تقفيلة اليوم ===== */
+var CLD=null;
+function clBucket(pays){
+  var out={cash:0,wallet:0,insta:0,pos:0,credit:0,other:0},oth=[];
+  for(var i=0;i<(pays||[]).length;i++){
+    var p=String(pays[i].p||""),t=Number(pays[i].t)||0;
+    if(/كاش\+/.test(p)){out.other+=t;oth.push([p,t]);continue}
+    if(/فودافون/.test(p))out.wallet+=t;
+    else if(/إنستا|انستا|insta/i.test(p))out.insta+=t;
+    else if(/فيزا|فوري|ماكينة/.test(p))out.pos+=t;
+    else if(/آجل/.test(p))out.credit+=t;
+    else if(/كاش/.test(p))out.cash+=t;
+    else {out.other+=t;oth.push([p,t])}
+  }
+  out.oth=oth;
+  return out;
+}
+function loadClose(){
+  var day=$("clday").value;
+  if(!day)return;
+  $("closeBody").innerHTML='<div class="card"><div class="empty">…</div></div>';
+  $("closeFoot").hidden=true;
+  api({kind:"drawer",day:day}).then(function(d){
+    if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("closeBody").innerHTML='<div class="card"><div class="empty">مش قادر أجيب حركة اليوم.</div></div>';return}
+    CLD=d;renderClose();
+    loadCloseList();
+  }).catch(function(){$("closeBody").innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر.</div></div>'});
+}
+function renderClose(){
+  var d=CLD,b=clBucket(d.pays),cashNet=Math.round((b.cash-(Number(d.retCash)||0))*100)/100;
+  var h='<div class="card"><div class="kpis">'
+   +'<div class="kpi"><div class="kl">إجمالي المبيعات</div><div class="kv">'+m(d.sales)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">كاش</div><div class="kv">'+m(b.cash)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">فودافون كاش</div><div class="kv">'+m(b.wallet)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">إنستا باي</div><div class="kv">'+m(b.insta)+' ج.م</div></div>'
+   +'<div class="kpi" style="background:#eef4ff"><div class="kl">فيزا / فوري</div><div class="kv">'+m(b.pos)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">آجل</div><div class="kv">'+m(b.credit)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">مرتجعات نقدية</div><div class="kv" style="color:#c2265a">-'+m(d.retCash||0)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">صافي الكاش المتوقع</div><div class="kv">'+m(cashNet)+' ج.م</div></div>'
+   +'</div>';
+  if(b.oth&&b.oth.length){
+    h+='<p class="hint">فيه طرق دفع مختلطة: '+b.oth.map(function(o){return esc(o[0])+' '+m(o[1])+' ج.م'}).join(' · ')+'</p>';
+  }
+  h+='</div>';
+  h+='<div class="card"><h2>العدّ الفعلي</h2><div class="prow">'
+   +'<div><label for="clCash">الدرج (كاش)</label><input id="clCash" type="number" min="0" step="0.5" inputmode="decimal" value="'+cashNet+'"></div>'
+   +'<div><label for="clWallet">المحفظة (فودافون كاش)</label><input id="clWallet" type="number" min="0" step="0.5" inputmode="decimal" value="'+b.wallet+'"></div>'
+   +'</div><div class="prow">'
+   +'<div><label for="clInsta">إنستا باي</label><input id="clInsta" type="number" min="0" step="0.5" inputmode="decimal" value="'+b.insta+'"></div>'
+   +'<div><label for="clPos">إجمالي ماكينة فوري</label><input id="clPos" type="number" min="0" step="0.5" inputmode="decimal" value="'+b.pos+'"></div>'
+   +'</div><div id="clDiffs" style="margin-top:8px"></div>'
+   +'<label for="clNote">ملاحظات</label><input id="clNote" type="text" maxlength="80" placeholder="مثال: عجز 5 جنيه في الدرج">'
+   +'<p class="hint">الفيزا / فوري مش في الدرج — بتوصل الحساب بعدين. الفرق هنا بيقارن المسجّل في البرنامج بتقرير الماكينة.</p>'
+   +'</div>';
+  $("closeBody").innerHTML=h;
+  $("closeFoot").hidden=false;
+  clCalc();
+  ["clCash","clWallet","clInsta","clPos"].forEach(function(id){$(id).addEventListener("input",clCalc)});
+}
+function clCalc(){
+  if(!CLD)return;
+  var b=clBucket(CLD.pays),cashNet=Math.round((b.cash-(Number(CLD.retCash)||0))*100)/100;
+  var rows=[["الدرج",Number($("clCash").value)||0,cashNet],["المحفظة",Number($("clWallet").value)||0,b.wallet],["إنستا باي",Number($("clInsta").value)||0,b.insta],["فوري",Number($("clPos").value)||0,b.pos]];
+  var h='<table class="rt"><thead><tr><th>الخانة</th><th>المسجّل</th><th>العدّ</th><th>الفرق</th></tr></thead><tbody>';
+  for(var i=0;i<rows.length;i++){
+    var df=Math.round((rows[i][1]-rows[i][2])*100)/100;
+    var col=df===0?'#0f7a3d':(Math.abs(df)>=50?'#c2265a':'#a85b00');
+    h+='<tr><td>'+rows[i][0]+'</td><td>'+m(rows[i][2])+'</td><td style="font-weight:800">'+m(rows[i][1])+'</td>'
+      +'<td style="font-weight:800;color:'+col+'">'+(df>0?'زيادة +':(df<0?'عجز ':'مطابق '))+(df===0?'':m(Math.abs(df)))+(df===0?'':' ج.م')+'</td></tr>';
+  }
+  h+='</tbody></table>';
+  var big=rows.some(function(r){return Math.abs(Math.round((r[1]-r[2])*100)/100)>=50});
+  if(big)h+='<p class="err" style="color:#c2265a">فيه فرق كبير (50 ج.م أو أكتر) — راجعه قبل الحفظ.</p>';
+  $("clDiffs").innerHTML=h;
+}
+function closeSave(){
+  if(!CLD)return;
+  var b=clBucket(CLD.pays),cashNet=Math.round((b.cash-(Number(CLD.retCash)||0))*100)/100;
+  var payload={kind:"closesave",day:CLD.day,user:(S.user&&S.user.name)||"المدير",sales:CLD.sales,cash:b.cash,wallet:b.wallet,insta:b.insta,pos:b.pos,credit:b.credit,
+    returns:CLD.retCash,expectedCash:cashNet,
+    countedCash:Number($("clCash").value)||0,countedWallet:Number($("clWallet").value)||0,countedInsta:Number($("clInsta").value)||0,countedPos:Number($("clPos").value)||0,
+    note:$("clNote").value};
+  var bt=$("clsave");bt.disabled=true;bt.textContent="بنحفظ…";
+  api(payload).then(function(d){
+    bt.disabled=false;bt.textContent="حفظ التقفيلة";
+    var e=$("clerr");
+    if(!d||!d.ok){e.hidden=false;e.textContent="مش قادر أحفظ التقفيلة — جرّب تاني.";return}
+    e.hidden=false;e.style.color="#0f7a3d";e.textContent="اتحفظت التقفيلة رقم "+d.no+" ليوم "+d.day;
+    loadCloseList();
+  }).catch(function(){bt.disabled=false;bt.textContent="حفظ التقفيلة";$("clerr").hidden=false;$("clerr").textContent="مش قادر أوصل للسيرفر.";});
+}
+function closePrint(){
+  if(!CLD)return;
+  var d=CLD,b=clBucket(d.pays),cashNet=Math.round((b.cash-(Number(d.retCash)||0))*100)/100;
+  var cash=Number($("clCash").value)||0,wal=Number($("clWallet").value)||0,ins=Number($("clInsta").value)||0,pos=Number($("clPos").value)||0;
+  function row(a,v){return '<tr><td style="border:1px solid #bbb;padding:6px">'+a+'</td><td style="border:1px solid #bbb;padding:6px;font-weight:800">'+v+'</td></tr>'}
+  var h='<h2 style="margin:0 0 6px">مكتبة المهندس — تقفيلة يوم '+esc(d.day)+'</h2>'
+   +'<table dir="rtl" style="border-collapse:collapse;font-family:Tahoma;font-size:13px;width:100%;max-width:420px">'
+   +row("إجمالي المبيعات",m(d.sales)+" ج.م")
+   +row("كاش",m(b.cash)+" ج.م")
+   +row("فودافون كاش",m(b.wallet)+" ج.م")
+   +row("إنستا باي",m(b.insta)+" ج.م")
+   +row("فيزا / فوري (مش في الدرج)",m(b.pos)+" ج.م")
+   +row("آجل",m(b.credit)+" ج.م")
+   +row("مرتجعات نقدية","-"+m(d.retCash||0)+" ج.م")
+   +row("صافي الكاش المتوقع",m(cashNet)+" ج.م")
+   +row("الدرج المعدود",m(cash)+" ج.م")
+   +row("فرق الدرج",(cash-cashNet>0?'+':'')+m(cash-cashNet)+" ج.م")
+   +row("المحفظة المعدودة",m(wal)+" ج.م")
+   +row("فرق المحفظة",(wal-b.wallet>0?'+':'')+m(wal-b.wallet)+" ج.م")
+   +row("إنستا المعدود",m(ins)+" ج.م")
+   +row("فرق إنستا",(ins-b.insta>0?'+':'')+m(ins-b.insta)+" ج.م")
+   +row("ماكينة فوري (تقرير)",m(pos)+" ج.م")
+   +row("فرق فوري",(pos-b.pos>0?'+':'')+m(pos-b.pos)+" ج.م")
+   +'</table>'
+   +'<p style="font-family:Tahoma;font-size:11.5px">ملاحظة: فلوس الفيزا / فوري مش بتتحسب في تقفيلة الدرج — بتوصل الحساب بعدين.</p>'
+   +'<p style="font-family:Tahoma;font-size:11.5px">ملاحظات: '+esc($("clNote").value||"—")+' — المستخدم: '+esc((S.user&&S.user.name)||"")+' — '+esc(new Date().toLocaleString("ar-EG"))+'</p>';
+  var w=window.open("","_blank");
+  if(!w){alert("المتصفح منع فتح نافذة الطباعة");return}
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقفيلة '+esc(d.day)+'</title></head><body>'+h+'</body></html>');
+  w.document.close();w.focus();setTimeout(function(){w.print()},500);
+}
+function loadCloseList(){
+  api({kind:"closelist"}).then(function(d){
+    if(!d||!d.ok)return;
+    var rows=d.rows||[];
+    if(!rows.length){$("clList").innerHTML='<div class="empty">مفيش تقفيلات محفوظة.</div>';return}
+    var h='<div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>#</th><th>اليوم</th><th>مبيعات</th><th>كاش</th><th>الدرج</th><th>فرق الدرج</th><th>فوري</th><th>فرق فوري</th><th>المستخدم</th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){var r=rows[i],bd=(Math.abs(r.diffCash)>=50);
+      h+='<tr'+(bd?' style="background:#fff5f7"':'')+'><td class="sm">'+esc(r.no)+'</td><td class="sm">'+esc(r.day)+' '+esc(r.time)+'</td><td>'+m(r.sales)+'</td><td>'+m(r.cash)+'</td>'
+        +'<td>'+m(r.countedCash)+'</td><td style="font-weight:800;color:'+(r.diffCash<0?'#c2265a':(r.diffCash>0?'#0f7a3d':'#41506b'))+'">'+(r.diffCash>0?'+':'')+m(r.diffCash)+'</td>'
+        +'<td>'+m(r.countedPos)+'</td><td style="font-weight:800;color:'+(r.diffPos<0?'#c2265a':(r.diffPos>0?'#0f7a3d':'#41506b'))+'">'+(r.diffPos>0?'+':'')+m(r.diffPos)+'</td>'
+        +'<td style="font-size:11.5px">'+esc(r.user||"")+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+    $("clList").innerHTML=h;
+  }).catch(function(){});
+}
+$("clgo").addEventListener("click",loadClose);
+$("clsave").addEventListener("click",closeSave);
+$("clprint").addEventListener("click",closePrint);
 
 
 /* ===== بدء ===== */
