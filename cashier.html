@@ -4464,6 +4464,7 @@ window.addEventListener("online",function(){setTimeout(flushQ,400)});
   },{passive:false});
   sc.addEventListener('scroll',upd);
   window.addEventListener('resize',upd);
+  if(window.ResizeObserver){var RO=new ResizeObserver(function(){upd()});RO.observe(sc);RO.observe(bar)}
   setTimeout(function(){upd();moreState()},60);
   setTimeout(function(){upd()},600);
 })();
