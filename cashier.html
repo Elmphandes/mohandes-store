@@ -1232,6 +1232,7 @@ function loadOrders(){
     var h="";
     for(var i=0;i<rows.length;i++){
       var r=rows[i];
+      if(/تجرب|تجاهل|TEST/i.test(String(r["الاسم"]||"")+String(r["ملاحظات"]||"")))continue;
       var st=String(r["الحالة"]||"");
       var done=/اتحولت|تم/i.test(st);
       h+='<div class="card" style="padding:10px 12px'+(done?';opacity:.6':'')+'">'
