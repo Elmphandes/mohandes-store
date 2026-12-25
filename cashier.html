@@ -493,6 +493,16 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn nv sm" id="cntSave" style="margin-top:8px">حفظ الجرد</button>
         <p class="err" id="cntErr" hidden></p>
       </div>
+      <div class="card">
+        <h2>تسوية مخزون</h2>
+        <p class="hint">اكتب الكمية الحقيقية اللي عدّيتها، والبرنامج يظبط الرصيد ويسجّل الفرق في سجل الحركات باسم «تسوية مخزون».</p>
+        <input id="adq" type="search" placeholder="امسح الباركود أو اكتب اسم/كود الصنف" style="font-size:15px">
+        <div id="adres" style="margin-top:6px"></div>
+        <div id="adList" style="margin-top:8px"></div>
+        <button class="btn nv sm" id="adSave" style="margin-top:8px">حفظ التسويات</button>
+        <p class="err" id="adErr" hidden></p>
+      </div>
+      <div class="card"><h2>آخر التسويات</h2><div id="adHist"><div class="empty">…</div></div></div>
       <div class="card"><h2>آخر عمليات الجرد</h2><div id="cntHist"><div class="empty">…</div></div></div>
     </section>
 
@@ -695,6 +705,14 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 <div class="mdl" id="lnMdl" hidden><div class="in" id="lmBody"></div></div>
 <div class="mdl" id="payMdl" hidden><div class="in" id="payBody"></div></div>
 <div class="mdl" id="whoMdl" hidden><div class="in" id="whoBody"></div></div>
+<div class="mdl" id="adPinMdl" hidden><div class="in">
+  <h2>تسوية مخزون — رقم المدير السري</h2>
+  <p class="hint">الرقم مطلوب في كل تسوية، وما بيتخزنش في الصفحة ولا في المتصفح.</p>
+  <input id="adPin" type="password" inputmode="numeric" maxlength="8" dir="ltr" placeholder="PIN" style="text-align:center;font-size:22px;letter-spacing:8px">
+  <p class="err" id="adPinErr" hidden></p>
+  <button class="btn nv sm" id="adPinGo" style="margin-top:8px">تأكيد التسوية</button>
+  <button class="btn gh sm" id="adPinX">إلغاء</button>
+</div></div>
 <div class="mdl" id="unMdl" hidden><div class="in" id="unBody"></div></div>
 
 <div id="rcpt"></div>
@@ -2446,7 +2464,7 @@ $("t-quo").addEventListener("click",function(){show("quo")});
 $("t-cust").addEventListener("click",function(){show("cust")});
 $("t-po").addEventListener("click",function(){show("po")});
 $("t-users").addEventListener("click",function(){show("users")});
-$("t-cnt").addEventListener("click",function(){show("cnt")});
+$("t-cnt").addEventListener("click",function(){show("cnt");loadAdjHist()});
 $("t-pur").addEventListener("click",function(){show("pur")});
 $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
@@ -3294,6 +3312,16 @@ function renderStock(){
       +'<td style="font-weight:800'+(cl?(';color:'+cl):'')+'">'+m(x.q)+'</td><td>'+m(x.val)+'</td></tr>';
   }
   h+='</tbody></table></div>';
+  var adj=(STK.adj||[]);
+  if(adj.length){
+    h+='<div class="card" style="padding:8px;overflow:auto"><h2 style="margin-bottom:6px">تسويات مخزون في الفترة ('+adj.length+') — صافي الفرق '+m(STK.adjSum||0)+'</h2>'
+      +'<table class="rt"><thead><tr><th>التاريخ</th><th>الصنف</th><th>كان</th><th>بقى</th><th>الفرق</th><th>المستخدم</th></tr></thead><tbody>';
+    for(var z=0;z<adj.length;z++){var a=adj[z],big=Math.abs(Number(a.diff)||0)>=5;
+      h+='<tr'+(big?' style="background:#fff5f7"':'')+'><td class="sm">'+esc(a.day)+' '+esc(a.time)+'</td><td>'+esc(a.n)+'<div class="sm">'+esc(a.c)+'</div></td>'
+        +'<td>'+m(a.old)+'</td><td>'+m(a.now)+'</td><td style="font-weight:800;color:'+((Number(a.diff)||0)<0?'#c2265a':'#0f7a3d')+'">'+((Number(a.diff)||0)>0?'+':'')+m(a.diff)+'</td><td style="font-size:11.5px">'+esc(a.user||"")+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+  }
   $("stockBody").innerHTML=h;
 }
 function stockTableHTML(){
@@ -3467,6 +3495,102 @@ $("t-lbl").addEventListener("click",function(){
   show("lbl");lblDraw();
 });
 
+/* ===== تسوية المخزون ===== */
+var ADJ={},ADJROWS=[];
+function adjRows(){var a=[];for(var k in ADJ)a.push(ADJ[k]);return a}
+function drawAdj(){
+  var a=adjRows(),h="";
+  if(!a.length)h='<div class="empty">لسه مفيش أصناف — ابحث فوق.</div>';
+  for(var i=0;i<a.length;i++){var r=a[i],d=Math.round((r.cnt-r.sys)*100)/100;
+    h+='<div class="lrow" data-ac="'+esc(r.c)+'"><span class="lnm">'+esc(r.n)+'<small>'+esc(r.c)+' · في النظام '+m(r.sys)+'</small></span>'
+     +'<span style="font-size:11.5px;color:#5b6b86">الكمية الحقيقية</span>'
+     +'<input class="adIn" type="number" min="0" step="1" inputmode="numeric" value="'+r.cnt+'" style="width:70px;text-align:center;font-weight:800">'
+     +'<span style="width:56px;text-align:center;font-weight:800;color:'+(d===0?'#0f7a3d':'#c2265a')+'">'+(d>0?'+':'')+m(d)+'</span>'
+     +'<button class="dl" data-ax="1" style="width:26px">×</button></div>';
+  }
+  $("adList").innerHTML=h;
+}
+function adjAdd(code){
+  var it=itemByCode(code);if(!it)return;
+  if(!ADJ[it.c])ADJ[it.c]={c:it.c,n:it.n,sys:Number(it.q)||0,cnt:Number(it.q)||0,note:""};
+  drawAdj();
+}
+function adjFind(){
+  var q=($("adq").value||"").trim().toLowerCase();
+  if(!q){$("adres").innerHTML="";return}
+  var out=[];
+  for(var i=0;i<S.items.length&&out.length<10;i++){var it=S.items[i];
+    var hay=(String(it.n||"")+" "+String(it.c||"")+" "+((it.bcs||[]).join(" "))).toLowerCase();
+    if(hay.indexOf(q)>=0)out.push(it);
+  }
+  if(!out.length){$("adres").innerHTML='<div class="empty" style="padding:6px">مفيش صنف بالاسم أو الكود ده.</div>';return}
+  var h="";
+  for(var j=0;j<out.length;j++){var x=out[j];
+    h+='<div class="lrow" data-aa="'+esc(x.c)+'"><span class="lnm">'+esc(x.n)+'<small>'+esc(x.c)+' · في النظام '+m(x.q)+'</small></span>'
+     +'<button class="btn gh sm" style="width:auto;padding:6px 12px;margin:0">أضف</button></div>';
+  }
+  $("adres").innerHTML=h;
+}
+function loadAdjHist(){
+  api({kind:"adjlist"}).then(function(d){
+    if(!d||!d.ok)return;
+    var rows=d.rows||[];
+    if(!rows.length){$("adHist").innerHTML='<div class="empty">مفيش تسويات لسه.</div>';return}
+    var h='<div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>التاريخ</th><th>الصنف</th><th>كان</th><th>بقى</th><th>الفرق</th><th>المستخدم</th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){var r=rows[i];
+      h+='<tr><td class="sm">'+esc(r.day)+' '+esc(r.time)+'</td><td style="font-size:11.5px">'+esc(r.n)+'<div class="sm">'+esc(r.c)+'</div></td><td>'+m(r.old)+'</td><td style="font-weight:800">'+m(r.now)+'</td><td style="font-weight:800;color:'+(r.diff<0?'#c2265a':'#0f7a3d')+'">'+(r.diff>0?'+':'')+m(r.diff)+'</td><td style="font-size:11.5px">'+esc(r.user||"")+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+    $("adHist").innerHTML=h;
+  }).catch(function(){});
+}
+$("adq").addEventListener("input",adjFind);
+$("adres").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest("[data-aa]"):null;if(!r)return;
+  adjAdd(r.getAttribute("data-aa"));
+});
+$("adList").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest("[data-ac]"):null;if(!r)return;
+  var c=r.getAttribute("data-ac"),x=e.target.closest("[data-ax]");
+  if(x){delete ADJ[c];drawAdj()}
+});
+$("adList").addEventListener("input",function(e){
+  if(!e.target.classList||!e.target.classList.contains("adIn"))return;
+  var r=e.target.closest("[data-ac]");if(!r)return;
+  var c=r.getAttribute("data-ac");
+  if(ADJ[c])ADJ[c].cnt=Math.max(0,Number(e.target.value)||0);
+  drawAdj();
+});
+$("adSave").addEventListener("click",function(){
+  var a=adjRows(),rows=[];
+  for(var i=0;i<a.length;i++)if(Math.round(a[i].cnt*100)/100!==Math.round(a[i].sys*100)/100)rows.push({c:a[i].c,cnt:a[i].cnt});
+  var er=$("adErr");er.hidden=true;er.style.color="";
+  if(!rows.length){er.hidden=false;er.textContent="مفيش فرق في الأصناف اللي في القايمة — عدّل الكمية الحقيقية الأول.";return}
+  ADJROWS=rows;
+  $("adPin").value="";$("adPinErr").hidden=true;
+  $("adPinMdl").hidden=false;$("adPin").focus();
+});
+$("adPinX").addEventListener("click",function(){$("adPinMdl").hidden=true;$("adPin").value="";});
+$("adPinGo").addEventListener("click",function(){
+  var pin=($("adPin").value||"").trim(),e=$("adPinErr");
+  if(!/^\d{3,10}$/.test(pin)){e.textContent="اكتب الرقم السري";e.hidden=false;return}
+  var b=this;b.disabled=true;b.textContent="بنحفظ…";
+  api({kind:"qadjust",pin:pin,rows:ADJROWS}).then(function(d){
+    b.disabled=false;b.textContent="تأكيد التسوية";
+    if(!d||!d.ok){
+      if(d&&d.error==="pin"){e.textContent="الرقم السري غلط — لازم رقم المدير";e.hidden=false;return}
+      $("adPinMdl").hidden=true;
+      var er=$("adErr");er.hidden=false;er.textContent="مش قادر أحفظ التسوية — جرّب تاني.";
+      return;
+    }
+    $("adPinMdl").hidden=true;$("adPin").value="";
+    if(d.stock)applyStock(d.stock);
+    var msg=d.rows.map(function(r){return r.n+": كان "+m(r.old)+"، بقى "+m(r.now)+" ("+(r.diff>0?"+":"")+m(r.diff)+")"}).join(" — ");
+    ADJ={};drawAdj();$("adq").value="";$("adres").innerHTML="";
+    var er2=$("adErr");er2.hidden=false;er2.style.color="#0f7a3d";er2.textContent="اتسجلت "+d.count+" تسوية — "+msg;
+    loadAdjHist();loadItems();
+  }).catch(function(){b.disabled=false;b.textContent="تأكيد التسوية";e.textContent="مش قادر أوصل للسيرفر.";e.hidden=false;});
+});
 /* ===== بدء ===== */
 (function init(){
   if(key()){$("gate").hidden=true;$("app").hidden=false;loadItems();drawCart();show("sell");whoLogin()}
