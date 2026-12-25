@@ -347,6 +347,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
             <button id="pos-drawer" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7">فتح الدرج</button>
           </div>
           <div class="posrow"><div class="srch"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود أو الباركود…" autocomplete="off"></div></div>
+          <button class="btn gh sm" id="qfree" style="width:auto;padding:7px 12px;margin:0 0 8px">+ صنف مش في المخزون</button>
           <div class="lvlbar" id="lvlbar">
             <button data-lv="retail" class="on">قطاعي</button>
             <button data-lv="wholesale">جملة</button>
@@ -416,6 +417,12 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         </div>
         <label for="bq">ابحث عن الصنف</label>
         <input id="bq" type="search" placeholder="اسم الصنف أو الكود…" autocomplete="off">
+        <button class="btn gh sm" id="bfree" style="width:auto;padding:7px 12px;margin-top:6px">+ صنف مش في المخزون</button>
+        <div id="bfreeBox" hidden style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+          <input id="bfn" type="text" placeholder="اسم الصنف" style="flex:2;min-width:140px">
+          <input id="bfp" type="number" min="0" step="0.5" inputmode="decimal" placeholder="السعر" style="flex:1;min-width:90px">
+          <button class="btn sm nv" id="bfadd" style="width:auto;padding:7px 12px;margin:0">إضافة</button>
+        </div>
         <div id="bres"></div>
         <div id="blines"></div>
         <div class="sumrow big"><span>إجمالي الحجز</span><span id="btot">0 ج.م</span></div>
@@ -2303,21 +2310,43 @@ function drawBLines(){
   $("blines").innerHTML=h||'<div class="empty">مفيش أصناف في الحجز — دوّر على الصنف وضيفه.</div>';
   $("btot").textContent=m(bTotal())+" ج.م";
 }
+function normAr(s){
+  s=String(s||"");
+  s=s.replace(/[\u064B-\u0652\u0670\u0640]/g,"");
+  s=s.replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+  s=s.replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d))});
+  return s.toLowerCase().replace(/\s+/g," ").trim();
+}
 function bSearch(){
-  var q=($("bq").value||"").trim().toLowerCase();
-  if(!q){$("bres").innerHTML="";return}
+  var raw=($("bq").value||"").trim();
+  if(!raw){$("bres").innerHTML="";return}
+  var toks=normAr(raw).split(" ").filter(function(t){return t});
   var out=[],n=0;
-  for(var i=0;i<S.items.length&&n<8;i++){var it=S.items[i];
-    if((it.n||"").toLowerCase().indexOf(q)<0&&String(it.c).toLowerCase().indexOf(q)<0)continue;
+  for(var i=0;i<S.items.length&&n<10;i++){var it=S.items[i];
+    var hay=normAr((it.n||"")+" "+(it.c||"")+" "+((it.bcs||[]).join(" ")));
+    var okAll=true;
+    for(var t=0;t<toks.length;t++){if(hay.indexOf(toks[t])<0){okAll=false;break}}
+    if(!okAll)continue;
     n++;out.push(it);
   }
   var h="";
   for(var j=0;j<out.length;j++){var x=out[j];
     h+='<div class="it" data-badd="'+esc(x.c)+'" style="cursor:pointer"><div class="nm"><div class="t">'+esc(x.n)+'</div><div class="m"><span class="cd">'+esc(x.c)+'</span><span>متاح: '+m(x.q)+'</span></div></div><div class="pr">'+m(x.s)+'<small> ج.م</small></div></div>';
   }
-  $("bres").innerHTML=h||'<div class="empty">مفيش صنف بالاسم ده.</div>';
+  $("bres").innerHTML=h||('<div class="empty">مفيش نتايج لـ «'+esc(raw)+'» — جرّب كلمة واحدة من اسم الصنف، أو اكتب الكود/الباركود.</div>');
 }
 $("bq").addEventListener("input",function(){clearTimeout(window._bt);window._bt=setTimeout(bSearch,250)});
+$("bfree").addEventListener("click",function(){var b=$("bfreeBox");b.hidden=!b.hidden;if(!b.hidden)$("bfn").focus()});
+$("bfadd").addEventListener("click",function(){
+  var n=($("bfn").value||"").trim(),p=parseFloat($("bfp").value||0);
+  var e=$("berr");
+  if(!n){e.hidden=false;e.textContent="اكتب اسم الصنف";return}
+  if(!(p>0)){e.hidden=false;e.textContent="اكتب سعر للصنف";return}
+  e.hidden=true;
+  var f=null;for(var i=0;i<BLINES.length;i++)if(BLINES[i].c===""&&BLINES[i].n===n){f=BLINES[i];break}
+  if(f)f.q=f.q+1;else BLINES.push({c:"",n:n,q:1,s:p,free:1});
+  $("bfn").value="";$("bfp").value="";drawBLines();
+});
 $("bres").addEventListener("click",function(e){
   var t=e.target.closest?e.target.closest("[data-badd]"):null;if(!t)return;
   var code=t.getAttribute("data-badd"),it=null;
@@ -4784,6 +4813,17 @@ $("trHist").addEventListener("click",function(e){var b=e.target.closest?e.target
   var v=b.getAttribute("data-trv"),d2=b.getAttribute("data-trd");
   if(v)trRecv(v); else if(d2)trDel(d2);});
 
+function addFreeSale(){
+  var n=prompt("اسم الصنف اللي مش في المخزون");
+  if(!n)return;
+  n=n.trim();if(!n)return;
+  var p=parseFloat(prompt("سعره كام؟","0")||"0");
+  if(!(p>0)){note("سعر غير صحيح — الصنف ما اتضافش");return}
+  var ln=null;for(var i=0;i<S.cart.length;i++)if(S.cart[i].c===""&&S.cart[i].n===n){ln=S.cart[i];break}
+  if(ln)ln.q=ln.q+1;else S.cart.push({c:"",n:n,g:"",s:p,q:1,lv:LEVEL,free:1});
+  drawCart();note("اتضاف صنف يدوي: "+n+" — "+m(p)+" ج.م (مش بيخصم من المخزون)");
+}
+$("qfree").addEventListener("click",addFreeSale);
 /* ===== بدء ===== */
 (function init(){
   if(key()){
