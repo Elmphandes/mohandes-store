@@ -5585,23 +5585,25 @@ function itOpen(c){
    +'<div class="prow"><div><label>اسم الصنف</label><input id="itN" type="text" value="'+esc(it.n)+'"></div><div><label>التصنيف</label><input id="itG" type="text" value="'+esc(it.g||"")+'"></div></div>'
    +'<div class="prow"><div><label>سعر الشراء</label><input id="itB" type="number" step="0.25" value="'+(Number(it.b)||0)+'"></div><div><label>سعر البيع</label><input id="itS" type="number" step="0.25" value="'+(Number(it.s)||0)+'"></div></div>'
    +'<div class="prow"><div><label>السلسلة</label><input id="itSer" type="text" value="'+esc(it.ser||"")+'"></div><div><label>الناشر</label><input id="itPub" type="text" value="'+esc(it.pub||"")+'"></div></div>'
-   +'<div class="prow"><div><label>الترم</label><input id="itTrm" type="text" value="'+esc(it.trm||"")+'" placeholder="أول / تاني"></div><div><label>سنة الطبعة</label><input id="itEd" type="text" value="'+esc(it.ed||"")+'" placeholder="2026"></div></div>'
+   +'<div class="prow"><div><label>الترم</label><input id="itTrm" type="text" value="'+esc(it.trm||"")+'" placeholder="أول / تاني"></div><div><label>سنة الطبعة</label><input id="itEd" type="text" value="'+esc(it.ed||"")+'" placeholder="2026"></div></div>' 
+   +'<div class="prow"><div><label>ISBN</label><input id="itIsbn" type="text" dir="ltr" value="'+esc(it.isbn||"")+'" placeholder="9789770000000"></div><div style="flex:0 0 auto"><button class="btn gh sm" id="itIsbnGo" style="margin-top:0">جيب بيانات الكتاب</button></div></div>'
    +'<p class="err" id="itErr" hidden></p>'
    +'<button class="btn nv" id="itSave">حفظ التعديل</button>';
   $("itBody").innerHTML=h;$("itMdl").hidden=false;
   $("itX").addEventListener("click",function(){$("itMdl").hidden=true});
+  $("itIsbnGo").addEventListener("click",isbnFetch);
   $("itMdl").onclick=function(e){if(e.target===this)this.hidden=true};
   $("itSave").addEventListener("click",function(){
     var btn=this,e2=$("itErr");
     var p={c:it.c,n:$("itN").value.trim(),g:$("itG").value.trim(),b:parseFloat($("itB").value||0),s:parseFloat($("itS").value||0),
-      ser:$("itSer").value.trim(),pub:$("itPub").value.trim(),trm:$("itTrm").value.trim(),ed:$("itEd").value.trim()};
+      ser:$("itSer").value.trim(),pub:$("itPub").value.trim(),trm:$("itTrm").value.trim(),ed:$("itEd").value.trim(),isbn:$("itIsbn").value.trim()};
     if(!p.n){e2.hidden=false;e2.textContent="اكتب اسم الصنف";return}
     if(!isFinite(p.b)||p.b<0||!isFinite(p.s)||p.s<0){e2.hidden=false;e2.textContent="الأسعار لازم أرقام أكبر من صفر";return}
     e2.hidden=true;btn.disabled=true;btn.textContent="بيحفظ…";
-    api({kind:"itemedit",c:it.c,n:p.n,g:p.g,b:p.b,s:p.s,ser:p.ser,pub:p.pub,trm:p.trm,ed:p.ed}).then(function(d){
+    api({kind:"itemedit",c:it.c,n:p.n,g:p.g,b:p.b,s:p.s,ser:p.ser,pub:p.pub,trm:p.trm,ed:p.ed,isbn:p.isbn}).then(function(d){
       btn.disabled=false;btn.textContent="حفظ التعديل";
       if(!d||!d.ok){e2.hidden=false;e2.textContent="مش قادر أحفظ — جرّب تاني";return}
-      it.n=p.n;it.g=p.g;it.b=p.b;it.s=p.s;it.ser=p.ser;it.pub=p.pub;it.trm=p.trm;it.ed=p.ed;
+      it.n=p.n;it.g=p.g;it.b=p.b;it.s=p.s;it.ser=p.ser;it.pub=p.pub;it.trm=p.trm;it.ed=p.ed;it.isbn=p.isbn;
       try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}
       $("itMdl").hidden=true;note("اتحفظ تعديل «"+p.n+"»");
       renderItems();if($("stockBody"))loadStock();
@@ -5744,6 +5746,35 @@ document.addEventListener("click",function(e){
     loadSup();
   }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
 });
+/* ===== ISBN ===== */
+function isbnClean(v){return String(v||"").replace(/[^0-9Xx]/g,"").toUpperCase()}
+function isbnFetch(){
+  var code=isbnClean($("itIsbn").value),e=$("itErr"),btn=$("itIsbnGo");
+  if(code.length<10){e.hidden=false;e.textContent="اكتب ISBN صحيح (10 أو 13 رقم)";return}
+  btn.disabled=true;btn.textContent="بيدور…";
+  function done(d){
+    btn.disabled=false;btn.textContent="جيب بيانات الكتاب";
+    if(!d){e.hidden=false;e.textContent="مالقيتش الكتاب ده — اكتب البيانات بإيدك";return}
+    e.hidden=true;
+    if(d.title)$("itN").value=d.title;
+    if(d.pub)$("itPub").value=d.pub;
+    if(d.year)$("itEd").value=d.year;
+    if(d.ser)$("itSer").value=d.ser;
+    note("بيانات الكتاب اتجابت"+(d.author?(" — "+d.author):""));
+  }
+  fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:"+code+"&maxResults=1").then(function(r){return r.json()}).then(function(j){
+    var it=j&&j.items&&j.items[0];
+    if(it&&it.volumeInfo){var v=it.volumeInfo;
+      done({title:v.title||"",pub:v.publisher||"",year:String(v.publishedDate||"").slice(0,4),author:(v.authors||[]).join("، ")});
+      return;
+    }
+    return fetch("https://openlibrary.org/isbn/"+code+".json").then(function(r){return r.json()}).then(function(o){
+      if(!o||!o.title){done(null);return}
+      var yr=String(o.publish_date||"").match(/\d{4}/);
+      done({title:o.title,pub:(o.publishers&&o.publishers[0])||"",year:yr?yr[0]:"",author:""});
+    }).catch(function(){done(null)});
+  }).catch(function(){done(null)});
+}
 /* ===== بدء ===== */
 
 
