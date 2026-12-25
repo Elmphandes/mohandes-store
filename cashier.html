@@ -2726,7 +2726,7 @@ function loadSup(){
         +'<div class="shead"><div class="snm">'+esc(x.n)+'</div>'+(x.ph?'<a class="sph" href="tel:'+esc(x.ph)+'" dir="ltr">'+esc(x.ph)+'</a>':'')+'</div>'
         +'<div class="srows"><div><span>الفواتير</span><b>'+m(x.inv)+'</b></div>'
         +(x.open?'<div><span>رصيد سابق</span><b>'+m(x.open)+'</b></div><div><span>الإجمالي</span><b>'+m(x.total)+'</b></div>':'')
-        +(x.sn?'<div><span>إشعارات</span><b style="color:'+(x.sn>0?'#c2265a':'#0f7a3d')+'">'+m(x.sn)+'</b></div>':'')+'
+        +(x.sn?'<div><span>إشعارات</span><b style="color:'+(x.sn>0?'#c2265a':'#0f7a3d')+'">'+m(x.sn)+'</b></div>':'')
         +'<div><span>المدفوع</span><b>'+m(x.paid)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(x.rest)+'</b></div></div>'
         +(x.note?'<p class="snote">'+esc(x.note)+'</p>':'')
         +'<div class="sbtns"><button class="btn sm" data-pay="'+esc(x.n)+'">تسجيل دفعة</button>'
