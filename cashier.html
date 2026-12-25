@@ -1056,7 +1056,7 @@ function itemUnits(code){
   var spec="";
   for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){spec=S.items[i].u||"";break}
   var out=[];
-  if(spec){var parts=String(spec).split(";");for(var k=0;k<parts.length;k++){var t=parts[k].split("=");var nm=(t[0]||"").trim(),f=Number(t[1]);if(nm&&f>0)out.push({u:nm,f:f})}}
+  if(spec){var parts=String(spec).split(";");for(var k=0;k<parts.length;k++){var t=parts[k].split("=");var nm=(t[0]||"").trim(),f=Number(t[1]);if(nm&&f>0)out.push({u:nm,f:f,p:(Number(t[2])||0)})}}
   if(!out.length)out=[{u:"قطعة",f:1}];
   return out;
 }
@@ -1170,7 +1170,7 @@ function drawLine(){
       }
       if(a==="pl")LM.t.q=(Number(LM.t.q)||0)+1;
       else if(a==="mn")LM.t.q=Math.max(1,(Number(LM.t.q)||1)-1);
-      else if(u!=null){var U=itemUnits(LM.t.c)[parseInt(u,10)];LM.t.f=U.f;LM.t.u=U.u}
+      else if(u!=null){var U=itemUnits(LM.t.c)[parseInt(u,10)];LM.t.f=U.f;LM.t.u=U.u;if(Number(U.p)>0)LM.t.s=Math.round(Number(U.p)/U.f*1000)/1000;else{var _it=null;for(var _z=0;_z<S.items.length;_z++)if(String(S.items[_z].c)===String(LM.t.c)){_it=S.items[_z];break}if(_it)LM.t.s=priceOf(_it,LM.t.lv)}}
       else if(d){LM.t.dt=d}
       else if(q==="none"){LM.t.dv=0;LM.t.dt="amount"}
       else if(q==="week"){LM.t.dv=10;LM.t.dt="pct"}
@@ -3303,28 +3303,31 @@ function ledgerTableHTML(){
 /* ===== وحدات الصنف ===== */
 var UN={c:"",rows:[]};
 function openUnits(code){
-  UN.c=code;UN.rows=itemUnits(code).map(function(u){return {u:u.u,f:u.f}});
-  if(!UN.rows.length)UN.rows=[{u:"قطعة",f:1}];
+  UN.c=code;UN.rows=itemUnits(code).map(function(u){return {u:u.u,f:u.f,p:Number(u.p)||0}});
+  if(!UN.rows.length)UN.rows=[{u:"قطعة",f:1,p:0}];
   drawUnits();$("unMdl").hidden=false;
 }
 function drawUnits(){
   var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:15px">وحدات الصنف</b>'
    +'<button id="unX" style="border:0;background:#eef2fb;border-radius:9px;padding:5px 11px;font:inherit;font-weight:800;cursor:pointer">×</button></div>'
-   +'<div style="font-size:12.5px;color:#5b6b86;margin-bottom:8px">الوحدة الأولى هي الأساسية (معاملها 1). مثال: علبة = 1، كرتونة = 12، دستة = 6.</div>';
+   +'<div style="font-size:12.5px;color:#5b6b86;margin-bottom:8px">الوحدة الأولى هي الأساسية (معاملها 1). مثال: علبة = 1، دستة = 6، كرتونة = 12. ولو للوحدة سعر مختلف اكتبه في خانة السعر (فاضي = سعر القطعة × المعامل).</div>';
   for(var i=0;i<UN.rows.length;i++){
     h+='<div class="lm-row"><input data-un="'+i+'" type="text" value="'+esc(UN.rows[i].u)+'" placeholder="اسم الوحدة" style="flex:1">'
-     +'<input data-uf="'+i+'" type="number" min="1" step="1" value="'+UN.rows[i].f+'" style="width:88px;text-align:center">'
+     +'<input data-uf="'+i+'" type="number" min="1" step="1" value="'+UN.rows[i].f+'" style="width:70px;text-align:center" title="كام وحدة أساسية في الوحدة دي">'
+     +'<input data-up="'+i+'" type="number" min="0" step="0.25" value="'+(Number(UN.rows[i].p)||0)+'" placeholder="سعر الوحدة" style="width:96px;text-align:center">'
      +'<button class="btn sm gh" data-ux="'+i+'" style="flex:0 0 44px;margin:0;padding:8px">×</button></div>';
   }
   h+='<button class="btn sm gh" id="unAdd" style="margin-top:6px">+ إضافة وحدة</button>'
    +'<button class="btn" id="unSave" style="margin-top:8px">حفظ الوحدات</button>';
   $("unBody").innerHTML=h;
   $("unX").addEventListener("click",function(){$("unMdl").hidden=true});
-  $("unAdd").addEventListener("click",function(){UN.rows.push({u:"",f:1});drawUnits()});
+  $("unAdd").addEventListener("click",function(){UN.rows.push({u:"",f:1,p:0});drawUnits()});
   var ins=$("unBody").querySelectorAll("[data-un]");
   for(var k=0;k<ins.length;k++)ins[k].addEventListener("input",function(){UN.rows[+this.getAttribute("data-un")].u=this.value});
   var fs=$("unBody").querySelectorAll("[data-uf]");
   for(var k2=0;k2<fs.length;k2++)fs[k2].addEventListener("input",function(){var v=parseInt(this.value,10);UN.rows[+this.getAttribute("data-uf")].f=isFinite(v)&&v>0?v:1});
+  var ps=$("unBody").querySelectorAll("[data-up]");
+  for(var k4=0;k4<ps.length;k4++)ps[k4].addEventListener("input",function(){var v=parseFloat(this.value);UN.rows[+this.getAttribute("data-up")].p=isFinite(v)&&v>0?Math.round(v*100)/100:0});
   var xs=$("unBody").querySelectorAll("[data-ux]");
   for(var k3=0;k3<xs.length;k3++)xs[k3].addEventListener("click",function(){var i=+this.getAttribute("data-ux");if(UN.rows.length<=1)return;UN.rows.splice(i,1);drawUnits()});
   $("unSave").addEventListener("click",saveUnits);
@@ -3334,7 +3337,7 @@ function saveUnits(){
   var rows=UN.rows.filter(function(r){return String(r.u||"").trim()});
   if(!rows.length){alert("اكتب اسم وحدة واحدة على الأقل");return}
   rows[0].f=1;
-  var spec=rows.map(function(r){return String(r.u).trim()+"="+(Number(r.f)||1)}).join(";");
+  var spec=rows.map(function(r){var pp=Number(r.p)||0;return String(r.u).trim()+"="+(Number(r.f)||1)+(pp>0?("="+Math.round(pp*100)/100):"")}).join(";");
   api({kind:"unitset",c:UN.c,spec:spec}).then(function(d){
     if(!d||!d.ok){alert("مش قادر أحفظ الوحدات — جرّب تاني");return}
     for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(UN.c))S.items[i].u=spec;
