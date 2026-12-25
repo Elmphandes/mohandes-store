@@ -315,7 +315,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-users">المستخدمين</button>
     <button id="t-att">الحضور</button>
     <button id="t-tr">التحويلات</button>
-    <button id="t-want">طلبات كتب</button>
+
     <button id="t-cnt">الجرد</button>
     <button id="t-lbl">الملصقات</button>
     <button id="t-close">التقفيلة</button>
@@ -2425,9 +2425,10 @@ function loadBooks(){
     if(!v.length){$("blist").innerHTML='<div class="empty">مفيش حجوزات مفتوحة.</div>';return}
     var h="";
     for(var i=0;i<v.length;i++){var b=v[i];
-      var items=(b.items||[]).map(function(x){return esc(x.n)+' × '+x.q}).join(' — ');
+      var items=(b.items||[]).map(function(x){return esc(x.n)+' × '+x.q+(x.c?'':' (يدوي)')}).join(' — ');
+      var hasManual=(b.items||[]).some(function(x){return !x.c});
       h+='<div class="supc" data-bno="'+esc(b.no)+'">'
-        +'<div class="shead"><div class="snm">حجز #'+esc(b.no)+' — '+esc(b.customer)+'</div>'
+        +'<div class="shead"><div class="snm">حجز #'+esc(b.no)+' — '+esc(b.customer)+(hasManual?' <span style="background:#fff3d6;color:#8a5a00;border:1px solid #f0d9a8;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800">بند يدوي</span>':'')+'</div>'
         +(b.phone?'<a class="sph" href="tel:'+esc(b.phone)+'" dir="ltr">'+esc(b.phone)+'</a>':'')+'</div>'
         +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+'</b></div><div><span>العربون</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(b.total-b.deposit)+'</b></div></div>'
         +'<p class="snote">'+items+'</p>'
