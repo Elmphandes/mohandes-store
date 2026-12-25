@@ -533,6 +533,16 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn nv" id="srSave">حفظ مرتجع المورد</button>
         <div id="srList" style="margin-top:10px"></div>
       </div>
+      <div class="card">
+        <h2>استيراد أصناف جديدة من إكسل</h2>
+        <p class="hint">من إكسل: الكود، الاسم، التصنيف، سعر البيع، سعر الشراء، الكمية — بالأعمدة (Tab) أو فاصلة. الكود والاسم مطلوبين، والباقي اختياري (سعر فاضي = «السعر قريبًا»).</p>
+        <textarea id="niArea" rows="5" placeholder="9501&#9;1/ب كتاب جديد&#9;الأول الابتدائي&#9;150&#9;100&#9;20" style="width:100%;font-family:monospace;direction:ltr;text-align:left;padding:8px;border:1px solid #cfd8e8;border-radius:10px"></textarea>
+        <p class="err" id="niErr" hidden></p>
+        <button class="btn gh" id="niPrev">معاينة</button>
+        <button class="btn nv" id="niApply" disabled>إضافة الأصناف</button>
+        <div id="niBox" style="margin-top:10px"></div>
+      </div>
+
       <div class="card" id="supinv" hidden></div>
     </section>
     <section id="v-rep" hidden>
@@ -5611,9 +5621,9 @@ function srFill(){
   var box=$("srList");
   if(!box)return;
   if(!SRETS.length){box.innerHTML='<div class="empty">مفيش مرتجعات موردين مسجلة.</div>';return}
-  var t='<table class="rt"><thead><tr><th>التاريخ</th><th>المورد</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>';
+  var t='<table class="rt"><thead><tr><th>التاريخ</th><th>المورد</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th><th></th></tr></thead><tbody>';
   for(var k=0;k<SRETS.length&&k<15;k++){var x=SRETS[k];
-    t+='<tr><td class="sm">'+esc(x.date)+'</td><td>'+esc(x.sup)+'</td><td>'+esc(x.n)+'</td><td>'+m(x.q)+'</td><td>'+m(x.t)+'</td></tr>';
+    t+='<tr><td class="sm">'+esc(x.date)+'</td><td>'+esc(x.sup)+'</td><td>'+esc(x.n)+'</td><td>'+m(x.q)+'</td><td>'+m(x.t)+'</td><td><button class="del" data-srdel="'+esc(x.r)+'">حذف</button></td></tr>';
   }
   box.innerHTML=t+'</tbody></table>';
 }
@@ -5657,7 +5667,82 @@ $("srSave").addEventListener("click",function(){
     loadSup();
   }).catch(function(){b.disabled=false;b.textContent="حفظ مرتجع المورد";srErr("مش قادر أوصل للسيرفر")});
 });
+/* ===== استيراد أصناف جديدة ===== */
+var NIMP=[];
+function niErr(t){var e=$("niErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
+function niParse(){
+  var lines=String($("niArea").value||"").split(/\r?\n/),out=[];
+  for(var i=0;i<lines.length;i++){
+    var ln=lines[i];if(!ln||!ln.trim())continue;
+    var p=ln.indexOf("\t")>-1?ln.split("\t"):ln.split(/[;,]/);
+    for(var z=0;z<p.length;z++)p[z]=String(p[z]||"").trim();
+    var c=p[0]||"",n=p[1]||"";
+    if(!c&&!n)continue;
+    var g=p[2]||"أخرى";
+    var s=p[3]!=null&&p[3]!==""?parseFloat(String(p[3]).replace(/[^\d.\-]/g,"")):0;
+    var b=p[4]!=null&&p[4]!==""?parseFloat(String(p[4]).replace(/[^\d.\-]/g,"")):0;
+    var q=p[5]!=null&&p[5]!==""?parseFloat(String(p[5]).replace(/[^\d.\-]/g,"")):0;
+    if(!isFinite(s)||s<0)s=0;if(!isFinite(b)||b<0)b=0;if(!isFinite(q)||q<0)q=0;
+    var st="جديد",dup="";
+    if(c)for(var k=0;k<S.items.length;k++)if(String(S.items[k].c)===c){st="الكود مستخدم";dup=S.items[k].n;break}
+    if(st==="جديد"&&n)for(var k2=0;k2<S.items.length;k2++)if(String(S.items[k2].n).trim()===n){st="الاسم موجود";dup=S.items[k2].c;break}
+    if(!c)st="مفيش كود";
+    out.push({c:c,n:n,g:g,s:s,b:b,q:q,st:st,dup:dup});
+  }
+  return out;
+}
+function niDraw(){
+  if(!NIMP.length){$("niBox").innerHTML='<div class="empty">مفيش سطور صالحة.</div>';$("niApply").disabled=true;$("niApply").textContent="إضافة الأصناف";return}
+  var ok=0,h='<table class="rt"><thead><tr><th>الكود</th><th>الاسم</th><th>التصنيف</th><th>سعر البيع</th><th>شراء</th><th>كمية</th><th>الحالة</th></tr></thead><tbody>';
+  for(var i=0;i<NIMP.length;i++){var r=NIMP[i],good=(r.st==="جديد");if(good)ok++;
+    h+='<tr><td class="sm">'+esc(r.c)+'</td><td>'+esc(r.n)+'</td><td class="sm">'+esc(r.g)+'</td><td>'+(r.s>0?m(r.s):'—')+'</td><td>'+(r.b>0?m(r.b):'—')+'</td><td>'+m(r.q)+'</td>'
+      +'<td style="font-weight:700;color:'+(good?"#0f7a3d":"#c2265a")+'">'+esc(r.st)+(r.dup?(' — '+esc(r.dup)):'')+'</td></tr>';
+  }
+  h+='</tbody></table>';
+  $("niBox").innerHTML=h;
+  $("niApply").disabled=!ok;
+  $("niApply").textContent=ok?("إضافة "+ok+" صنف"):"إضافة الأصناف";
+}
+function niApply(){
+  var todo=[];for(var i=0;i<NIMP.length;i++)if(NIMP[i].st==="جديد")todo.push(NIMP[i]);
+  if(!todo.length)return;
+  if(!confirm("هيتضاف "+todo.length+" صنف لشيت الأصناف الحقيقي. نكمل؟"))return;
+  var b=$("niApply");b.disabled=true;var n=0,fail=0;
+  function step(){
+    if(n>=todo.length){
+      b.textContent="إضافة الأصناف";$("niArea").value="";NIMP=[];
+      $("niBox").innerHTML='<div class="ok">اتضاف '+(todo.length-fail)+' صنف'+(fail?('، '+fail+' فشل'):'')+'.</div>';
+      note("اتضاف "+(todo.length-fail)+" صنف جديد");
+      api({kind:"items"}).then(function(d){
+        if(d&&d.ok){S.items=d.items||S.items;try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}}
+        renderItems();if($("stockBody"))loadStock();
+      }).catch(function(){renderItems()});
+      return;
+    }
+    var r=todo[n];b.textContent="بيضيف "+(n+1)+"/"+todo.length+"…";
+    api({kind:"newitem",c:r.c,n:r.n,g:r.g,s:r.s,b:r.b,q:r.q}).then(function(d){
+      if(d&&d.ok){S.items.push({c:r.c,n:r.n,g:r.g,s:r.s,b:r.b,q:r.q,bc:"",bcs:[],off:0,st:"متاح"});}
+      else fail++;
+      n++;step();
+    }).catch(function(){fail++;n++;step()});
+  }
+  step();
+}
+$("niPrev").addEventListener("click",function(){niErr("");NIMP=niParse();niDraw()});
+$("niApply").addEventListener("click",niApply);
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-srdel]"):null;if(!b)return;
+  if(!confirm("أحذف سطر المرتجع ده؟ الكمية هترجع للمخزون."))return;
+  b.disabled=true;
+  api({kind:"supretdel",row:b.getAttribute("data-srdel")}).then(function(d){
+    if(!d||!d.ok){alert("مش قادر أمسح السطر — جرّب تاني");b.disabled=false;return}
+    if(d.stock)applyStock(d.stock);
+    note("اتمسح سطر مرتجع"+(d.deleted?(" — "+m(d.deleted.t)+" ج.م"):""));
+    loadSup();
+  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
+});
 /* ===== بدء ===== */
+
 
 
 
