@@ -848,6 +848,15 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div id="svList" style="margin-top:10px"><div class="empty">…</div></div>
       </div>
       <div class="card">
+        <h2>استيراد أسعار من إكسل</h2>
+        <p class="hint">من إكسل: خد عمود الكود (أو الاسم) وعمود السعر، انسخهم والصقهم هنا — سطر لكل صنف. الأعمدة بينها Tab أو فاصلة.</p>
+        <textarea id="impArea" rows="5" placeholder="1001&#9;250&#10;كتاب الرياضيات&#9;180" style="width:100%;font-family:monospace;direction:ltr;text-align:left;padding:8px;border:1px solid #cfd8e8;border-radius:10px"></textarea>
+        <p class="err" id="impErr" hidden></p>
+        <button class="btn gh" id="impPrev">معاينة</button>
+        <button class="btn nv" id="impApply" disabled>تطبيق الأسعار</button>
+        <div id="impPrevBox" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
         <h2>رصيد المخزن</h2>
         <div class="rdates">
           <div><label for="sfrom">من تاريخ</label><input type="date" id="sfrom"></div>
@@ -974,6 +983,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   <button class="btn gh sm" id="adPinX">إلغاء</button>
 </div></div>
 <div class="mdl" id="unMdl" hidden><div class="in" id="unBody"></div></div>
+    <div class="mdl" id="itMdl" hidden><div class="in" id="itBody"></div></div>
 
 <div id="rcpt"></div>
 <div id="rcpt2" style="display:none"></div>
@@ -2458,7 +2468,7 @@ function bSearch(){
   var toks=normAr(raw).split(" ").filter(function(t){return t});
   var out=[],n=0;
   for(var i=0;i<S.items.length&&n<10;i++){var it=S.items[i];
-    var hay=normAr((it.n||"")+" "+(it.c||"")+" "+((it.bcs||[]).join(" ")));
+    var hay=normAr((it.n||"")+" "+(it.c||"")+" "+((it.bcs||[]).join(" "))+" "+(it.pub||"")+" "+(it.ser||"")+" "+(it.trm||"")+" "+(it.ed||""));
     var okAll=true;
     for(var t=0;t<toks.length;t++){if(hay.indexOf(toks[t])<0){okAll=false;break}}
     if(!okAll)continue;
@@ -3900,13 +3910,13 @@ function renderStock(){
    +'<div class="kpi"><div class="kl">قيمة الراكد</div><div class="kv">'+m(T.stagValue)+' ج.م'+(T.value>0?(' — '+Math.round(T.stagValue/T.value*100)+'%'):'')+'</div></div>'
    +'</div>';
   h+='<div class="card" style="padding:6px;overflow:auto"><table class="rt"><thead><tr>'
-   +'<th>الكود</th><th>الصنف</th><th>التصنيف</th><th>أول المدة</th><th>إضافة</th><th>صرف</th><th>الرصيد</th><th>القيمة</th></tr></thead><tbody>';
-  if(!rows.length)h+='<tr><td colspan="8" style="text-align:center;color:#8b98b0;padding:16px">مفيش أصناف في الفلتر ده.</td></tr>';
+   +'<th>الكود</th><th>الصنف</th><th>التصنيف</th><th>أول المدة</th><th>إضافة</th><th>صرف</th><th>الرصيد</th><th>القيمة</th><th></th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="9" style="text-align:center;color:#8b98b0;padding:16px">مفيش أصناف في الفلتر ده.</td></tr>';
   for(var i=0;i<rows.length;i++){
     var x=rows[i],cl=(x.q<0)?"#c2265a":((x.q<=STK.thr)?"#a85b00":"");
     h+='<tr><td class="sm">'+esc(x.c)+'</td><td>'+esc(x.n)+'</td><td style="font-size:11.5px;color:#5b6b86">'+esc(x.g||"")+'</td>'
       +'<td>'+m(x.open)+'</td><td>'+m(x.inn)+'</td><td>'+m(x.out)+'</td>'
-      +'<td style="font-weight:800'+(cl?(';color:'+cl):'')+'">'+m(x.q)+'</td><td>'+m(x.val)+'</td></tr>';
+      +'<td style="font-weight:800'+(cl?(';color:'+cl):'')+'">'+m(x.q)+'</td><td>'+m(x.val)+'</td><td><button class="del" data-itx="'+esc(x.c)+'">تعديل</button></td></tr>';
   }
   h+='</tbody></table></div>';
   var adj=(STK.adj||[]);
@@ -5467,7 +5477,119 @@ $("svList").addEventListener("click",function(e){
   if(!confirm("حذف الخدمة؟"))return;
   api({kind:"servdel",no:d.getAttribute("data-svdel")}).then(function(r){if(r&&r.ok)loadServices();else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
 });
+/* ===== استيراد أسعار من إكسل + تعديل صنف ===== */
+var IMP=[];
+function impErr(t){var e=$("impErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
+function impFindItem(k){
+  k=String(k||"").trim();if(!k)return null;
+  for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===k)return S.items[i];
+  for(var j=0;j<S.items.length;j++)if(String(S.items[j].n).trim()===k)return S.items[j];
+  var kk=k.toLowerCase();
+  for(var z=0;z<S.items.length;z++)if(String(S.items[z].n).toLowerCase().indexOf(kk)>-1)return S.items[z];
+  return null;
+}
+function impParse(){
+  var lines=String($("impArea").value||"").split(/\r?\n/),out=[];
+  for(var i=0;i<lines.length;i++){
+    var ln=lines[i];if(!ln||!ln.trim())continue;
+    var parts=ln.indexOf("\t")>-1?ln.split("\t"):ln.split(/[;,]/);
+    var price=null,key="";
+    for(var j=parts.length-1;j>=0;j--){
+      var cell=String(parts[j]||"").trim().replace(/[^\d.\-]/g,"");
+      if(cell!==""&&isFinite(parseFloat(cell))){price=Math.round(parseFloat(cell)*100)/100;break}
+    }
+    for(var k=0;k<parts.length;k++){
+      var c2=String(parts[k]||"").trim();if(!c2)continue;
+      var n2=c2.replace(/[^\d.\-]/g,"");
+      if(n2!==""&&isFinite(parseFloat(n2))&&Math.abs(parseFloat(n2)-price)<1e-9)continue;
+      key=c2;break;
+    }
+    if(!key||price==null||!(price>=0))continue;
+    var it=impFindItem(key);
+    out.push({key:key,price:price,it:it,old:it?(Number(it.s)||0):null});
+  }
+  return out;
+}
+function impDraw(){
+  var rows=IMP;
+  if(!rows.length){$("impPrevBox").innerHTML='<div class="empty">مفيش سطور صالحة — اتأكد إن كل سطر فيه كود/اسم وسعر.</div>';$("impApply").disabled=true;$("impApply").textContent="تطبيق الأسعار";return}
+  var ok=0,miss=0,h='<table class="rt"><thead><tr><th>الصنف</th><th>الكود</th><th>السعر الحالي</th><th>السعر الجديد</th><th>الحالة</th></tr></thead><tbody>';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i],st,cl="";
+    if(!r.it){st="مش موجود";cl="#c2265a";miss++}
+    else if(r.old===r.price){st="نفس السعر";cl="#5b6b86"}
+    else{st=(r.price>r.old?"زيادة ":"نقص ")+m(Math.abs(Math.round((r.price-r.old)*100)/100));cl=(r.price>r.old?"#0f7a3d":"#a85b00");ok++}
+    h+='<tr><td>'+(r.it?esc(r.it.n):esc(r.key))+'</td><td class="sm">'+(r.it?esc(r.it.c):"—")+'</td><td>'+(r.it?m(r.old):"—")+'</td><td style="font-weight:800">'+m(r.price)+'</td><td style="color:'+cl+';font-weight:700">'+st+'</td></tr>';
+  }
+  h+='</tbody></table>'+(miss?('<p class="hint">'+miss+' سطر مش لاقي صنف مطابق — مش هيتغير.</p>'):'');
+  $("impPrevBox").innerHTML=h;
+  $("impApply").disabled=!ok;
+  $("impApply").textContent=ok?("تطبيق "+ok+" سعر"):"تطبيق الأسعار";
+}
+function impApply(){
+  var todo=[],i;
+  for(i=0;i<IMP.length;i++)if(IMP[i].it&&IMP[i].old!==IMP[i].price)todo.push(IMP[i]);
+  if(!todo.length)return;
+  if(!confirm("هيتغير سعر "+todo.length+" صنف على شيت الأصناف الحقيقي. راجع المعاينة الأول. نكمل؟"))return;
+  var b=$("impApply");b.disabled=true;
+  var n=0,fail=0;
+  function step(){
+    if(n>=todo.length){
+      b.textContent="تطبيق الأسعار";impErr("");
+      $("impArea").value="";
+      $("impPrevBox").innerHTML='<div class="ok">خلص التحديث — '+(todo.length-fail)+' صنف اتعدل'+(fail?('، '+fail+' فشل'):'')+'.</div>';
+      note("اتحدث سعر "+(todo.length-fail)+" صنف");
+      IMP=[];renderItems();if($("stockBody"))loadStock();
+      return;
+    }
+    var r=todo[n];b.textContent="بيحفظ "+(n+1)+"/"+todo.length+"…";
+    api({kind:"itemedit",c:r.it.c,s:r.price}).then(function(d){
+      if(d&&d.ok){r.it.s=r.price;r.old=r.price}else fail++;
+      n++;step();
+    }).catch(function(){fail++;n++;step()});
+  }
+  step();
+}
+$("impPrev").addEventListener("click",function(){impErr("");IMP=impParse();impDraw()});
+$("impApply").addEventListener("click",impApply);
+var ITE=null;
+function itOpen(c){
+  var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(c)){it=S.items[i];break}
+  if(!it){alert("الصنف مش في القايمة المحملة — حدّث الصفحة وجرب");return}
+  ITE=it;
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:15px">تعديل صنف</b><button id="itX" style="border:0;background:#eef2fb;border-radius:9px;padding:5px 11px;font:inherit;font-weight:800;cursor:pointer">×</button></div>'
+   +'<div class="prow"><div><label>اسم الصنف</label><input id="itN" type="text" value="'+esc(it.n)+'"></div><div><label>التصنيف</label><input id="itG" type="text" value="'+esc(it.g||"")+'"></div></div>'
+   +'<div class="prow"><div><label>سعر الشراء</label><input id="itB" type="number" step="0.25" value="'+(Number(it.b)||0)+'"></div><div><label>سعر البيع</label><input id="itS" type="number" step="0.25" value="'+(Number(it.s)||0)+'"></div></div>'
+   +'<div class="prow"><div><label>السلسلة</label><input id="itSer" type="text" value="'+esc(it.ser||"")+'"></div><div><label>الناشر</label><input id="itPub" type="text" value="'+esc(it.pub||"")+'"></div></div>'
+   +'<div class="prow"><div><label>الترم</label><input id="itTrm" type="text" value="'+esc(it.trm||"")+'" placeholder="أول / تاني"></div><div><label>سنة الطبعة</label><input id="itEd" type="text" value="'+esc(it.ed||"")+'" placeholder="2026"></div></div>'
+   +'<p class="err" id="itErr" hidden></p>'
+   +'<button class="btn nv" id="itSave">حفظ التعديل</button>';
+  $("itBody").innerHTML=h;$("itMdl").hidden=false;
+  $("itX").addEventListener("click",function(){$("itMdl").hidden=true});
+  $("itMdl").onclick=function(e){if(e.target===this)this.hidden=true};
+  $("itSave").addEventListener("click",function(){
+    var btn=this,e2=$("itErr");
+    var p={c:it.c,n:$("itN").value.trim(),g:$("itG").value.trim(),b:parseFloat($("itB").value||0),s:parseFloat($("itS").value||0),
+      ser:$("itSer").value.trim(),pub:$("itPub").value.trim(),trm:$("itTrm").value.trim(),ed:$("itEd").value.trim()};
+    if(!p.n){e2.hidden=false;e2.textContent="اكتب اسم الصنف";return}
+    if(!isFinite(p.b)||p.b<0||!isFinite(p.s)||p.s<0){e2.hidden=false;e2.textContent="الأسعار لازم أرقام أكبر من صفر";return}
+    e2.hidden=true;btn.disabled=true;btn.textContent="بيحفظ…";
+    api({kind:"itemedit",c:it.c,n:p.n,g:p.g,b:p.b,s:p.s,ser:p.ser,pub:p.pub,trm:p.trm,ed:p.ed}).then(function(d){
+      btn.disabled=false;btn.textContent="حفظ التعديل";
+      if(!d||!d.ok){e2.hidden=false;e2.textContent="مش قادر أحفظ — جرّب تاني";return}
+      it.n=p.n;it.g=p.g;it.b=p.b;it.s=p.s;it.ser=p.ser;it.pub=p.pub;it.trm=p.trm;it.ed=p.ed;
+      try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}
+      $("itMdl").hidden=true;note("اتحفظ تعديل «"+p.n+"»");
+      renderItems();if($("stockBody"))loadStock();
+    }).catch(function(){btn.disabled=false;btn.textContent="حفظ التعديل";e2.hidden=false;e2.textContent="مش قادر أوصل للسيرفر"});
+  });
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-itx]"):null;if(!b)return;
+  itOpen(b.getAttribute("data-itx"));
+});
 /* ===== بدء ===== */
+
 
 
 
