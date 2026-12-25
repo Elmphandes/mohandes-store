@@ -349,6 +349,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
             <button id="pos-drawer" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7">فتح الدرج</button>
           </div>
           <div class="posrow"><div class="srch"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود أو الباركود…" autocomplete="off"></div></div>
+          <div id="servBar"></div>
           <button class="btn gh sm" id="qfree" style="width:auto;padding:7px 12px;margin:0 0 8px">+ صنف مش في المخزون</button>
           <div class="lvlbar" id="lvlbar">
             <button data-lv="retail" class="on">قطاعي</button>
@@ -830,6 +831,21 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <p class="err" id="bnErr" hidden></p>
         <button class="btn nv" id="bnSave">حفظ الباندل</button>
         <div id="bnList" style="margin-top:10px"><div class="empty">…</div></div>
+      </div>
+      <div class="card">
+        <h2>خدمات بدون مخزون</h2>
+        <p class="hint">تصوير/طباعة/تغليف... بتتضاف للفاتورة من غير ما تنقص من المخزون. تقدر تحدد سعر أقل للكميات الكبيرة.</p>
+        <div class="prow">
+          <div><label for="svName">اسم الخدمة</label><input id="svName" type="text" placeholder="مثال: تصوير أبيض وأسود"></div>
+          <div><label for="svPrice">السعر</label><input id="svPrice" type="number" min="0" step="0.25" placeholder="2"></div>
+        </div>
+        <div class="prow">
+          <div><label for="svBulk">سعر الكمية الكبيرة (اختياري)</label><input id="svBulk" type="number" min="0" step="0.25" placeholder="1.5"></div>
+          <div><label for="svFrom">يبدأ من كمية</label><input id="svFrom" type="number" min="0" step="1" placeholder="20"></div>
+        </div>
+        <p class="err" id="svErr" hidden></p>
+        <button class="btn nv" id="svSave">حفظ الخدمة</button>
+        <div id="svList" style="margin-top:10px"><div class="empty">…</div></div>
       </div>
       <div class="card">
         <h2>رصيد المخزن</h2>
@@ -1355,7 +1371,7 @@ function show(v){
   if(v==="att"){attLoadUsers();attToday();if(!$("attFrom").value){$("attFrom").value=today();$("attTo").value=today()}}
   if(v==="arch")loadArch();
   if(v==="rep")loadRep();
-  if(v==="stock"){loadStock();loadOffers();loadBundles();}
+  if(v==="stock"){loadStock();loadOffers();loadBundles();loadServices();}
   if(v==="quo")loadQuotes();
   if(v==="cust")loadCust();
   if(v==="ord")loadOrders();
@@ -1367,7 +1383,7 @@ function show(v){
   if(v==="draw"){loadDraw();loadLedger();loadShift();loadExp()}
   if(v==="book")loadBooks();
   if(v==="bill")loadBills();
-  if(v==="sell"){setTimeout(function(){loadBookCache();refreshDash()},2500)}
+  if(v==="sell"){setTimeout(function(){loadBookCache();refreshDash();loadServices()},2500)}
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
@@ -1865,6 +1881,10 @@ function rcptCanvas(v){
   }
   if(v.note){var nl=wrap('ملاحظات: '+v.note,18,700,W-2*PAD);
     for(var z=0;z<nl.length;z++){setf(18,700);x.direction='rtl';x.textAlign='right';x.fillText(nl[z],R,y);y+=24}}
+  if(!v.bk&&!v.quote){
+    setf(16,700);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';
+    x.fillText('الاستبدال خلال 3 أيام بشرط سلامة الكتاب ومعاه الفاتورة',W/2,y);y+=24;
+  }
   y+=6;dash();
   if(QROK&&QROBJ){var qs=208,qx=(W-qs)/2;x.drawImage(QROBJ,qx,y,qs,qs);y+=qs+8}
   if(v.no){
@@ -5378,7 +5398,77 @@ $("exList").addEventListener("click",function(e){
   if(!confirm("حذف المصروف؟ هيتشال من الدرج كمان."))return;
   api({kind:"expdel",no:d.getAttribute("data-exdel")}).then(function(r){if(r&&r.ok){loadExp();loadDraw()}else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
 });
+/* ===== خدمات بدون مخزون ===== */
+var SERVS=[];
+function servErr(t){var e=$("svErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
+function loadServices(){
+  return api({kind:"servlist"}).then(function(d){
+    if(!d||!d.ok)return;
+    SERVS=d.services||[];
+    var bar=$("servBar");
+    if(bar){
+      if(!SERVS.length){bar.innerHTML='';}
+      else{
+        var h='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">';
+        for(var i=0;i<SERVS.length;i++){var s=SERVS[i];
+          h+='<button class="btn gh sm" data-serv="'+esc(s.no)+'" style="width:auto;padding:7px 12px;margin:0">'+esc(s.name)+' — '+m(s.price)+'</button>';
+        }
+        bar.innerHTML=h+'</div>';
+      }
+    }
+    var list=$("svList");
+    if(list){
+      if(!SERVS.length){list.innerHTML='<div class="empty">مفيش خدمات مسجلة.</div>';}
+      else{
+        var t='<table class="rt"><thead><tr><th>الخدمة</th><th>السعر</th><th>سعر الكمية</th><th></th></tr></thead><tbody>';
+        for(var j=0;j<SERVS.length;j++){var x=SERVS[j];
+          t+='<tr><td>'+esc(x.name)+'</td><td>'+m(x.price)+'</td><td>'+(x.bulk>0?(m(x.bulk)+' من '+m(x.from)):'—')+'</td><td><button class="del" data-svdel="'+esc(x.no)+'">حذف</button></td></tr>';
+        }
+        list.innerHTML=t+'</tbody></table>';
+      }
+    }
+  }).catch(function(){});
+}
+function addService(no){
+  var s=null;for(var i=0;i<SERVS.length;i++)if(String(SERVS[i].no)===String(no)){s=SERVS[i];break}
+  if(!s)return;
+  var qv=prompt("كمية «"+s.name+"»؟","1");
+  if(qv===null)return;
+  var q=parseFloat(qv);if(!(q>0))q=1;
+  var price=s.price;
+  if(s.bulk>0&&s.from>0&&q>=s.from)price=s.bulk;
+  var ln=null;
+  for(var j=0;j<S.cart.length;j++){if(S.cart[j].c===""&&S.cart[j].n===s.name){ln=S.cart[j];break}}
+  if(ln){ln.q=ln.q+q;ln.s=price}
+  else S.cart.push({c:"",n:s.name,q:q,s:price,free:1});
+  note(s.name+" × "+q+" — "+m(price*q)+" ج.م");
+  drawCart();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-serv]"):null;
+  if(!b)return;
+  addService(b.getAttribute("data-serv"));
+});
+$("svSave").addEventListener("click",function(){
+  var n=($("svName").value||"").trim(),p=parseFloat($("svPrice").value||0),b2=parseFloat($("svBulk").value||0),f=parseFloat($("svFrom").value||0);
+  if(!n){servErr("اكتب اسم الخدمة");return}
+  if(!(p>0)){servErr("اكتب سعر أكبر من صفر");return}
+  servErr("");var btn=this;btn.disabled=true;btn.textContent="بيحفظ…";
+  api({kind:"servsave",name:n,price:p,bulk:b2,from:f}).then(function(d){
+    btn.disabled=false;btn.textContent="حفظ الخدمة";
+    if(!d||!d.ok){servErr("مش قادر أحفظ الخدمة");return}
+    note("خدمة «"+n+"» اتحفظت");
+    $("svName").value="";$("svPrice").value="";$("svBulk").value="";$("svFrom").value="";
+    loadServices();
+  }).catch(function(){btn.disabled=false;btn.textContent="حفظ الخدمة";servErr("مش قادر أوصل للسيرفر")});
+});
+$("svList").addEventListener("click",function(e){
+  var d=e.target.closest?e.target.closest("[data-svdel]"):null;if(!d)return;
+  if(!confirm("حذف الخدمة؟"))return;
+  api({kind:"servdel",no:d.getAttribute("data-svdel")}).then(function(r){if(r&&r.ok)loadServices();else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+});
 /* ===== بدء ===== */
+
 
 
 
