@@ -1788,6 +1788,7 @@ function loadArch(){
       h+='<div class="arch" data-no="'+esc(r.no)+'"><span class="no">#'+esc(r.no)+'</span>'
        +'<span class="nm">'+esc(r.day)+' '+esc(r.time)+(r.customer?' — '+esc(r.customer):'')+(r.phone?' — '+esc(r.phone):'')+'</span>'
        +'<span class="tt">'+m(r.total)+' ج.م</span>'
+       +(function(){var stt=r.state||'مبيعات';var bg=stt==='مبيعات'?'#eef2f7':(stt==='استبدال'?'#e8f0ff':(stt==='مرتجع جزئي'?'#fff4e0':'#fdecef'));var fg=stt==='مبيعات'?'#41506b':(stt==='استبدال'?'#1d4ed8':(stt==='مرتجع جزئي'?'#a85b00':'#b3253f'));var bd=stt==='مبيعات'?'#dde5ef':(stt==='استبدال'?'#c9d9f7':(stt==='مرتجع جزئي'?'#f3dcae':'#f3c3cd'));return '<span style="background:'+bg+';color:'+fg+';border:1px solid '+bd+';border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap">'+esc(stt)+((r.retAmt>0)?(' '+m(r.retAmt)+' ج.م'+(r.retDay?(' · '+esc(r.retDay)):'')):'')+'</span>'})()
        +'<button class="del" data-ret="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">مرتجع</button>'
        +(r.recpt?('<a class="del" href="'+esc(r.recpt)+'" target="_blank" rel="noopener" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px;text-decoration:none">الإيصال</a>'):'')
        +(isMgr()?'<button class="del" data-iedit="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">تعديل</button>':'')
