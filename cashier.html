@@ -680,7 +680,13 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
     <section id="v-arch" hidden>
       <div class="card" style="padding:10px">
-        <div class="srch"><input id="aq" type="search" placeholder="ابحث برقم الفاتورة أو الاسم أو التليفون…" autocomplete="off"></div>
+        <label for="ascan" style="font-weight:800;font-size:13px">امسح باركود الفاتورة أو اكتب رقمها</label>
+        <div style="display:flex;gap:6px">
+          <input id="ascan" type="search" inputmode="numeric" dir="ltr" placeholder="1002" autocomplete="off" style="flex:1;text-align:center;font-size:16px;font-weight:800">
+          <button class="btn sm" id="ascango" style="width:auto;margin:0;padding:8px 14px">افتح</button>
+        </div>
+        <p class="err" id="ascanErr" hidden></p>
+        <div class="srch" style="margin-top:8px"><input id="aq" type="search" placeholder="أو ابحث بالاسم أو التليفون…" autocomplete="off"></div>
       </div>
       <div class="card" id="archList"><div class="empty">…</div></div>
       <div class="card" id="retPanel" hidden></div>
@@ -1448,6 +1454,21 @@ function rcptCanvas(v){
     for(var z=0;z<nl.length;z++){setf(16,600);x.direction='rtl';x.textAlign='right';x.fillText(nl[z],R,y);y+=21}}
   y+=6;dash();
   if(QROK&&QROBJ){var qs=190,qx=(W-qs)/2;x.drawImage(QROBJ,qx,y,qs,qs);y+=qs+10}
+  if(v.no){
+    var _bits=c128(String(v.no));
+    if(_bits){
+      var _bw=W-2*PAD-20,_mw=_bw/_bits.length,_bh=58,_bx=PAD+10;
+      x.fillStyle='#000';
+      for(var _bi=0;_bi<_bits.length;_bi++){
+        if(_bits.charAt(_bi)==='1'){var _bj=_bi;while(_bj<_bits.length&&_bits.charAt(_bj)==='1')_bj++;
+          x.fillRect(_bx+_bi*_mw,y,(_bj-_bi)*_mw,_bh);_bi=_bj-1}
+      }
+      y+=_bh+4;
+      x.fillStyle='#000';x.font='700 17px Tahoma, Arial';x.direction='ltr';x.textAlign='center';
+      x.fillText('#'+String(v.no),W/2,y+14);y+=26;
+      x.direction='rtl';x.textAlign='right';
+    }
+  }
   var dl=wrap('عندنا توصيل — اطلب من الموقع الإلكتروني',19,800,W-2*PAD);
   for(var d2=0;d2<dl.length;d2++){setf(19,800);x.direction='rtl';x.textAlign='center';x.fillText(dl[d2],W/2,y);y+=26}
   y+=4;dash();
@@ -3690,6 +3711,27 @@ $("openBar").addEventListener("click",function(e){
   if(b){openSwitch(b.getAttribute("data-op"));return}
   if(e.target.id==="openNew")openNew();
 });
+
+/* ===== مسح باركود الفاتورة ===== */
+function scanOpen(){
+  var v=($("ascan").value||"").trim(),e=$("ascanErr");
+  e.hidden=true;
+  if(!v){e.textContent="امسح الباركود أو اكتب رقم الفاتورة";e.hidden=false;return}
+  var no=v.replace(/^#/,"").trim();
+  api({kind:"get",no:no}).then(function(d){
+    if(!d||!d.ok){
+      e.textContent="الفاتورة مش موجودة — اتأكد من الرقم";
+      e.hidden=false;
+      $("retPanel").hidden=true;$("retPanel").innerHTML="";
+      return;
+    }
+    $("ascan").value="";
+    openRet(no);
+  }).catch(function(){e.textContent="مش قادر أوصل للسيرفر — جرّب تاني";e.hidden=false});
+}
+$("ascango").addEventListener("click",scanOpen);
+$("ascan").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();scanOpen()}});
+
 
 /* ===== بدء ===== */
 (function init(){
