@@ -1598,19 +1598,34 @@ function openRet(no){
   p.scrollIntoView({block:'start'});
   api({kind:"get",no:no}).then(function(d){
     if(!d||!d.ok){p.innerHTML='<div class="empty">مش قادر أفتح الفاتورة دي.</div>';return}
-    var v=d.invoice,h='<h2>مرتجع فاتورة #'+esc(v.no)+'</h2>'
-      +'<p class="hint">'+esc(v.day)+' — إجمالي الفاتورة '+m(v.total)+' ج.م. حدد الكمية اللي رجعت من كل صنف.</p>'
-      +'<table class="rt"><thead><tr><th>الصنف</th><th>المباع</th><th>السعر</th><th>الكمية المرتجعة</th></tr></thead><tbody>';
+    var v=d.invoice;
+    var sub=Number(v.subtotal)||0,tot=Number(v.total)||0;
+    var f=(sub>0&&tot>=0&&tot<=sub)?tot/sub:1;
+    var dpct=sub>0?Math.round((1-f)*1000)/10:0;
+    var h='<h2>مرتجع فاتورة #'+esc(v.no)+'</h2>'
+      +'<p class="hint">'+esc(v.day)+(v.customer?' — '+esc(v.customer):'')+' — الإجمالي قبل الخصم '+m(sub)+' ج.م'
+      +(Number(v.disc)>0?(' — الخصم '+m(v.disc)+' ج.م'+(dpct>0?(' ('+dpct+'%)'):'')):'')
+      +' — المدفوع فعلاً '+m(tot)+' ج.م. المرتجع بيتحسب بسعر الفاتورة بعد الخصم مش بسعر القايمة.</p>'
+      +'<table class="rt"><thead><tr><th>الصنف</th><th>المباع</th><th>سعر القايمة</th><th>خصم الوحدة</th><th>سعر بعد الخصم</th><th>الكمية المرتجعة</th></tr></thead><tbody>';
     for(var i=0;i<v.items.length;i++){var L=v.items[i];
+      var paid=Math.round(Number(L.s)*f*100)/100,du=Math.round((Number(L.s)-paid)*100)/100;
       h+='<tr><td>'+esc(L.n)+'<div class="sm">'+esc(L.c)+'</div></td><td>'+m(L.q)+'</td><td>'+m(L.s)+'</td>'
-        +'<td><input type="number" min="0" max="'+L.q+'" step="1" inputmode="numeric" data-rq="'+esc(L.c)+'" placeholder="0" style="max-width:90px"></td></tr>'}
+        +'<td>'+(du>0?('- '+m(du)):'—')+'</td><td><b>'+m(paid)+'</b></td>'
+        +'<td><input type="number" min="0" max="'+L.q+'" step="1" inputmode="numeric" data-rq="'+esc(L.c)+'" data-rp="'+paid+'" placeholder="0" style="max-width:90px"></td></tr>'}
     h+='</tbody></table>'
+      +'<div class="sumrow" style="margin-top:8px"><span>المبلغ اللي هيترجع للعميل</span><span id="retTot">0 ج.م</span></div>'
       +'<div class="prow" style="margin-top:8px"><div><label>نوع المرتجع</label><select data-rmode>'
       +'<option value="refund">استرداد فلوس للعميل</option><option value="swap">استبدال — بدون استرداد فلوس</option></select></div></div>'
       +'<button class="btn nv sm" data-doret="'+esc(v.no)+'">تأكيد المرتجع</button> <button class="btn gh sm" data-rclose="1">إلغاء</button>';
     p.innerHTML=h;
   }).catch(function(){p.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
 }
+$("retPanel").addEventListener("input",function(e){
+  var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute("data-rq"))return;
+  var p=$("retPanel"),ins=p.querySelectorAll("[data-rq]"),tot=0;
+  for(var i=0;i<ins.length;i++){var q=parseFloat(ins[i].value||0);if(q>0)tot+=q*(Number(ins[i].getAttribute("data-rp"))||0)}
+  var el=$("retTot");if(el)el.textContent=m(Math.round(tot*100)/100)+" ج.م";
+});
 document.addEventListener("click",function(e){
   var t=e.target.closest?e.target.closest("[data-doret],[data-rclose]"):null;
   if(!t)return;
@@ -1625,7 +1640,13 @@ document.addEventListener("click",function(e){
   api({kind:"ret",inv:no,mode:mode,lines:lines}).then(function(r){
     if(!r||!r.ok){alert("مش قادر أسجل المرتجع — اتأكد إن الكمية مش أكتر من المباع");t.disabled=false;return}
     if(r.stock)applyStock(r.stock);
-    p.innerHTML='<div class="ok">اتسجل المرتجع ('+esc(r.mode)+') — '+m(r.amount)+' ج.م، والكمية رجعت للمخزون.</div>';
+    var det="";
+    if(r.lines&&r.lines.length){
+      det='<div style="margin-top:8px;font-size:13px">'+r.lines.map(function(L){
+        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>'+esc(L.n)+' × '+L.q+'</span><span>سعر القايمة '+m(L.s)+' − خصم '+m(L.disc)+' = <b>'+m(L.val)+'</b></span></div>';
+      }).join("")+'</div>';
+    }
+    p.innerHTML='<div class="ok">اتسجل المرتجع ('+esc(r.mode)+') — '+m(r.amount)+' ج.م، والكمية رجعت للمخزون.</div>'+det;
     loadArch();
   }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني");t.disabled=false});
 });
