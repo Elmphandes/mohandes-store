@@ -1532,6 +1532,7 @@ function loadOrders(){
         +'<b style="font-size:14px">طلب '+esc(r["رقم"]||"")+' — '+esc(r["الاسم"]||"بدون اسم")+'</b>'
         +'<span class="sm" style="color:#41506b">'+esc((r["التاريخ"]||"")+" "+(r["الوقت"]||""))+'</span></div>'
         +'<div class="sm" style="margin:4px 0;direction:ltr;text-align:right">'+esc(r["الرقم"]||"")+'</div>'
+        +(r["كود الموقع"]?'<div class="sm" style="margin:2px 0;font-weight:800;color:#0b1f4d">كود الموقع: <span dir="ltr">'+esc(r["كود الموقع"])+'</span></div>':'')
         +'<div style="font-size:12.5px;color:#41506b;margin:4px 0">'+esc(r["الأصناف"]||"")+'</div>'
         +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'
         +'<span style="font-weight:800">'+m(r["الإجمالي"]||0)+' ج.م · '+esc(r["الاستلام"]||"")+'</span>'
