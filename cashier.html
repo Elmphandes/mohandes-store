@@ -1762,16 +1762,16 @@ function rcptCanvas(v){
     var ls=wrap(it.n,21,700,nmMax),y0=y;
     setf(21,700);x.direction='rtl';x.textAlign='right';
     for(var k=0;k<ls.length;k++){x.fillText(ls[k],R,y);y+=25}
-    setf(17,700);x.fillText(String(it.c)+' × '+m(it.s),R,y);
+    setf(17,700);x.fillText(String(it.c)+(it.s>0?' × '+m(it.s):' × غير محدد'),R,y);
     setf(21,800);x.direction='ltr';x.textAlign='center';x.fillText(String(it.q),W/2,y0);
-    x.textAlign='left';x.fillText(m(lt),L,y0);
+    x.textAlign='left';x.fillText(it.s>0?m(lt):'—',L,y0);
     y+=22;
   }
   dash();
-  pair('الإجمالي قبل الخصم',m(v.subtotal),21,700);
+  if(!v.priceTBD)pair('الإجمالي قبل الخصم',m(v.subtotal),21,700);
   if(v.disc>0)pair(v.discLbl||'الخصم','- '+m(v.disc),21,700);
   solid();
-  pair('الإجمالي',m(v.total)+' ج.م',31,800);
+  pair('الإجمالي',v.priceTBD?'يتحدد لاحقًا':m(v.total)+' ج.م',31,800);
   if(v.disc>0){setf(23,800);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';x.fillText('وفّرت '+m(v.disc)+' جنيه',W/2,y);y+=33;x.fillStyle='#000'}
   if(v.ptsAfter!=null){
     pair('نقط الفاتورة دي','+'+m(v.ptsEarned),18,700);
@@ -1782,7 +1782,14 @@ function rcptCanvas(v){
   if(v.dep>0){
     pair('عربون مدفوع يوم '+(v.depDate||''),'- '+m(v.dep)+' ج.م',19,700);
     solid();
-    pair('المطلوب',m(Math.round((v.total-v.dep)*100)/100)+' ج.م',26,800);
+    pair('المطلوب',v.priceTBD?'يتحدد عند الاستلام':m(Math.round((v.total-v.dep)*100)/100)+' ج.م',26,800);
+  }
+  if(v.bk){
+    y+=4;dash();
+    setf(17,800);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';
+    x.fillText('الحجز متاح من خلال الموقع',W/2,y);y+=23;
+    setf(14,700);x.fillText('elmphandes.github.io/mohandes-store/reserve.html',W/2,y);y+=22;
+    setf(16,800);x.fillText('جرّب عجلة الحظ على الموقع واكسب خصم',W/2,y);y+=24;
   }
   if(v.note){var nl=wrap('ملاحظات: '+v.note,18,700,W-2*PAD);
     for(var z=0;z<nl.length;z++){setf(18,700);x.direction='rtl';x.textAlign='right';x.fillText(nl[z],R,y);y+=24}}
@@ -1837,8 +1844,9 @@ function drawRcpt(v){
 
 /* ===== إيصال الحجز: نسختين + واتساب ===== */
 function bookReceipt(bk){
+  var _tbd=(bk.items||[]).some(function(x){return !(x.s>0)});
   var v={bk:true,no:bk.no,day:bk.day,time:bk.time,customer:bk.customer,phone:bk.phone,
-         subtotal:bk.total,disc:0,total:bk.total,dep:bk.dep,depDate:bk.day,items:bk.items,pay:"عربون"};
+         subtotal:bk.total,disc:0,total:bk.total,dep:bk.dep,depDate:bk.day,items:bk.items,pay:"عربون",priceTBD:_tbd};
   S.inv=v;S.bkMode=true;S.rcu=null;
   var u1=rcptURL(v);
   var v2={};for(var k in v)v2[k]=v[k];v2.bkLabel="نسخة المكتبة";
@@ -1850,7 +1858,7 @@ function bookReceipt(bk){
   $("mdlBody").innerHTML='<div class="ok">اتحفظ حجز رقم '+esc(bk.no)+'</div>'
     +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">إيصال حجز رقم '+esc(bk.no)+'</div>'
     +'<div style="font-size:13px;color:#41506b;margin-bottom:8px">'+esc(bk.day)+' — '+esc(bk.time)+(bk.customer?' — '+esc(bk.customer):'')+'</div>'
-    +'<div style="font-size:13.5px;margin-bottom:6px">'+bk.items.length+' صنف — إجمالي الحجز <b>'+m(bk.total)+' ج.م</b> · عربون <b>'+m(bk.dep)+' ج.م</b> · المتبقي '+m(Math.max(0,bk.total-bk.dep))+' ج.م</div>'
+    +'<div style="font-size:13.5px;margin-bottom:6px">'+bk.items.length+' صنف — إجمالي الحجز <b>'+(_tbd?'لسه مش معروف':m(bk.total)+' ج.م')+'</b> · عربون <b>'+m(bk.dep)+' ج.م</b> · المتبقي '+(_tbd?'يتحدد بعد معرفة السعر':m(Math.max(0,bk.total-bk.dep))+' ج.م')+'</div>'
     +'<div style="max-height:26vh;overflow:auto;border:1px solid #dfe6f6;border-radius:12px;padding:8px">'
     +bk.items.map(function(L){return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0"><span>'+esc(L.n)+' × '+L.q+'</span><span>'+m(L.q*(L.s||0))+'</span></div>'}).join("")
     +'</div>'
@@ -1880,10 +1888,14 @@ function waBody(inv){
     b+="------------------------\n";
     for(var i2=0;i2<inv.items.length;i2++){var L2=inv.items[i2];b+=L2.n+" × "+L2.q+"\n"}
     b+="------------------------\n";
-    b+="إجمالي الحجز: "+m(inv.total)+" ج.م\n";
+    b+=(inv.priceTBD?"إجمالي الحجز: لسه مش معروف\n":"إجمالي الحجز: "+m(inv.total)+" ج.م\n");
     b+="العربون المدفوع: "+m(inv.dep||0)+" ج.م\n";
-    b+="المتبقي عند الاستلام: "+m(Math.max(0,(inv.total||0)-(inv.dep||0)))+" ج.م\n";
-    b+="\nالحجز مش مؤكد غير بعد دفع العربون.\nمكتبة المهندس — شكرًا لتعاملكم معنا";
+    b+=(inv.priceTBD?"المتبقي عند الاستلام: يتحدد بعد معرفة السعر\n":"المتبقي عند الاستلام: "+m(Math.max(0,(inv.total||0)-(inv.dep||0)))+" ج.م\n");
+    b+="\nالحجز مش مؤكد غير بعد دفع العربون.\n";
+    b+="الحجز متاح من خلال الموقع:\nhttps://elmphandes.github.io/mohandes-store/reserve.html\n";
+    b+="الموقع: https://elmphandes.github.io/mohandes-store/\n";
+    b+="جرّب عجلة الحظ على الموقع واكسب خصم\n";
+    b+="مكتبة المهندس — شكرًا لتعاملكم معنا";
     return b;
   }
   var t="فاتورة رقم "+inv.no+"\n"+inv.day+" "+inv.time+"\n";
@@ -2331,11 +2343,11 @@ function drawBLines(){
   for(var i=0;i<BLINES.length;i++){var L=BLINES[i];
     h+='<div class="ln" data-bi="'+i+'"><div class="nm">'+esc(L.n)+'<small>'+esc(L.c)+'</small></div>'
       +'<div class="q"><button data-ba="mn">−</button><span class="n">'+L.q+'</span><button data-ba="pl">+</button></div>'
-      +'<input class="lp" type="number" min="0" step="0.5" inputmode="decimal" value="'+L.s+'" data-ba="pr">'
-      +'<div class="lt">'+m(Math.round(L.q*L.s*100)/100)+'</div><button class="dl" data-ba="dl">×</button></div>';
+      +'<input class="lp" type="number" min="0" step="0.5" inputmode="decimal" value="'+(L.s>0?L.s:'')+'" placeholder="غير محدد" data-ba="pr">'
+      +'<div class="lt">'+(L.s>0?m(Math.round(L.q*L.s*100)/100):'—')+'</div><button class="dl" data-ba="dl">×</button></div>';
   }
   $("blines").innerHTML=h||'<div class="empty">مفيش أصناف في الحجز — دوّر على الصنف وضيفه.</div>';
-  $("btot").textContent=m(bTotal())+" ج.م";
+  var _un=BLINES.some(function(x){return !(x.s>0)});$("btot").textContent=_un?"لسه مش معروف":m(bTotal())+" ج.م";
 }
 function normAr(s){
   s=String(s||"");
@@ -2368,7 +2380,7 @@ $("bfadd").addEventListener("click",function(){
   var n=($("bfn").value||"").trim(),p=parseFloat($("bfp").value||0);
   var e=$("berr");
   if(!n){e.hidden=false;e.textContent="اكتب اسم الصنف";return}
-  if(!(p>0)){e.hidden=false;e.textContent="اكتب سعر للصنف";return}
+  if(!(p>=0))p=0;
   e.hidden=true;
   var f=null;for(var i=0;i<BLINES.length;i++)if(BLINES[i].c===""&&BLINES[i].n===n){f=BLINES[i];break}
   if(f)f.q=f.q+1;else BLINES.push({c:"",n:n,q:1,s:p,free:1});
@@ -2431,9 +2443,10 @@ function loadBooks(){
       h+='<div class="supc" data-bno="'+esc(b.no)+'" data-tot="'+Number(b.total||0)+'" data-paid="'+paid+'">'
         +'<div class="shead"><div class="snm">حجز #'+esc(b.no)+' — '+esc(b.customer)+(hasManual?' <span style="background:#fff3d6;color:#8a5a00;border:1px solid #f0d9a8;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800">بند يدوي</span>':'')+'</div>'
         +(b.phone?'<a class="sph" href="tel:'+esc(b.phone)+'" dir="ltr">'+esc(b.phone)+'</a>':'')+'</div>'
-        +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+'</b></div><div><span>العربون المتفق</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(rest)+'</b></div></div>'
+        +'<div class="srows"><div><span>الإجمالي</span><b>'+((b.unpriced>0)?'لسه مش معروف':m(b.total))+'</b></div><div><span>العربون المتفق</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+((b.unpriced>0)?'يتحدد بعد السعر':m(rest))+'</b></div></div>'
         +'<p class="snote" style="font-weight:800;border-radius:8px;padding:5px 8px;'+(paid>0?'color:#0f7a3d;background:#e8f7ee;border:1px solid #bfe6cf':'color:#8a5a00;background:#fff7e6;border:1px solid #f0d9a8')+'">'+(paid>0?('العربون: محصّل '+m(paid)+' ج.م — '+payM+(payT?' ('+payT+')':'')):'العربون: لسه متحصّلش')+'</p>'
         +'<p class="snote">'+items+'</p>'
+        +((b.unpriced>0)?('<div class="sbtns" style="margin-top:4px">'+(b.items||[]).map(function(x,i2){return x.s>0?'':'<button class="btn sm" data-bpr="'+esc(b.no)+'" data-bpri="'+i2+'" data-bprn="'+esc(x.n)+'">تحديد سعر: '+esc(x.n)+'</button>'}).join("")+'</div>'):'')
         +(b.note?'<p class="snote">'+esc(b.note)+'</p>':'')
         +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+'</p>'
         +'<div class="sbtns"><select data-bpay="'+esc(b.no)+'" style="max-width:150px"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
@@ -2464,6 +2477,19 @@ $("blist").addEventListener("click",function(e){
     dlv.disabled=true;dlv.textContent="…";
     api({kind:"bdeliver",no:no,pay:sel?sel.value:"كاش"}).then(function(r){
       dlv.disabled=false;dlv.textContent="تم التسليم";
+      if(r&&!r.ok&&r.error==="unpriced"){
+        var pv=prompt("سعر البند «"+(r.name||"")+"» لسه مش محدد. اكتب السعر:");
+        var pn=parseFloat(pv);
+        if(!(pn>0)){alert("لازم تحدد السعر الأول عشان تقدر تسلم");return}
+        dlv.disabled=true;
+        api({kind:"bprice",no:no,i:r.i,price:pn,name:r.name}).then(function(x){
+          dlv.disabled=false;
+          if(!x||!x.ok){alert("مش قادر أسجل السعر");return}
+          note("سعر البند: "+m(pn)+" ج.م");
+          dlv.click();
+        }).catch(function(){dlv.disabled=false;alert("مش قادر أوصل للسيرفر")});
+        return;
+      }
       if(!r||!r.ok){alert("مش قادر أسلم الحجز — جرّب تاني");return}
       if(r.stock)applyStock(r.stock);
       loadBooks();loadBookCache();
@@ -5003,6 +5029,18 @@ $("blist").addEventListener("click",function(e){
     bDepCall(no3,{act:"cancel",method:"كاش",reason:rsn3},cx);
     return;
   }
+});
+$("blist").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-bpr]"):null;if(!b)return;
+  var no=b.getAttribute("data-bpr"),i2=Number(b.getAttribute("data-bpri")),nm=b.getAttribute("data-bprn");
+  var pv=prompt("سعر «"+nm+"»:");
+  var pn=parseFloat(pv);
+  if(!(pn>0)){alert("اكتب سعر أكبر من صفر");return}
+  api({kind:"bprice",no:no,i:i2,price:pn,name:nm}).then(function(r){
+    if(!r||!r.ok){alert("مش قادر أسجل السعر");return}
+    note("سعر «"+nm+"»: "+m(pn)+" ج.م — إجمالي الحجز "+m(r.total)+" ج.م");
+    loadBooks();loadBookCache();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
 });
 /* ===== بدء ===== */
 (function init(){
