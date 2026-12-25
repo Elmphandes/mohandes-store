@@ -144,10 +144,15 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   #rcpt{display:block!important;width:80mm;margin:0;padding:0}
   #drawSlip{display:block!important;width:80mm;margin:0;padding:0;text-align:center;font-family:Tahoma,Arial,sans-serif}
   body.twocopy #rcpt2{display:block!important;width:80mm;margin:0;padding:0}
-  #rcpt2 img{width:72mm;max-width:72mm;display:block;margin:0 auto;image-rendering:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #rcpt2 img{width:72mm;max-width:72mm;height:auto;display:block;margin:0 auto;image-rendering:pixelated;-ms-interpolation-mode:nearest-neighbor;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #drawSlip p{font-size:16pt;font-weight:800;margin:2mm 0}
   body.drawmode #rcpt{display:none!important}
-  #rcpt img{width:72mm;max-width:72mm;display:block;margin:0 auto;image-rendering:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #rcpt img{width:72mm;max-width:72mm;height:auto;display:block;margin:0 auto;image-rendering:pixelated;-ms-interpolation-mode:nearest-neighbor;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{height:auto!important;max-height:none!important;overflow:visible!important}
+  #mdl{position:static!important;inset:auto!important;display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;background:none!important;padding:0!important;z-index:auto!important;align-items:flex-start!important}
+  #mdl .in{max-width:none!important;width:auto!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+  #mdlBody,#m-print,#m-pdf,#m-a4,#m-close,#m-hint,#m-rhint,#rcprev{display:none!important}
+  #rcpt{height:auto!important;max-height:none!important;overflow:visible!important}
   @page{size:80mm auto;margin:0}
 }
 .it .th{width:52px;height:52px;flex:0 0 52px;border-radius:11px;overflow:hidden;background:#eef2fa;display:grid;place-items:center;font-weight:800;color:#8aa0c6;font-size:20px;border:1px solid #e2e9f7}
@@ -1628,15 +1633,15 @@ var QRP="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAADoCAYAAADlqah4AAAAA
 var QROBJ=null,QROK=false;
 (function(){var i=new Image();i.onload=function(){QROBJ=i;QROK=true};i.onerror=function(){QROK=false};i.src=QRP})();
 function rcptCanvas(v){
-  var W=576,SC=3,PAD=18,F='Tahoma,Arial,"Segoe UI",sans-serif';
+  var W=576,SC=1,PAD=18,F='Tahoma,Arial,"Segoe UI",sans-serif';
   var cv=document.createElement('canvas');cv.width=W*SC;cv.height=2600*SC;
   var x=cv.getContext('2d');x.scale(SC,SC);x.imageSmoothingEnabled=false;
   x.fillStyle='#fff';x.fillRect(0,0,W,2600);x.fillStyle='#000';x.textBaseline='top';
-  var y=14,R=W-PAD,L=PAD;
+  var y=10,R=W-PAD,L=PAD;
   function setf(px,w){x.font=(w||700)+' '+px+'px '+F}
   function ctr(t,px,w,mt){setf(px,w);x.direction='rtl';x.textAlign='center';x.fillText(t,W/2,y);y+=(mt||px+8)}
   function rt(t,px,w,mt,ltr){setf(px,w);x.direction=ltr?'ltr':'rtl';x.textAlign='right';x.fillText(t,R,y);y+=(mt||px+8)}
-  function dash(){x.save();x.strokeStyle='#000';x.lineWidth=2;x.setLineDash([7,6]);x.beginPath();x.moveTo(L,y+5);x.lineTo(R,y+5);x.stroke();x.restore();y+=18}
+  function dash(){x.save();x.strokeStyle='#000';x.lineWidth=2;x.setLineDash([7,6]);x.beginPath();x.moveTo(L,y+5);x.lineTo(R,y+5);x.stroke();x.restore();y+=14}
   function solid(){x.save();x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(L,y+3);x.lineTo(R,y+3);x.stroke();x.restore();y+=12}
   function wrap(t,px,w,maxW){
     setf(px,w);x.direction='rtl';
@@ -1647,13 +1652,13 @@ function rcptCanvas(v){
   }
   function pair(lbl,val,px,w){setf(px,w);x.direction='rtl';x.textAlign='right';x.fillText(lbl,R,y);x.textAlign='left';x.fillText(val,L,y);y+=px+9}
   ctr(SHOP,33,800,44);
-  ctr('العبور — ت: 01154322664',21,700,29);
-  ctr('واتساب: 01122273609',21,700,32);
+  ctr('العبور — ت: 01154322664',21,700,26);
+  ctr('واتساب: 01122273609',21,700,28);
   dash();
   if(v.bk){ctr('إيصال حجز',26,800,36);if(v.bkLabel)ctr(v.bkLabel,16,700,22);dash();}
   if(v.quote){ctr('عرض سعر',26,800,36);dash();}
-  rt((v.quote?'عرض رقم: ':'فاتورة رقم: ')+v.no,25,800,36);
-  rt(v.day+'   '+v.time,20,700,30,true);
+  rt((v.quote?'عرض رقم: ':'فاتورة رقم: ')+v.no,25,800,32);
+  rt(v.day+'   '+v.time,20,700,27,true);
   if(v.quote&&v.until)rt('صالح حتى: '+v.until,18,700,27,true);
   if(v.level&&v.level!=="retail")rt('مستوى السعر: '+(LEVELS[v.level]||v.level),18,700,27);
   if(v.customer)rt('العميل: '+v.customer+(v.phone?' — '+v.phone:''),18,700,27);
@@ -1661,17 +1666,17 @@ function rcptCanvas(v){
   setf(20,800);x.direction='rtl';x.textAlign='right';x.fillText('الصنف',R,y);
   x.textAlign='center';x.fillText('كمية',168,y);
   x.textAlign='left';x.fillText('إجمالي',L,y);
-  y+=29;dash();
+  y+=25;dash();
   var nmMax=W-2*PAD-150;
   for(var i=0;i<v.items.length;i++){
     var it=v.items[i],lt=it.t!=null?it.t:Math.round(it.q*it.s*100)/100;
     var ls=wrap(it.n,21,700,nmMax),y0=y;
     setf(21,700);x.direction='rtl';x.textAlign='right';
-    for(var k=0;k<ls.length;k++){x.fillText(ls[k],R,y);y+=27}
+    for(var k=0;k<ls.length;k++){x.fillText(ls[k],R,y);y+=25}
     setf(17,700);x.fillText(String(it.c)+' × '+m(it.s),R,y);
     setf(21,800);x.direction='ltr';x.textAlign='center';x.fillText(String(it.q),W/2,y0);
     x.textAlign='left';x.fillText(m(lt),L,y0);
-    y+=25;
+    y+=22;
   }
   dash();
   pair('الإجمالي قبل الخصم',m(v.subtotal),21,700);
@@ -1693,33 +1698,43 @@ function rcptCanvas(v){
   if(v.note){var nl=wrap('ملاحظات: '+v.note,18,700,W-2*PAD);
     for(var z=0;z<nl.length;z++){setf(18,700);x.direction='rtl';x.textAlign='right';x.fillText(nl[z],R,y);y+=24}}
   y+=6;dash();
-  if(QROK&&QROBJ){var qs=210,qx=(W-qs)/2;x.drawImage(QROBJ,qx,y,qs,qs);y+=qs+12}
+  if(QROK&&QROBJ){var qs=208,qx=(W-qs)/2;x.drawImage(QROBJ,qx,y,qs,qs);y+=qs+8}
   if(v.no){
     var _bits=c128(String(v.no));
     if(_bits){
-      var _bw=W-2*PAD-16,_mw=_bw/_bits.length,_bh=70,_bx=PAD+8;
+      var _bw=W-2*PAD-16,_mw=Math.max(1,Math.floor(_bw/_bits.length)),_bh=64,_bx=PAD+8;
       x.fillStyle='#000';
       for(var _bi=0;_bi<_bits.length;_bi++){
         if(_bits.charAt(_bi)==='1'){var _bj=_bi;while(_bj<_bits.length&&_bits.charAt(_bj)==='1')_bj++;
           x.fillRect(_bx+_bi*_mw,y,(_bj-_bi)*_mw,_bh);_bi=_bj-1}
       }
-      y+=_bh+8;
+      y+=_bh+6;
       x.fillStyle='#000';x.font='700 19px Tahoma, Arial';x.direction='ltr';x.textAlign='center';
-      x.fillText('#'+String(v.no),W/2,y+16);y+=44;
+      x.fillText('#'+String(v.no),W/2,y+16);y+=40;
       if(v.tmp){setf(17,800);x.fillStyle='#000';x.direction='rtl';x.textAlign='center';x.fillText('فاتورة مؤقتة — بتتزامن لما النت يرجع',W/2,y+12);y+=34;x.fillStyle='#000';x.direction='rtl';x.textAlign='right'}
       x.direction='rtl';x.textAlign='right';
     }
   }
   var dl=wrap('عندنا توصيل — اطلب من الموقع الإلكتروني',20,800,W-2*PAD);
-  for(var d2=0;d2<dl.length;d2++){setf(20,800);x.direction='rtl';x.textAlign='center';x.fillText(dl[d2],W/2,y);y+=29}
+  for(var d2=0;d2<dl.length;d2++){setf(20,800);x.direction='rtl';x.textAlign='center';x.fillText(dl[d2],W/2,y);y+=26}
   y+=4;dash();
-  ctr('شكراً لتعاملكم مع مكتبة المهندس',21,800,29);
-  ctr('الاستبدال خلال ٣ أيام بشرط الفاتورة',17,700,26);
-  y+=10;
+  ctr('شكراً لتعاملكم مع مكتبة المهندس',21,800,26);
+  ctr('الاستبدال خلال ٣ أيام بشرط الفاتورة',17,700,24);
+  y+=6;
   var h=Math.min(Math.ceil(y*SC),cv.height);
   var out=document.createElement('canvas');out.width=W*SC;out.height=h;
   var o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,out.width,out.height);
+  o.imageSmoothingEnabled=false;
   o.drawImage(cv,0,0,W*SC,h,0,0,W*SC,h);
+  try{
+    var im=o.getImageData(0,0,out.width,out.height),dd=im.data;
+    for(var pp=0;pp<dd.length;pp+=4){
+      var lum=dd[pp]*0.299+dd[pp+1]*0.587+dd[pp+2]*0.114;
+      var vv=lum<150?0:255;
+      dd[pp]=vv;dd[pp+1]=vv;dd[pp+2]=vv;dd[pp+3]=255;
+    }
+    o.putImageData(im,0,0);
+  }catch(e){}
   return out;
 }
 function rcptURL(v){return rcptCanvas(v).toDataURL('image/png')}
