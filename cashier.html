@@ -306,6 +306,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-sup">الموردين</button>
     <button id="t-draw">الدرج</button>
     <button id="t-book">الحجوزات</button>
+    <button id="t-bill">فواتير ودفعات</button>
     <button id="t-rep">التقارير</button>
     <button id="t-stock">المخزون</button>
     <button id="t-quo">العروض</button>
@@ -651,6 +652,27 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <button class="btn sm" id="attGo" style="width:auto;padding:8px 14px;margin:0">اعرض</button>
         </div>
         <div id="attRep" style="margin-top:8px"></div>
+      </div>
+    </section>
+    <section id="v-bill" hidden>
+      <div class="card">
+        <h2>فاتورة جديدة (بدون أصناف)</h2>
+        <p class="hint">للحالات اللي مش ليها أصناف في المخزون: مبلغ ثابت، ودفعات تنزل من المتبقي.</p>
+        <div class="prow">
+          <div><label for="blName">اسم العميل</label><input id="blName" type="text" maxlength="40" placeholder="اسم العميل"></div>
+          <div><label for="blPhone">تليفون العميل</label><input id="blPhone" type="tel" dir="ltr" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="prow">
+          <div><label for="blAmt">المبلغ</label><input id="blAmt" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+          <div><label for="blNote">ملاحظات (اختياري)</label><input id="blNote" type="text" maxlength="60" placeholder="مثال: كتاب مش موجود"></div>
+        </div>
+        <p class="err" id="blErr" hidden></p>
+        <button class="btn" id="blSave">حفظ الفاتورة</button>
+      </div>
+      <div class="card">
+        <h2>الفواتير والدفعات</h2>
+        <div class="kpis" id="blKpis"></div>
+        <div id="blList"><div class="empty">…</div></div>
       </div>
     </section>
     <section id="v-tr" hidden>
@@ -1275,7 +1297,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att","tr","want"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","bill","stock","quo","cust","ord","po","users","cnt","lbl","close","att","tr","want"].forEach(function(n){
     var _pv=$("v-"+n);if(_pv)_pv.hidden=(n!==v);
     var _pt=$("t-"+n);if(_pt)_pt.className=(n===v?"on":"");
   });
@@ -1297,6 +1319,7 @@ function show(v){
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger();loadShift()}
   if(v==="book")loadBooks();
+  if(v==="bill")loadBills();
   if(v==="sell"){setTimeout(function(){loadBookCache();refreshDash()},2500)}
 }
 /* ===== الأصناف ===== */
@@ -2134,6 +2157,7 @@ function repHTML(LIM){
   else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th>+(canDo("profit")?"<th>المكسب</th>":"")+</tr></thead><tbody>';
     for(var i=0;i<d.top.length;i++){var t=d.top[i];h+='<tr><td>'+esc(t.n)+'<div class="sm">'+esc(t.c)+'</div></td><td>'+m(t.q)+'</td><td>'+m(t.rev)+'</td><td>'+m(t.cost||0)+'</td>'+(canDo("profit")?'<td>'+m((t.rev||0)-(t.cost||0))+'</td>':'')+'</tr>'}
     h+='</tbody></table>'}
+  if(d.freeSales>0||d.freeQty>0){h+='<div class="card"><h2>مبيعات أصناف غير مسجلة</h2><div class="kpis">'+kpi("عدد القطع",m(d.freeQty||0))+kpi("قيمة المبيعات",m(d.freeSales||0)+" ج.م")+'</div><p class="hint">بنود اتكتبت يدويًا في الفاتورة (صنف مش في المخزون) — مالهاش كود ولا تكلفة، فمش داخلة في تقرير الأصناف.</p></div>'}
   var lim=LIM||25;
   h+='</div><div class="card"><h2>مخزون محتاج متابعة ('+d.lowCount+')'+(d.out?' — منهم '+d.out+' خلص':'')+'</h2>';
   if(!d.low.length)h+='<div class="empty">كله تمام — مفيش صنف تحت الحد.</div>';
@@ -2447,6 +2471,7 @@ function loadBooks(){
         +'<div class="srows"><div><span>الإجمالي</span><b>'+((b.unpriced>0)?'لسه مش معروف':m(b.total))+'</b></div><div><span>العربون المتفق</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+((b.unpriced>0)?'يتحدد بعد السعر':m(rest))+'</b></div></div>'
         +'<p class="snote" style="font-weight:800;border-radius:8px;padding:5px 8px;'+(paid>0?'color:#0f7a3d;background:#e8f7ee;border:1px solid #bfe6cf':'color:#8a5a00;background:#fff7e6;border:1px solid #f0d9a8')+'">'+(paid>0?('العربون: محصّل '+m(paid)+' ج.م — '+payM+(payT?' ('+payT+')':'')):'العربون: لسه متحصّلش')+'</p>'
         +'<p class="snote">'+items+'</p>'
+        +'<div class="sbtns" style="margin-top:4px">'+(b.items||[]).map(function(x,i2){return x.c?'':'<button class="btn gh sm" data-blnk="'+esc(b.no)+'" data-blnki="'+i2+'" data-blnkn="'+esc(x.n)+'">اربطه بصنف</button>'}).join("")+'</div>'
         +((b.unpriced>0)?('<div class="sbtns" style="margin-top:4px">'+(b.items||[]).map(function(x,i2){return x.s>0?'':'<button class="btn sm" data-bpr="'+esc(b.no)+'" data-bpri="'+i2+'" data-bprn="'+esc(x.n)+'">تحديد سعر: '+esc(x.n)+'</button>'}).join("")+'</div>'):'')
         +(b.note?'<p class="snote">'+esc(b.note)+'</p>':'')
         +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+'</p>'
@@ -5043,7 +5068,98 @@ $("blist").addEventListener("click",function(e){
     loadBooks();loadBookCache();
   }).catch(function(){alert("مش قادر أوصل للسيرفر")});
 });
+/* ===== فواتير ودفعات ===== */
+var BILLS=[];
+function billErr(t){var e=$("blErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
+function loadBills(){
+  var box=$("blList");if(!box)return;
+  box.innerHTML='<div class="empty">…</div>';
+  api({kind:"billlist"}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب الفواتير.</div>';return}
+    BILLS=d.bills||[];
+    var k=$("blKpis");
+    if(k)k.innerHTML=kpi("المتبقي على العملاء",m(d.totalRemain||0)+" ج.م")+kpi("إجمالي المدفوع",m(d.totalPaid||0)+" ج.م")+kpi("عدد الفواتير",String(BILLS.length));
+    drawBills();
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function drawBills(){
+  var box=$("blList");if(!box)return;
+  if(!BILLS.length){box.innerHTML='<div class="empty">مفيش فواتير لسه.</div>';return}
+  var h='';
+  for(var i=0;i<BILLS.length;i++){
+    var b=BILLS[i];
+    var st=b.remain<=0?'<span style="background:#e8f7ee;color:#0f7a3d;border:1px solid #bfe6cf;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">مسددة</span>':(b.paid>0?'<span style="background:#fff7e6;color:#8a5a00;border:1px solid #f0d9a8;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">جزئية</span>':'<span style="background:#fdeaea;color:#a51b2b;border:1px solid #f3c9cd;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">مفتوحة</span>');
+    h+='<div class="supc" data-bill="'+esc(b.no)+'">'
+      +'<div class="shead"><div class="snm">فاتورة #'+esc(b.no)+' — '+esc(b.name)+' '+st+'</div>'
+      +(b.phone?'<a class="sph" href="tel:'+esc(b.phone)+'" dir="ltr">'+esc(b.phone)+'</a>':'')+'</div>'
+      +'<div class="srows"><div><span>المبلغ</span><b>'+m(b.amount)+'</b></div><div><span>المدفوع</span><b>'+m(b.paid)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(b.remain)+'</b></div></div>'
+      +(b.note?'<p class="snote">'+esc(b.note)+'</p>':'')
+      +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+' · دفعات: '+((b.payments||[]).length)+'</p>'
+      +(b.remain>0?('<div class="sbtns"><input type="number" min="0" step="0.5" inputmode="decimal" data-bamt="'+esc(b.no)+'" placeholder="المبلغ" style="max-width:110px">'
+        +'<select data-bmth="'+esc(b.no)+'" style="max-width:130px"><option>كاش</option><option>فيزا</option><option>إنستا باي</option><option>فودافون كاش</option></select>'
+        +'<button class="btn nv sm" data-bpaybill="'+esc(b.no)+'">تسجيل دفعة</button></div>'):'')
+      +'<div class="sbtns"><button class="btn gh sm" data-bdelbill="'+esc(b.no)+'">حذف الفاتورة</button></div>'
+      +'</div>';
+  }
+  box.innerHTML=h;
+}
+$("blSave").addEventListener("click",function(){
+  var n=($("blName").value||"").trim(),p=($("blPhone").value||"").trim(),a=parseFloat($("blAmt").value||0),nt=($("blNote").value||"").trim();
+  if(!n){billErr("اكتب اسم العميل");return}
+  if(!(a>0)){billErr("اكتب مبلغ أكبر من صفر");return}
+  billErr("");var b=this;b.disabled=true;b.textContent="بنحفظ…";
+  api({kind:"billsave",name:n,phone:p,amount:a,note:nt}).then(function(d){
+    b.disabled=false;b.textContent="حفظ الفاتورة";
+    if(!d||!d.ok){billErr("مش قادر أحفظ الفاتورة");return}
+    note("فاتورة رقم "+d.no+" — "+m(a)+" ج.م");
+    $("blName").value="";$("blPhone").value="";$("blAmt").value="";$("blNote").value="";
+    loadBills();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ الفاتورة";billErr("مش قادر أوصل للسيرفر")});
+});
+$("blList").addEventListener("click",function(e){
+  var p=e.target.closest?e.target.closest("[data-bpaybill]"):null;
+  if(p){
+    var no=p.getAttribute("data-bpaybill"),card=p.closest(".supc"),inp=card.querySelector("[data-bamt]"),sel=card.querySelector("[data-bmth]");
+    var amt=parseFloat((inp||{}).value||0);
+    if(!(amt>0)){alert("اكتب مبلغ الدفعة");return}
+    if(!confirm("تسجيل دفعة "+m(amt)+" ج.م على الفاتورة "+no+"؟"))return;
+    p.disabled=true;
+    api({kind:"billpay",no:no,amount:amt,method:(sel?sel.value:"كاش")}).then(function(r){
+      p.disabled=false;
+      if(!r||!r.ok){alert(r&&r.error==="over"?"المبلغ أكبر من المتبقي":"مش قادر أسجل الدفعة");return}
+      note("دفعة "+m(amt)+" على الفاتورة "+no+" — المتبقي "+m(r.remain));
+      loadBills();
+    }).catch(function(){p.disabled=false;alert("مش قادر أوصل للسيرفر")});
+    return;
+  }
+  var dl=e.target.closest?e.target.closest("[data-bdelbill]"):null;
+  if(dl){
+    var no2=dl.getAttribute("data-bdelbill");
+    if(!confirm("حذف الفاتورة "+no2+" وكل دفعاتها؟"))return;
+    dl.disabled=true;
+    api({kind:"billdel",no:no2}).then(function(r){if(!r||!r.ok){alert("مش قادر أحذف");dl.disabled=false;return}loadBills()}).catch(function(){dl.disabled=false;alert("مش قادر أوصل للسيرفر")});
+    return;
+  }
+});
+/* ===== ربط البند اليدوي بصنف ===== */
+$("blist").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-blnk]"):null;if(!b)return;
+  var no=b.getAttribute("data-blnk"),i2=Number(b.getAttribute("data-blnki")),nm=b.getAttribute("data-blnkn");
+  var q=prompt("اكتب كود الصنف اللي هيتربط مكان «"+nm+"»:");
+  if(!q)return;
+  var hit=null,ql=normAr(q);
+  for(var i=0;i<S.items.length;i++){var it=S.items[i];
+    if(String(it.c)===q||normAr(it.n).indexOf(ql)>=0){hit=it;break}}
+  if(!hit){alert("مفيش صنف بالكود أو الاسم ده");return}
+  if(!confirm("ربط «"+nm+"» بالصنف «"+hit.n+"» بسعره "+m(hit.s)+" ج.م؟"))return;
+  api({kind:"blink",no:no,i:i2,c:String(hit.c)}).then(function(r){
+    if(!r||!r.ok){alert(r&&r.error==="item"?"الصنف مش موجود":"مش قادر أربط الصنف");return}
+    note("اتربط: "+r.name+" — إجمالي الحجز "+m(r.total)+" ج.م");
+    loadBooks();loadBookCache();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+});
 /* ===== بدء ===== */
+
 (function init(){
   if(key()){
     $("gate").hidden=true;$("app").hidden=false;
