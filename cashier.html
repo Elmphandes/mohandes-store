@@ -2427,16 +2427,29 @@ function loadBooks(){
     for(var i=0;i<v.length;i++){var b=v[i];
       var items=(b.items||[]).map(function(x){return esc(x.n)+' × '+x.q+(x.c?'':' (يدوي)')}).join(' — ');
       var hasManual=(b.items||[]).some(function(x){return !x.c});
-      h+='<div class="supc" data-bno="'+esc(b.no)+'">'
+      var paid=Number(b.paid||0),rest=Math.max(0,Number(b.total||0)-paid),payM=esc(b.payMethod||'كاش'),payT=esc(b.payTime||'');
+      h+='<div class="supc" data-bno="'+esc(b.no)+'" data-tot="'+Number(b.total||0)+'" data-paid="'+paid+'">'
         +'<div class="shead"><div class="snm">حجز #'+esc(b.no)+' — '+esc(b.customer)+(hasManual?' <span style="background:#fff3d6;color:#8a5a00;border:1px solid #f0d9a8;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800">بند يدوي</span>':'')+'</div>'
         +(b.phone?'<a class="sph" href="tel:'+esc(b.phone)+'" dir="ltr">'+esc(b.phone)+'</a>':'')+'</div>'
-        +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+'</b></div><div><span>العربون</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(b.total-b.deposit)+'</b></div></div>'
+        +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+'</b></div><div><span>العربون المتفق</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(rest)+'</b></div></div>'
+        +'<p class="snote" style="font-weight:800;border-radius:8px;padding:5px 8px;'+(paid>0?'color:#0f7a3d;background:#e8f7ee;border:1px solid #bfe6cf':'color:#8a5a00;background:#fff7e6;border:1px solid #f0d9a8')+'">'+(paid>0?('العربون: محصّل '+m(paid)+' ج.م — '+payM+(payT?' ('+payT+')':'')):'العربون: لسه متحصّلش')+'</p>'
         +'<p class="snote">'+items+'</p>'
         +(b.note?'<p class="snote">'+esc(b.note)+'</p>':'')
         +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+'</p>'
         +'<div class="sbtns"><select data-bpay="'+esc(b.no)+'" style="max-width:150px"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
         +'<button class="btn nv sm" data-bdlv="'+esc(b.no)+'">تم التسليم</button>'
-        +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button></div>'
+        +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button>'
+        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')
+        +'</div>'
+        +'<div data-depf="'+esc(b.no)+'" hidden style="margin-top:8px;border:1.5px dashed #cfdaf1;border-radius:10px;padding:8px;background:#f8fbff">'
+        +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
+        +'<input data-damt="'+esc(b.no)+'" type="number" min="0" step="1" placeholder="المبلغ" style="max-width:110px">'
+        +'<select data-dmth="'+esc(b.no)+'" style="max-width:140px"><option>كاش</option><option>فيزا</option><option>إنستا باي</option><option>فودافون كاش</option></select>'
+        +'<input data-drsn="'+esc(b.no)+'" type="text" placeholder="سبب (للتعديل أو الإلغاء)" style="max-width:190px">'
+        +'</div>'
+        +'<div class="sbtns" style="margin-top:6px"><button class="btn nv sm" data-dok="'+esc(b.no)+'">تأكيد</button>'
+        +'<button class="btn gh sm" data-dcancel="'+esc(b.no)+'">إلغاء التحصيل</button></div>'
+        +'</div>'
         +'</div>';
     }
     $("blist").innerHTML=h;
@@ -2446,7 +2459,8 @@ $("blist").addEventListener("click",function(e){
   var dlv=e.target.closest?e.target.closest("[data-bdlv]"):null;
   if(dlv){
     var no=dlv.getAttribute("data-bdlv"),card=dlv.closest(".supc"),sel=card.querySelector("[data-bpay]");
-    if(!confirm("تسليم الحجز رقم "+no+"؟ الكمية هتنزل من المخزون وتتطبع فاتورة."))return;
+    var _t=Number(card.getAttribute("data-tot")||0),_p=Number(card.getAttribute("data-paid")||0);
+    if(!confirm("تسليم الحجز رقم "+no+"؟\nالإجمالي: "+m(_t)+" ج.م\nالعربون المحصّل: "+m(_p)+" ج.م\nالمطلوب عند التسليم: "+m(Math.max(0,_t-_p))+" ج.م\n\nالكمية هتنزل من المخزون وتتطبع فاتورة."))return;
     dlv.disabled=true;dlv.textContent="…";
     api({kind:"bdeliver",no:no,pay:sel?sel.value:"كاش"}).then(function(r){
       dlv.disabled=false;dlv.textContent="تم التسليم";
@@ -4931,6 +4945,64 @@ $("wlist").addEventListener("click",function(e){
   if(d1){if(!confirm("حذف الطلب "+d1+"؟"))return;api({kind:"wsdel",no:d1}).then(function(r){if(r&&r.ok)wLoad();else alert("مش قادر أمسح الطلب")});return}
 });
 
+/* ===== تحصيل العربون ===== */
+function bDepCall(no,body,btn){
+  var t0=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='…'}
+  var body2={kind:"bdep",no:no};for(var k in body)body2[k]=body[k];
+  return api(body2).then(function(r){
+    if(btn){btn.disabled=false;btn.textContent=t0}
+    if(!r||!r.ok){
+      var msg="مش قادر أسجّل العربون";
+      if(r&&r.error==='over')msg="المبلغ أكبر من إجمالي الحجز";
+      else if(r&&r.error==='reason')msg="اكتب سبب للتعديل أو الإلغاء";
+      else if(r&&r.error==='amount')msg="المبلغ غير صحيح";
+      else if(r&&r.error==='status')msg="الحجز مش مفتوح";
+      alert(msg);return null;
+    }
+    note("عربون حجز "+no+": "+m(r.paid)+" ج.م — "+r.state);
+    loadBooks();loadBookCache();
+    return r;
+  }).catch(function(){if(btn){btn.disabled=false;btn.textContent=t0}alert("مش قادر أوصل للسيرفر")});
+}
+$("blist").addEventListener("click",function(e){
+  var g=function(a){return e.target.closest?e.target.closest("["+a+"]"):null};
+  var op=g("data-bdep"),ad=g("data-bdepadj"),okb=g("data-dok"),cx=g("data-dcancel");
+  if(op||ad){
+    var no=(op||ad).getAttribute(op?"data-bdep":"data-bdepadj");
+    var f=document.querySelector('[data-depf="'+no+'"]');
+    if(f){
+      f.hidden=!f.hidden;
+      f.setAttribute("data-mode",ad?"adjust":"collect");
+      if(!f.hidden){var a=f.querySelector("[data-damt]");if(a&&!a.value)a.value=Number((op||ad).getAttribute("data-def"))||0}
+    }
+    return;
+  }
+  if(okb){
+    var no2=okb.getAttribute("data-dok"),f2=document.querySelector('[data-depf="'+no2+'"]');
+    if(!f2)return;
+    var amt=Number((f2.querySelector("[data-damt]")||{}).value||0),mth=(f2.querySelector("[data-dmth]")||{}).value||"كاش",rsn=((f2.querySelector("[data-drsn]")||{}).value||"").trim();
+    if(!(amt>0)){alert("اكتب مبلغ أكبر من صفر");return}
+    var isAdj=f2.getAttribute("data-mode")==="adjust";
+    if(isAdj){
+      if(!rsn){alert("اكتب سبب التعديل");return}
+      if(!confirm("تعديل العربون المحصّل على الحجز رقم "+no2+" إلى "+amt+" ج.م؟"))return;
+      bDepCall(no2,{act:"adjust",amount:amt,method:mth,reason:rsn},okb);
+    }else{
+      if(!confirm("تحصيل عربون "+amt+" ج.م ("+mth+") على الحجز رقم "+no2+"؟"))return;
+      bDepCall(no2,{act:"collect",amount:amt,method:mth,reason:rsn||"تحصيل عربون"},okb);
+    }
+    return;
+  }
+  if(cx){
+    var no3=cx.getAttribute("data-dcancel");
+    var rsn3=prompt("سبب إلغاء التحصيل؟ (مطلوب)");
+    if(!rsn3)return;
+    if(!confirm("إلغاء تحصيل العربون بالكامل على الحجز رقم "+no3+"؟ المبلغ هيتسجل رد في الدرج لو كان كاش."))return;
+    bDepCall(no3,{act:"cancel",method:"كاش",reason:rsn3},cx);
+    return;
+  }
+});
 /* ===== بدء ===== */
 (function init(){
   if(key()){
