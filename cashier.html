@@ -1410,8 +1410,14 @@ function waBody(inv){
 function waSend(phone,inv){
   var n=waNum(phone);
   if(!n){alert("مفيش رقم تليفون للعميل — اكتبه الأول");return}
-  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(waBody(inv)),"_blank");
+  var txt=encodeURIComponent(waBody(inv));
+  var deep="whatsapp://send?phone="+n+"&text="+txt;
+  var web="https://wa.me/"+n+"?text="+txt;
+  var left=false;
+  var t=setTimeout(function(){ if(!left&&!document.hidden){ left=true; window.location.href=web; } },1000);
+  try{ window.location.href=deep; }catch(e){ clearTimeout(t); window.location.href=web; }
 }
+
 
 function openInvoice(v,fresh){
   S.inv=v;S.openedAt=Date.now();
