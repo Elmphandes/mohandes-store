@@ -2584,7 +2584,7 @@ function drawCnt(){
 }
 function cntAdd(code){
   var it=itemByCode(code);if(!it)return false;
-  if(!CNT[it.c])CNT[it.c]={c:it.c,n:it.n,sys:Number(it.q)||0,cnt:0};
+  if(!CNT[it.c])CNT[it.c]={c:it.c,n:it.n,sys:Number(it.q)||0,cnt:Number(it.q)||0};
   CNT[it.c].cnt=Math.round((CNT[it.c].cnt+1)*100)/100;
   drawCnt();return true;
 }
