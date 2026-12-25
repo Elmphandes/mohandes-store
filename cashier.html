@@ -447,6 +447,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div id="shiftNow"><div class="empty">…</div></div>
         <label for="sact">الكاش الفعلي في الدرج</label>
         <input id="sact" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0">
+        <label for="skind">نوع الوردية</label>
+        <select id="skind"><option value="صباحي">صباحي</option><option value="مسائي">مسائي</option></select>
         <label for="snote">ملاحظات (اختياري)</label>
         <input id="snote" type="text" maxlength="60" placeholder="مثال: وردية الصبح — مصطفى">
         <button class="btn nv sm" id="sclose">اقفل الوردية</button>
@@ -3418,8 +3420,15 @@ function quoteToInvoice(no){
 var SH=null;
 function loadShift(){
   var day=$("dday").value||today();
-  api({kind:"drawer",day:day}).then(function(d){
+  api({kind:"shifts"}).then(function(r){
+    var arr=(r&&r.shifts)||[],lastT="",lastAct=null;
+    for(var i=0;i<arr.length;i++){var z=arr[i];if(String(z.day)!==String(day))continue;if(!lastT||String(z.time)>lastT){lastT=String(z.time);lastAct=Number(z.actual)}}
+    var since=lastT?(day+" "+lastT):(day+" 00:00");
+    api({kind:"drawer",day:day,since:since}).then(function(d){
     if(!d||!d.ok){$("shiftNow").innerHTML='<div class="empty">مش قادر أجيب أرقام اليوم.</div>';return}
+    var _op=(lastAct!=null)?lastAct:Number(d.opening||0);
+    var _exp=Math.round((_op+Number(d.cashSales||0)+Number(d.deposits||0)-Number(d.pulls||0)-Number(d.retCash||0))*100)/100;
+    d.expected=_exp; d.opening=_op;
     SH=d;
     $("shiftNow").innerHTML='<div class="kpis">'
      +'<div class="kpi"><div class="kl">رصيد افتتاحي</div><div class="kv">'+m(d.opening)+' ج.م</div></div>'
@@ -3428,7 +3437,9 @@ function loadShift(){
      +'<div class="kpi"><div class="kl">سحوبات</div><div class="kv">'+m(d.pulls)+' ج.م</div></div>'
      +'<div class="kpi"><div class="kl">مرتجعات نقدية</div><div class="kv">'+m(d.retCash)+' ج.م</div></div>'
      +'<div class="kpi" style="background:#eef4ff"><div class="kl">المتوقع في الدرج</div><div class="kv">'+m(d.expected)+' ج.م</div></div>'
-     +'</div>';
+     +'</div>'
+     +'<p class="hint" style="margin:6px 2px 0">'+(lastT?('محسوب من آخر تقفيلة النهاردة الساعة '+lastT):'أول تقفيلة النهاردة — محسوب من أول اليوم')+'</p>';
+    }).catch(function(){$("shiftNow").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
   }).catch(function(){$("shiftNow").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
   api({kind:"shifts"}).then(function(r){
     if(!r||!r.ok||!r.shifts.length){$("shiftList").innerHTML='<div class="empty" style="padding:10px">مفيش ورديات مقفولة لسه.</div>';return}
@@ -3450,7 +3461,8 @@ function closeShift(){
   var day=$("dday").value||today();
   if(!confirm("تقفل وردية "+day+" بالكاش الفعلي "+m(v)+" ج.م؟"))return;
   var b=$("sclose");b.disabled=true;b.textContent="بيقفل…";
-  api({kind:"shift",day:day,actual:v,note:$("snote").value.trim(),user:"المدير"}).then(function(d){
+  var _sk=($("skind")&&$("skind").value)||"صباحي";
+  api({kind:"shift",day:day,actual:v,kind:_sk,note:$("snote").value.trim(),user:(S.user&&S.user.name)||"المدير"}).then(function(d){
     b.disabled=false;b.textContent="اقفل الوردية";
     if(!d||!d.ok){$("serr").textContent="مش قادر أقفل الوردية — جرّب تاني";$("serr").hidden=false;return}
     $("sact").value="";$("snote").value="";
