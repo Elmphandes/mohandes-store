@@ -359,6 +359,13 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <h2>بيانات الفاتورة</h2>
         <label for="pay">طريقة الدفع</label>
         <select id="pay"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا / فوري</option><option>آجل</option></select>
+        <div id="posBox" hidden>
+          <label for="transno">رقم العملية (من ماكينة فوري)</label>
+          <input id="transno" type="text" inputmode="numeric" dir="ltr" maxlength="24" placeholder="رقم العملية">
+          <input id="recptFile" type="file" accept="image/*" capture="environment" hidden>
+          <button class="btn gh sm" id="recptBtn" style="width:auto;margin-top:6px">صوّر إيصال المكنة (اختياري)</button>
+          <p class="hint" id="recptNote" hidden></p>
+        </div>
         <label for="cn">اسم العميل (اختياري)</label>
         <input id="cn" type="text" maxlength="40" placeholder="اسم العميل">
         <label for="cp">تليفون العميل (اختياري)</label>
@@ -371,6 +378,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <input id="cnote" type="text" maxlength="80" placeholder="ملاحظة على الفاتورة">
         <button class="btn" id="save">إتمام البيع وحفظ الفاتورة</button>
         <button class="btn gh sm" id="clear">تفريغ الفاتورة</button>
+        <button class="btn gh sm" id="giftBtn">+ هدية</button>
         <p class="err" id="cerr" hidden></p>
       </div>
     </section>
@@ -487,6 +495,15 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn gh sm" id="rcsv">تصدير Excel</button>
         <button class="btn gh sm" id="rpdf">تصدير PDF</button>
         <p class="hint">الربح = سعر البيع − سعر الشراء − الخصومات. البيانات من الفواتير المحفوظة في الشيت.</p>
+      </div>
+      <div class="card">
+        <h2>تقرير الهدايا</h2>
+        <div class="rdates">
+          <div><label for="gfrom">من تاريخ</label><input type="date" id="gfrom"></div>
+          <div><label for="gto">إلى تاريخ</label><input type="date" id="gto"></div>
+          <div style="flex:0 0 auto;min-width:0"><button class="btn sm" id="ggo" style="margin-top:0">اعرض</button></div>
+        </div>
+        <div id="giftBody"><div class="empty">اختار الفترة واضغط اعرض.</div></div>
       </div>
     </section>
 
@@ -742,6 +759,13 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 <div class="mdl" id="lnMdl" hidden><div class="in" id="lmBody"></div></div>
 <div class="mdl" id="payMdl" hidden><div class="in" id="payBody"></div></div>
 <div class="mdl" id="whoMdl" hidden><div class="in" id="whoBody"></div></div>
+<div class="mdl" id="giftMdl" hidden><div class="in">
+  <h2>هدية مجانية</h2>
+  <p class="hint">الصنف بيتخصم من المخزون بسعر صفر، وبيطلع في الفاتورة والريسيت مكتوب عليه «هدية».</p>
+  <input id="gq" type="search" placeholder="ابحث باسم الصنف أو الكود…" autocomplete="off">
+  <div id="gres" style="margin-top:6px"></div>
+  <button class="btn gh sm" id="giftX" style="margin-top:8px">إغلاق</button>
+</div></div>
 <div class="mdl" id="adPinMdl" hidden><div class="in">
   <h2>تسوية مخزون — رقم المدير السري</h2>
   <p class="hint">الرقم مطلوب في كل تسوية، وما بيتخزنش في الصفحة ولا في المتصفح.</p>
@@ -999,6 +1023,11 @@ function payCommit(printIt){
 }
 function commitSale(printIt){
   if(!S.cart.length)return;
+  var _pay=($("pay").value||"");
+  if(/فيزا|فوري/.test(_pay)){
+    var _tn=($("transno").value||"").trim();
+    if(!_tn){err("اكتب رقم العملية من ماكينة فوري الأول");$("transno").focus();return}
+  }
   var b=$("save");b.disabled=true;b.textContent="بنحفظ…";
   var base=$("cnote").value.trim(),ln=lineNotes();
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
@@ -1006,6 +1035,7 @@ function commitSale(printIt){
     discType:"amount",discVal:Number(S.lastDisc)||0,
     pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,user:(S.user&&S.user.name)||"", 
     cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,
+    transno:($("transno").value||"").trim(),recpt:RECPTURL||"",
     customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
   api({kind:"save",inv:inv}).then(function(d){
     b.textContent="إتمام البيع وحفظ الفاتورة";
@@ -1194,7 +1224,7 @@ function drawCart(){
     if(S.mode==="swap"){ if(L.r)retT+=net; else newT+=net; }
     var un=(L.u&&Number(L.f)>1)?(" — "+L.u):"";
     h+='<div class="ln" data-i="'+i+'">'+(S.mode==="swap"?'<button class="rtg'+(L.r?' on':'')+'" data-a="tg">'+(L.r?'راجع':'جديد')+'</button>':'')
-      +'<div class="nm" data-a="ed">'+esc(L.n)+'<small>'+esc(L.c)+esc(un)+(L.note?' • '+esc(L.note):'')+'</small>'
+      +'<div class="nm" data-a="ed">'+esc(L.n)+(L.gift?' <span style="background:#fff8e6;border:1px solid #f6ba28;border-radius:6px;padding:1px 6px;font-size:11px;color:#7a4a00">هدية</span>':'')+'<small>'+esc(L.c)+esc(un)+(L.note?' • '+esc(L.note):'')+'</small>'
       +(d>0?'<span class="dv">خصم '+m(d)+' ج.م</span>':'')+'</div>'
       +'<div class="q"><button data-a="mn">−</button><span class="n">'+L.q+'</span><button data-a="pl">+</button></div>'
       +'<div class="lt">'+m(net)+'</div><button class="dl" data-a="dl">×</button></div>';
@@ -1658,6 +1688,7 @@ function loadArch(){
        +'<span class="nm">'+esc(r.day)+' '+esc(r.time)+(r.customer?' — '+esc(r.customer):'')+(r.phone?' — '+esc(r.phone):'')+'</span>'
        +'<span class="tt">'+m(r.total)+' ج.م</span>'
        +'<button class="del" data-ret="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">مرتجع</button>'
+       +(r.recpt?('<a class="del" href="'+esc(r.recpt)+'" target="_blank" rel="noopener" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px;text-decoration:none">الإيصال</a>'):'')
        +(isMgr()?'<button class="del" data-iedit="'+esc(r.no)+'" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7;margin-inline-end:6px">تعديل</button>':'')
        +'<button class="del" data-wa="'+esc(r.phone||'')+'" data-wano="'+esc(r.no)+'" style="background:#e8f7ee;color:#128c4a;border-color:#bfe6cf;margin-inline-end:6px">واتساب</button>'
        +(canDo("del")?'<button class="del" data-del="'+esc(r.no)+'">حذف</button>':'')+'</div>';
@@ -3741,6 +3772,7 @@ function openReset(){
   OPENLOCK=true;
   o.cart=[];o.cn="";o.cp="";o.ccard="";o.cnote="";o.discVal=0;o.discType="amount";o.custCard="";o.custPts=0;o.ptsUse=0;o.pay="كاش";
   o.label="فاتورة "+(OPENN++);
+  try{$("transno").value="";RECPTURL="";$("recptNote").hidden=true;$("posBox").hidden=true;}catch(e){}
   openStore();drawOpen();
   OPENLOCK=false;
 }
@@ -3958,6 +3990,77 @@ function loadCloseList(){
 $("clgo").addEventListener("click",loadClose);
 $("clsave").addEventListener("click",closeSave);
 $("clprint").addEventListener("click",closePrint);
+
+
+/* ===== هدية + رقم عملية فوري + صورة الإيصال ===== */
+var RECPTURL="";
+function payChanged(){
+  var p=($("pay").value||"");
+  $("posBox").hidden=!(/فيزا|فوري/.test(p));
+}
+$("pay").addEventListener("change",payChanged);
+$("recptBtn").addEventListener("click",function(){$("recptFile").click()});
+$("recptFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var mx=1200,w=img.width,h=img.height;
+      if(w>mx||h>mx){var sc=mx/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc)}
+      var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      var data=cv.toDataURL("image/jpeg",0.6);
+      var n=$("recptNote");n.hidden=false;n.textContent="بنرفع الصورة…";
+      api({kind:"upimg",name:"fawry-"+Date.now()+".jpg",data:data}).then(function(d){
+        if(!d||!d.ok){n.textContent="مش قادر أرفع الصورة — الفاتورة هتتحفظ من غيرها";RECPTURL="";return}
+        RECPTURL=d.url;n.textContent="اترفعت صورة الإيصال ✓";
+      }).catch(function(){n.textContent="مش قادر أرفع الصورة — الفاتورة هتتحفظ من غيرها";RECPTURL=""});
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+$("giftBtn").addEventListener("click",function(){$("giftMdl").hidden=false;$("gq").value="";$("gres").innerHTML="";$("gq").focus()});
+$("giftX").addEventListener("click",function(){$("giftMdl").hidden=true});
+$("gq").addEventListener("input",function(){
+  var q=($("gq").value||"").trim().toLowerCase();
+  if(!q){$("gres").innerHTML="";return}
+  var out=[];
+  for(var i=0;i<S.items.length&&out.length<10;i++){var it=S.items[i];
+    var hay=(String(it.n||"")+" "+String(it.c||"")+" "+((it.bcs||[]).join(" "))).toLowerCase();
+    if(hay.indexOf(q)>=0)out.push(it)}
+  if(!out.length){$("gres").innerHTML='<div class="empty" style="padding:6px">مفيش صنف بالاسم أو الكود ده.</div>';return}
+  var h="";
+  for(var j=0;j<out.length;j++){var x=out[j];
+    h+='<div class="lrow" data-gift="'+esc(x.c)+'"><span class="lnm">'+esc(x.n)+'<small>'+esc(x.c)+' · متاح '+m(x.q)+'</small></span>'
+     +'<button class="btn gh sm" style="width:auto;padding:6px 12px;margin:0">هدية</button></div>'}
+  $("gres").innerHTML=h;
+});
+$("gres").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest("[data-gift]"):null;if(!r)return;
+  var it=itemByCode(r.getAttribute("data-gift"));if(!it)return;
+  for(var i=0;i<S.cart.length;i++)if(String(S.cart[i].c)===String(it.c)&&S.cart[i].gift){S.cart[i].q=(Number(S.cart[i].q)||1)+1;drawCart();$("giftMdl").hidden=true;return}
+  S.cart.push({c:it.c,n:it.n,g:it.g,q:1,s:0,u:it.u||"",f:1,gift:true});
+  drawCart();$("giftMdl").hidden=true;
+});
+$("ggo").addEventListener("click",function(){
+  var f=$("gfrom").value||"2000-01-01",t=$("gto").value||"2100-12-31";
+  $("giftBody").innerHTML='<div class="empty">…</div>';
+  api({kind:"giftrep",from:f,to:t}).then(function(d){
+    if(!d||!d.ok){$("giftBody").innerHTML='<div class="empty">مش قادر أجيب التقرير.</div>';return}
+    var h='<div class="kpis"><div class="kpi"><div class="kl">عدد الهدايا</div><div class="kv">'+(d.qty||0)+'</div></div>'
+     +'<div class="kpi"><div class="kl">تكلفتها</div><div class="kv">'+m(d.cost||0)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">سطور هدايا</div><div class="kv">'+(d.count||0)+'</div></div></div>';
+    if(d.rows&&d.rows.length){
+      h+='<div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>فاتورة</th><th>الصنف</th><th>الكمية</th><th>التكلفة</th></tr></thead><tbody>';
+      for(var i=0;i<d.rows.length;i++){var r=d.rows[i];
+        h+='<tr><td class="sm">#'+esc(r.no)+'</td><td>'+esc(r.n)+'<div class="sm">'+esc(r.c)+'</div></td><td>'+m(r.q)+'</td><td>'+m(r.cost)+'</td></tr>'}
+      h+='</tbody></table></div>';
+    } else h+='<div class="empty">مفيش هدايا في الفترة دي.</div>';
+    $("giftBody").innerHTML=h;
+  }).catch(function(){$("giftBody").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+});
 
 
 /* ===== بدء ===== */
