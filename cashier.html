@@ -4545,7 +4545,7 @@ function attPunch(kind){
   var pin=($("attPin").value||"").trim();
   if(!emp){attMsg("اختار اسمك الأول",1);return}
   attMsg("بنسجل…",0);
-  api({kind:"att",emp:emp,pin:pin,kind:kind}).then(function(d){
+  api({kind:"att",emp:emp,pin:pin,act:kind}).then(function(d){
     if(!d||!d.ok){
       var m2="مش قادر أسجل — جرّب تاني";
       if(d&&d.error==="pin")m2="الرقم السري غلط";
