@@ -501,6 +501,12 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     </section>
     <section id="v-rep" hidden>
       <div class="card">
+        <h2>تقييم المخزون</h2>
+        <p class="hint">قيمة المخزون بالتكلفة (متوسط سعر الشراء لكل صنف من فواتير المشتريات)، والأصناف اللي بتتباع بأقل من التكلفة.</p>
+        <button class="btn sm nv" id="valGo" style="width:auto;padding:8px 14px">احسب تقييم المخزون</button>
+        <div id="valBody" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
         <h2>التقارير</h2>
         <div class="rq"><button data-rq="day" class="on">اليوم</button><button data-rq="month">الشهر</button><button data-rq="all">كل الفترات</button></div>
         <div class="rdates">
@@ -2907,6 +2913,9 @@ $("poList").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
   var p=b.getAttribute("data-pp"),w=b.getAttribute("data-pw"),r=b.getAttribute("data-pr"),x=b.getAttribute("data-px");
   if(p||w){api({kind:"poget",no:p||w}).then(function(d){if(!d||!d.ok)return alert("مش قادر أفتح الأمر");if(p)poPrint(d.order);else poWa(d.order)});return}
+  var ps=b.getAttribute("data-ps"),st=b.getAttribute("data-st");
+  if(ps&&st){if(st==="ملغي"&&!confirm("إلغاء أمر الشراء رقم "+ps+"؟"))return;
+    api({kind:"postatus",no:ps,status:st}).then(function(z){if(z&&z.ok){note("الأمر "+ps+" بقى "+st);loadPo()}else alert(z&&z.error==="received"?"الأمر اتستلم خلاص — مش ممكن يتغير":"مش قادر أغيّر الحالة")});return}
   if(r){poRecvForm(r);return}
   if(x){if(!confirm("حذف أمر الشراء رقم "+x+"؟"))return;api({kind:"podel",no:x}).then(function(z){if(z&&z.ok)loadPo()});}
 });
@@ -3265,7 +3274,7 @@ function renderPo(){
      +'<td style="font-size:11.5px;font-weight:800;color:'+col+'">'+esc(o.status)+'</td>'
      +'<td style="white-space:nowrap"><button class="btn sm gh" data-pp="'+esc(o.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">طباعة</button>'
      +'<button class="btn sm gh" data-pw="'+esc(o.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">واتساب</button>'
-     +'<button class="btn sm nv" data-pr="'+esc(o.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">استلام</button>'
+     +(o.status!=='مستلم'&&o.status!=='ملغي'?'<button class="btn sm gh" data-ps="'+esc(o.no)+'" data-st="مرسل" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">إرسال</button>':'')+(o.status!=='مستلم'&&o.status!=='ملغي'?'<button class="btn sm gh" data-ps="'+esc(o.no)+'" data-st="مسودة" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">مسودة</button>':'')+(o.status!=='مستلم'&&o.status!=='ملغي'?'<button class="btn sm gh" data-ps="'+esc(o.no)+'" data-st="ملغي" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">إلغاء</button>':'')+'<button class="btn sm nv" data-pr="'+esc(o.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">استلام</button>'
      +'<button class="btn sm gh" data-px="'+esc(o.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">حذف</button></td></tr>';
   }
   h+='</tbody></table></div>';
@@ -4602,6 +4611,37 @@ $("attIn").addEventListener("click",function(){attPunch("in")});
 $("attOut").addEventListener("click",function(){attPunch("out")});
 $("attGo").addEventListener("click",function(){attReport()});
 
+/* ===== تقييم المخزون ===== */
+$("valGo").addEventListener("click",function(){
+  var b=this,box=$("valBody");
+  b.disabled=true;b.textContent="بحسب…";box.innerHTML='<div class="empty">…</div>';
+  api({kind:"val"}).then(function(d){
+    b.disabled=false;b.textContent="احسب تقييم المخزون";
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أحسب التقييم.</div>';return}
+    function eg(v){return m(Math.round(v*100)/100)}
+    var h='<div class="kpis">'
+     +'<div class="kpi"><div class="kl">قيمة المخزون بالتكلفة</div><div class="kv">'+eg(d.totalCost)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">قيمته بسعر البيع</div><div class="kv">'+eg(d.totalSell)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">المكسب المتوقع</div><div class="kv">'+eg(d.margin)+' ج.م</div></div>'
+     +'<div class="kpi"><div class="kl">أصناف ليها رصيد</div><div class="kv">'+d.count+'</div></div>'
+     +'</div>';
+    if((d.below||[]).length){
+      h+='<div style="font-weight:800;margin:8px 0 4px;color:#c2265a">أصناف بتتباع بأقل من التكلفة ('+d.belowCount+')</div>';
+      h+='<div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>الصنف</th><th>الرصيد</th><th>التكلفة</th><th>البيع</th><th>خسارة</th></tr></thead><tbody>';
+      for(var i=0;i<d.below.length;i++){var x=d.below[i];
+        h+='<tr><td style="font-size:11.5px">'+esc(x.n)+'<div class="sm">'+esc(x.c)+'</div></td><td>'+m(x.q)+'</td><td>'+eg(x.cost)+'</td><td>'+eg(x.s)+'</td><td style="font-weight:800;color:#c2265a">'+eg(x.loss)+'</td></tr>';
+      }
+      h+='</tbody></table></div>';
+    }else h+='<div class="empty">مفيش أصناف بتتباع بأقل من التكلفة.</div>';
+    h+='<details style="margin-top:8px"><summary style="font-weight:800;cursor:pointer">أعلى ٥٠ صنف بالقيمة</summary><div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>الصنف</th><th>الرصيد</th><th>التكلفة</th><th>القيمة</th></tr></thead><tbody>';
+    var rows=(d.rows||[]).slice(0,50);
+    for(var j=0;j<rows.length;j++){var y=rows[j];
+      h+='<tr><td style="font-size:11.5px">'+esc(y.n)+'<div class="sm">'+esc(y.c)+'</div></td><td>'+m(y.q)+'</td><td>'+eg(y.cost)+'</td><td style="font-weight:800">'+eg(y.val)+'</td></tr>';
+    }
+    h+='</tbody></table></div></details>';
+    box.innerHTML=h;
+  }).catch(function(){b.disabled=false;b.textContent="احسب تقييم المخزون";box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+});
 /* ===== بدء ===== */
 (function init(){
   if(key()){
