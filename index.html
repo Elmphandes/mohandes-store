@@ -1393,6 +1393,7 @@ function waOrderTxt(no){
  if(!window.mhPickup&&ad)s+="العنوان: "+ad.slice(0,80)+"\n";
  return s+L.join("\n")+"\n"+dl+"\nالإجمالي: "+tot+" جنيه\nتابع طلبك: "+location.origin+location.pathname.replace(/[^\/]*$/,"")+"status.html?no="+no;
 }
+function mhCashOrder(no){try{var U2="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";var rows=document.querySelectorAll("#clist .ci"),items=[],i,r,n,qq,p;for(i=0;i<rows.length;i++){r=rows[i];n=((r.querySelector(".cn")||{}).textContent||"").trim();qq=parseInt(((r.querySelector(".cq b")||{}).textContent||"1").replace(/[^0-9]/g,""),10)||1;p=parseFloat(((r.querySelector(".cp")||{}).textContent||"0").replace(/[^0-9.]/g,""))||0;if(n)items.push({n:n,q:qq,p:p})}if(!items.length)return;var nm=((document.getElementById("mh2-cname")||{}).value||"").trim();var ph=((document.getElementById("mh2-cphone")||{}).value||"").trim();var tt=cartTotal(),q2=quote(),tot=(window.mhPickup||!q2)?tt:(tt+q2.fee);fetch(U2,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:"site",kind:"worder",order:{no:no,name:nm,phone:ph,delivery:window.mhPickup?"استلام من الفرع":"توصيل",total:Math.round(tot*100)/100,note:"",items:items}}),cache:"no-store",credentials:"omit",redirect:"follow"}).catch(function(){});}catch(e){}}
 function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),q=quote();
  if(!window.mhOrderNo)window.mhOrderNo=newNo();
  var no=window.mhOrderNo;
@@ -1406,6 +1407,7 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
  var waTxt="";
  try{waTxt=waOrderTxt(no)}catch(e){}
  try{localStorage.setItem("mh-ord-"+no,waTxt)}catch(e){}
+ try{mhCashOrder(no)}catch(e){}
  try{waTxt=String(waTxt||"").replace(/\n[ \t]*الصورة:[^\n]*/g,"").replace(/\n[ \t]*التوصيل داخل مدينة العبور[^\n]*/g,"").replace(/\s*\(للمنتجات[^)]*\)/g,"").replace(/\s*\(منتجات[^)]*\)/g,"").replace(/\s*\(تقديري\)/g,"").replace(/\s*\(استلام من الفرع\)/g,"").replace(/لوكيشن التوصيل:/g,"لوكيشن:")}catch(e){}
  var html='<h3>طلبك اتجهّز ✅</h3><p class="mhconf-sub">لسه محتاج تبعت الرسالة على واتساب عشان الطلب يوصلنا ويتأكد.</p>'
   +'<p class="mhconf-no">رقم الطلب: <bdi dir="ltr">'+esc(no)+'</bdi></p>'
