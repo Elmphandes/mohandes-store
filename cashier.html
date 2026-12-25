@@ -1115,10 +1115,11 @@ function show(v){
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
+function mergeImgs(){for(var z=0;z<S.items.length;z++){var q=S.items[z];if(q&&q.i)IMG[String(q.c)]=String(q.i)}}
 function loadItems(){
   api({kind:"items"}).then(function(d){
     if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}return err("مش قادر أجيب الأصناف دلوقتي — جرّب تاني.")}
-    S.items=d.items||[];
+    S.items=d.items||[];mergeImgs();
     if(d.thr)THR=d.thr;
     try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}
     buildChips();renderItems();updateHold();
@@ -4193,7 +4194,8 @@ setInterval(function(){if(navigator.onLine)offSync()},60000);
   if(key()){
     $("gate").hidden=true;$("app").hidden=false;
     var _c="";try{_c=localStorage.getItem("mh-cash-items")||""}catch(e){}
-    if(_c){try{S.items=JSON.parse(_c)||[]}catch(e){S.items=[]}}
+    if(_c){try{S.items=JSON.parse(_c)||[]}catch(e){S.items=[]}
+    mergeImgs();}
     if(S.items.length){buildChips();renderItems()}
     openLoad();drawCart();show("sell");
     loadItems();
