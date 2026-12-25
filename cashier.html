@@ -785,6 +785,38 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
     <section id="v-stock" hidden>
       <div class="card">
+        <h2>عروض مؤقتة (خصم بمدة)</h2>
+        <p class="hint">الخصم بيتطبق تلقائيًا في شاشة البيع طول المدة المحددة.</p>
+        <div class="prow">
+          <div><label for="ofC">كود الصنف أو اسمه</label><input id="ofC" type="text" placeholder="مثال: 9101 أو سلاح"></div>
+          <div><label for="ofP">نسبة الخصم %</label><input id="ofP" type="number" min="1" max="100" step="1" placeholder="10"></div>
+        </div>
+        <div class="prow">
+          <div><label for="ofF">من تاريخ (اختياري)</label><input id="ofF" type="date"></div>
+          <div><label for="ofT">إلى تاريخ (اختياري)</label><input id="ofT" type="date"></div>
+        </div>
+        <p class="err" id="ofErr" hidden></p>
+        <button class="btn nv" id="ofSave">حفظ العرض</button>
+        <div id="ofList" style="margin-top:10px"><div class="empty">…</div></div>
+      </div>
+      <div class="card">
+        <h2>الباندل (عروض مجمعة)</h2>
+        <p class="hint">اختار أصناف من المخزون وحدد سعر الباندل — بيتضاف للفاتورة بخصم موزّع على الأصناف.</p>
+        <div class="prow">
+          <div><label for="bnName">اسم الباندل</label><input id="bnName" type="text" placeholder="مثال: باكج أولى إعدادي"></div>
+          <div><label for="bnPrice">سعر الباندل</label><input id="bnPrice" type="number" min="0" step="0.5" placeholder="0"></div>
+        </div>
+        <div class="prow">
+          <div><label for="bnC">كود الصنف</label><input id="bnC" type="text" placeholder="اكتب الكود أو جزء من الاسم"></div>
+          <div><label for="bnQ">الكمية</label><input id="bnQ" type="number" min="1" step="1" value="1"></div>
+          <div style="flex:0 0 auto"><button class="btn sm gh" id="bnAdd" style="margin-top:0">إضافة صنف</button></div>
+        </div>
+        <div id="bnLines" class="empty">مفيش أصناف في الباندل.</div>
+        <p class="err" id="bnErr" hidden></p>
+        <button class="btn nv" id="bnSave">حفظ الباندل</button>
+        <div id="bnList" style="margin-top:10px"><div class="empty">…</div></div>
+      </div>
+      <div class="card">
         <h2>رصيد المخزن</h2>
         <div class="rdates">
           <div><label for="sfrom">من تاريخ</label><input type="date" id="sfrom"></div>
@@ -1308,7 +1340,7 @@ function show(v){
   if(v==="att"){attLoadUsers();attToday();if(!$("attFrom").value){$("attFrom").value=today();$("attTo").value=today()}}
   if(v==="arch")loadArch();
   if(v==="rep")loadRep();
-  if(v==="stock")loadStock();
+  if(v==="stock"){loadStock();loadOffers();loadBundles();}
   if(v==="quo")loadQuotes();
   if(v==="cust")loadCust();
   if(v==="ord")loadOrders();
@@ -1391,7 +1423,7 @@ function card_(it){
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
   return '<div class="ic'+((out||soon||zero)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
-    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":m(pp)+" ج.م")+'</span>'+((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av)+'</div></div>';
+    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":(it.off>0?('<s style="opacity:.55;font-size:11px">'+m(pp)+'</s> '+m(Math.round(pp*(1-it.off/100)*100)/100)):m(pp))+" ج.م")+'</span>'+(it.off>0?'<span class="av" style="color:#c2265a;font-weight:800">خصم '+m(it.off)+'%</span>':((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av))+'</div></div>';
 }
 function renderItems(){
   var q=($("q").value||"").trim(),h="",c=0,list=[];
@@ -1490,13 +1522,14 @@ function addItem(code){
   if(!it)return;
   if(it.st==="قريبًا"){note("«"+it.n+"» لسه ما نزلش — السعر قريبًا، ومتاح للحجز بعربون 100 جنيه");return}
   if(!(priceOf(it)>0)){note("«"+it.n+"» السعر لسه مش محدد — هيتحدد قريبًا ومش بيتضاف للفاتورة");return}
+  var _off=Number(it.off)||0;
   if(Number(it.q)<=0){
     if(!isMgr()){note("«"+it.n+"» نفذت الكمية — متاح للحجز بعربون بس");return}
     if(!confirm("«"+it.n+"» رصيده صفر. تبيع بالسالب؟"))return;
   }
   var ln=null;for(var j=0;j<S.cart.length;j++)if(String(S.cart[j].c)===String(code)){ln=S.cart[j];break}
   if(ln)ln.q=ln.q+1;
-  else S.cart.push({c:it.c,n:it.n,g:it.g,s:priceOf(it),q:1,lv:LEVEL});
+  else S.cart.push({c:it.c,n:it.n,g:it.g,s:priceOf(it),q:1,lv:LEVEL,dv:_off,dt:'pct'});
   drawCart();
 }
 function lq(L){var f=Number(L.f)||1;return Math.round(L.q*f*1000)/1000}
@@ -3538,7 +3571,7 @@ function renderCust(){
     var c=list[i];
     h+='<tr><td class="sm">'+esc(c.card)+'</td><td style="font-weight:800">'+esc(c.name)+'</td><td class="sm" style="direction:ltr;text-align:right">'+esc(c.phone||"")+'</td>'
      +'<td>'+m(c.points)+'</td><td style="font-weight:800;color:'+(c.balance>0?'#c2265a':'#0f7a3d')+'">'+m(c.balance)+'</td>'
-     +'<td style="white-space:nowrap"><button class="btn sm gh" data-cv="'+esc(c.card)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">كشف</button>'
+     +'<td style="white-space:nowrap"><button class="btn sm gh" data-cwa2="'+esc(c.phone||'')+'" data-cwn="'+esc(c.name)+'" data-cwp="'+m(c.points)+'" data-cwb="'+m(c.balance)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">واتساب</button><button class="btn sm gh" data-cv="'+esc(c.card)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">كشف</button>'
      +'<button class="btn sm gh" data-cc="'+esc(c.card)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 10px">كارت</button></td></tr>';
   }
   h+='</tbody></table></div>';
@@ -5159,7 +5192,142 @@ $("blist").addEventListener("click",function(e){
     loadBooks();loadBookCache();
   }).catch(function(){alert("مش قادر أوصل للسيرفر")});
 });
+$("custBody").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-cwa2]"):null;if(!b)return;
+  var ph=waNum(b.getAttribute("data-cwa2"));
+  if(!ph){alert("مفيش تليفون مسجل للعميل ده");return}
+  var nm=b.getAttribute("data-cwn")||"";
+  var txt="أهلاً "+nm+"،\n";
+  txt+="نقاطك في مكتبة المهندس: "+b.getAttribute("data-cwp")+" نقطة\n";
+  txt+="رصيد الآجل: "+b.getAttribute("data-cwb")+" ج.م\n";
+  txt+="كل "+m(CUR)+" ج.م = نقطة، والنقطة بجنية خصم على الفاتورة.\n";
+  txt+="مكتبة المهندس";
+  window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(txt),"_blank");
+});
+/* ===== عروض مؤقتة ===== */
+var OFFS=[],BNL=[],BNS=[];
+function ofErr(t){var e=$("ofErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
+function loadOffers(){
+  var box=$("ofList");if(!box)return;
+  api({kind:"offerlist"}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب العروض.</div>';return}
+    OFFS=d.offers||[];drawOffers();
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function drawOffers(){
+  var box=$("ofList");if(!box)return;
+  if(!OFFS.length){box.innerHTML='<div class="empty">مفيش عروض.</div>';return}
+  var h='<table class="rt"><thead><tr><th>الصنف</th><th>الخصم</th><th>من</th><th>إلى</th><th>الحالة</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<OFFS.length;i++){var o=OFFS[i];
+    h+='<tr><td>'+esc(o.name||o.c)+'<div class="sm">'+esc(o.c)+'</div></td><td>'+m(o.pct)+'%</td><td class="sm">'+esc(o.from||'—')+'</td><td class="sm">'+esc(o.to||'—')+'</td><td>'+(o.active?'<b style="color:#0f7a3d">نشط</b>':'<span style="color:#8b98b0">منتهي</span>')+'</td><td><button class="del" data-ofdel="'+esc(o.no)+'">حذف</button></td></tr>';
+  }
+  box.innerHTML=h+'</tbody></table>';
+}
+$("ofSave").addEventListener("click",function(){
+  var q=($("ofC").value||"").trim(),pct=parseFloat($("ofP").value||0);
+  if(!q){ofErr("اكتب كود الصنف أو اسمه");return}
+  if(!(pct>0)||pct>100){ofErr("اكتب نسبة بين 1 و100");return}
+  var hit=null,ql=normAr(q);
+  for(var i=0;i<S.items.length;i++){var it=S.items[i];if(String(it.c)===q||normAr(it.n).indexOf(ql)>=0){hit=it;break}}
+  if(!hit){ofErr("مفيش صنف بالكود أو الاسم ده");return}
+  ofErr("");var b=this;b.disabled=true;b.textContent="بنحفظ…";
+  api({kind:"offersave",c:String(hit.c),pct:pct,from:$("ofF").value,to:$("ofT").value,note:hit.n}).then(function(d){
+    b.disabled=false;b.textContent="حفظ العرض";
+    if(!d||!d.ok){ofErr("مش قادر أحفظ العرض");return}
+    note("عرض على «"+hit.n+"» — خصم "+pct+"%");
+    $("ofC").value="";$("ofP").value="";
+    loadOffers();loadItems();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ العرض";ofErr("مش قادر أوصل للسيرفر")});
+});
+$("ofList").addEventListener("click",function(e){
+  var d=e.target.closest?e.target.closest("[data-ofdel]"):null;if(!d)return;
+  if(!confirm("حذف العرض؟"))return;
+  api({kind:"offerdel",no:d.getAttribute("data-ofdel")}).then(function(r){if(r&&r.ok){loadOffers();loadItems()}else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+});
+/* ===== الباندل ===== */
+function bnErr(t){var e=$("bnErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
+function drawBNL(){
+  var box=$("bnLines");if(!box)return;
+  if(!BNL.length){box.className="empty";box.innerHTML="مفيش أصناف في الباندل.";return}
+  box.className="";
+  var h="",full=0;
+  for(var i=0;i<BNL.length;i++){var L=BNL[i];full+=L.q*(L.s||0);
+    h+='<div class="ln"><div class="nm">'+esc(L.n)+'<small>'+esc(L.c)+'</small></div><div class="q"><span class="n">'+L.q+'</span></div><div class="lt">'+m(L.q*(L.s||0))+'</div><button class="dl" data-bndel="'+i+'">×</button></div>';
+  }
+  box.innerHTML=h+'<p class="hint">مجموع الأصناف بسعرها: '+m(Math.round(full*100)/100)+' ج.م</p>';
+}
+function loadBundles(){
+  var box=$("bnList");if(!box)return;
+  api({kind:"bundlelist"}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب الباندل.</div>';return}
+    BNS=d.bundles||[];
+    if(!BNS.length){box.innerHTML='<div class="empty">مفيش باندل لسه.</div>';return}
+    var h="";
+    for(var i=0;i<BNS.length;i++){var b=BNS[i];
+      h+='<div class="supc"><div class="shead"><div class="snm">'+esc(b.name)+'</div></div>'
+        +'<div class="srows"><div><span>سعر الباندل</span><b>'+m(b.price)+'</b></div><div><span>مجموع الأصناف</span><b>'+m(b.full)+'</b></div><div class="rest"><span>الخصم</span><b>'+m(Math.max(0,b.full-b.price))+'</b></div></div>'
+        +'<p class="snote">'+(b.items||[]).map(function(x){return esc(x.n)+' × '+x.q}).join(' — ')+'</p>'
+        +(b.missing?'<p class="hint" style="color:#c2265a">فيه صنف رصيده مش كافي</p>':'')
+        +'<div class="sbtns"><button class="btn nv sm" data-bncart="'+esc(b.no)+'">أضف للفاتورة</button>'
+        +'<button class="btn gh sm" data-bndelb="'+esc(b.no)+'">حذف</button></div></div>';
+    }
+    box.innerHTML=h;
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+$("bnAdd").addEventListener("click",function(){
+  var q=($("bnC").value||"").trim(),qq=parseFloat($("bnQ").value||1);
+  if(!q){bnErr("اكتب كود الصنف");return}
+  if(!(qq>0))qq=1;
+  var hit=null,ql=normAr(q);
+  for(var i=0;i<S.items.length;i++){var it=S.items[i];if(String(it.c)===q||normAr(it.n).indexOf(ql)>=0){hit=it;break}}
+  if(!hit){bnErr("مفيش صنف بالكود أو الاسم ده");return}
+  bnErr("");BNL.push({c:String(hit.c),n:hit.n,s:Number(hit.s)||0,q:qq});
+  $("bnC").value="";$("bnQ").value="1";drawBNL();
+});
+$("bnLines").addEventListener("click",function(e){
+  var d=e.target.closest?e.target.closest("[data-bndel]"):null;if(!d)return;
+  BNL.splice(parseInt(d.getAttribute("data-bndel"),10),1);drawBNL();
+});
+$("bnSave").addEventListener("click",function(){
+  var n=($("bnName").value||"").trim(),p=parseFloat($("bnPrice").value||0);
+  if(!n){bnErr("اكتب اسم الباندل");return}
+  if(!(p>0)){bnErr("اكتب سعر الباندل");return}
+  if(!BNL.length){bnErr("ضيف أصناف للباندل");return}
+  bnErr("");var b=this;b.disabled=true;b.textContent="بنحفظ…";
+  api({kind:"bundlesave",name:n,price:p,items:BNL.map(function(x){return {c:x.c,q:x.q}})}).then(function(d){
+    b.disabled=false;b.textContent="حفظ الباندل";
+    if(!d||!d.ok){bnErr("مش قادر أحفظ الباندل");return}
+    note("باندل «"+n+"» اتحفظ");
+    $("bnName").value="";$("bnPrice").value="";BNL=[];drawBNL();loadBundles();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ الباندل";bnErr("مش قادر أوصل للسيرفر")});
+});
+$("bnList").addEventListener("click",function(e){
+  var ad=e.target.closest?e.target.closest("[data-bncart]"):null;
+  if(ad){
+    var no=ad.getAttribute("data-bncart"),b=null;
+    for(var i=0;i<BNS.length;i++)if(String(BNS[i].no)===String(no)){b=BNS[i];break}
+    if(!b)return;
+    var full=0;for(var j=0;j<b.items.length;j++)full+=b.items[j].q*(b.items[j].s||0);
+    if(!(full>0)){alert("أسعار أصناف الباندل مش مكتملة");return}
+    var pct=Math.max(0,Math.min(100,Math.round((1-b.price/full)*10000)/100));
+    for(var k=0;k<b.items.length;k++){var x=b.items[k];
+      var ln=null;for(var z=0;z<S.cart.length;z++)if(String(S.cart[z].c)===String(x.c)&&!S.cart[z].dv){ln=S.cart[z];break}
+      if(ln){ln.q=ln.q+x.q;if(pct>0){ln.dv=pct;ln.dt='pct'}}
+      else S.cart.push({c:x.c,n:x.n,s:x.s,q:x.q,lv:LEVEL,dv:pct>0?pct:0,dt:'pct'});
+    }
+    note("اتضاف باندل «"+b.name+"» — خصم "+pct+"%");
+    drawCart();show("cart");
+    return;
+  }
+  var dl=e.target.closest?e.target.closest("[data-bndelb]"):null;
+  if(dl){
+    if(!confirm("حذف الباندل؟"))return;
+    api({kind:"bundledel",no:dl.getAttribute("data-bndelb")}).then(function(r){if(r&&r.ok)loadBundles();else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+    return;
+  }
+});
 /* ===== بدء ===== */
+
 
 (function init(){
   if(key()){
