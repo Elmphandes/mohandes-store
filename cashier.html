@@ -287,6 +287,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   <div id="kbar" style="display:none;background:#0b1f4d;color:#dbe6ff;font-size:11.5px;font-weight:700;padding:4px 10px;gap:10px;flex-wrap:wrap">
     <span>F1 بحث</span><span>F2 عميل</span><span>F3 خصم</span><span>F4 دفع</span><span>F5 فاتورة جديدة</span><span>F6 عرض سعر</span><span>F7 مرتجع</span><span>F8 طباعة</span><span>F9 ترحيل</span>
   </div>
+  <div id="offBar" style="display:none;background:#7a1f2b;color:#fff;font-size:12.5px;font-weight:800;padding:6px 10px;gap:10px;align-items:center;flex-wrap:wrap"></div>
   <div class="tabs">
     <button id="t-sell" class="on">الأصناف</button>
     <button id="t-cart">الفاتورة <span class="cnt" id="cnt">0</span></button>
@@ -759,6 +760,13 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 <div class="mdl" id="lnMdl" hidden><div class="in" id="lmBody"></div></div>
 <div class="mdl" id="payMdl" hidden><div class="in" id="payBody"></div></div>
 <div class="mdl" id="whoMdl" hidden><div class="in" id="whoBody"></div></div>
+<div class="mdl" id="offMdl" hidden><div class="in">
+  <h2>ملاحظات التزامن</h2>
+  <p class="hint">فواتير اتزامنت وفيها فرق في الكمية — راجعها من الجرد.</p>
+  <div id="offNotesBody" style="max-height:50vh;overflow:auto;font-size:13px"></div>
+  <button class="btn gh sm" id="offClose" style="margin-top:8px">إغلاق</button>
+  <button class="btn gh sm" id="offClear" style="margin-top:8px">مسح الملاحظات</button>
+</div></div>
 <div class="mdl" id="giftMdl" hidden><div class="in">
   <h2>هدية مجانية</h2>
   <p class="hint">الصنف بيتخصم من المخزون بسعر صفر، وبيطلع في الفاتورة والريسيت مكتوب عليه «هدية».</p>
@@ -1052,16 +1060,22 @@ function commitSale(printIt){
       inv2.cardno=S.custCard;
     }
     if(d.stock){applyStock(d.stock)}
-    S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
-    $("ccard").value="";$("custNote").hidden=true;
-    $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
-    drawCart();show("sell");updateHold();refreshDash();
     if(QFROM){api({kind:"qmark",no:QFROM,inv:d.no});QFROM=null;}
     logAct("فاتورة بيع","#"+inv2.no+" — "+m(inv2.total)+" ج.م — "+inv2.pay);
-    if(printIt===false)S.printedFor=inv2.no;
-    openReset();
-    openInvoice(inv2,true);
-  }).catch(function(){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة";err("مش قادر أوصل للسيرفر — جرّب تاني.")});
+    finishSale(inv2,printIt);
+  }).catch(function(){
+    b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة";
+    offFinish(inv,printIt);
+  });
+}
+function finishSale(inv2,printIt){
+  S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
+  $("ccard").value="";$("custNote").hidden=true;
+  $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
+  drawCart();show("sell");updateHold();refreshDash();
+  if(printIt===false)S.printedFor=inv2.no;
+  openReset();
+  openInvoice(inv2,true);
 }
 function barFix(){var b=$("bar");if(b)b.hidden=(S.view!=="sell"&&S.view!=="cart")||window.innerWidth>=980}
 window.addEventListener("resize",barFix);
@@ -1525,6 +1539,7 @@ function rcptCanvas(v){
       y+=_bh+4;
       x.fillStyle='#000';x.font='700 17px Tahoma, Arial';x.direction='ltr';x.textAlign='center';
       x.fillText('#'+String(v.no),W/2,y+14);y+=26;
+      if(v.tmp){setf(15,700);x.fillStyle='#c2265a';x.direction='rtl';x.textAlign='center';x.fillText('فاتورة مؤقتة — بتتزامن لما النت يرجع',W/2,y+12);y+=20;x.fillStyle='#000';x.direction='rtl';x.textAlign='right'}
       x.direction='rtl';x.textAlign='right';
     }
   }
@@ -4064,9 +4079,97 @@ $("ggo").addEventListener("click",function(){
 });
 
 
+/* ===== الشغل من غير نت ===== */
+function offList(){try{var d=JSON.parse(localStorage.getItem("mh-offline")||"null");if(d&&d.list)return d}catch(e){}return {seq:0,list:[]}}
+function offSet(o){try{localStorage.setItem("mh-offline",JSON.stringify(o))}catch(e){}}
+function offNotes(){try{return JSON.parse(localStorage.getItem("mh-offnotes")||"[]")}catch(e){return []}}
+function offNotesSet(a){try{localStorage.setItem("mh-offnotes",JSON.stringify(a))}catch(e){}}
+function offAdd(inv){
+  var o=offList();o.seq=(Number(o.seq)||0)+1;
+  var tmp="T"+o.seq;
+  o.list.push({tmp:tmp,inv:inv,ts:Date.now()});
+  offSet(o);return tmp;
+}
+function offFinish(inv,printIt){
+  var sub=0;
+  for(var i=0;i<inv.items.length;i++)sub+=inv.items[i].q*inv.items[i].s;
+  sub=Math.round(sub*100)/100;
+  var disc=Number(inv.discVal)||0;
+  var tot=Math.round((sub-disc)*100)/100;
+  var tmp=offAdd(inv);
+  var st={};
+  for(var a=0;a<inv.items.length;a++){
+    var c=inv.items[a].c;
+    for(var j=0;j<S.items.length;j++)if(String(S.items[j].c)===String(c)){
+      S.items[j].q=Math.max(0,Math.round(((Number(S.items[j].q)||0)-inv.items[a].q)*100)/100);
+      st[c]=S.items[j].q;break;
+    }
+  }
+  try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}
+  if(Object.keys(st).length)applyStock(st);
+  var inv2={no:tmp,day:new Date().toISOString().slice(0,10),time:new Date().toTimeString().slice(0,5),
+    customer:inv.customer,phone:inv.phone,subtotal:sub,disc:disc,total:tot,pay:inv.pay,note:inv.note,
+    dep:0,depDate:"",cash:inv.cash,card:inv.card,level:LEVEL,tmp:1,
+    items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
+  finishSale(inv2,printIt);
+  note("النت واقف — الفاتورة اتحفظت على الجهاز ("+tmp+") وهتتزامن لوحدها أول ما النت يرجع");
+  offBar();
+}
+function offSync(){
+  var o=offList();
+  if(!o.list.length){offBar();return}
+  var it=o.list[0];
+  api({kind:"save",inv:it.inv}).then(function(d){
+    if(!d||!d.ok){offBar();return}
+    var o2=offList();
+    o2.list=o2.list.filter(function(x){return x.tmp!==it.tmp});
+    offSet(o2);
+    if(d.stock)applyStock(d.stock);
+    var bad=[];
+    for(var i=0;i<it.inv.items.length;i++){
+      var L=it.inv.items[i],srv=d.stock?d.stock[L.c]:null;
+      if(srv==null)continue;
+      var loc=null;
+      for(var j=0;j<S.items.length;j++)if(String(S.items[j].c)===String(L.c)){loc=Number(S.items[j].q);break}
+      if(loc!=null&&Math.round(loc*100)/100!==Math.round(Number(srv)*100)/100)bad.push(L.n+" — الجهاز "+m(loc)+" / السيرفر "+m(srv));
+    }
+    if(bad.length){
+      var notes=offNotes();
+      notes.push({t:Date.now(),msg:"فاتورة "+it.tmp+" اتزامنت وفيها فرق كمية: "+bad.join(" · ")});
+      offNotesSet(notes);
+    }
+    loadItems();
+    offBar();
+    offSync();
+  }).catch(function(){offBar()});
+}
+function offBar(){
+  var b=document.getElementById("offBar");if(!b)return;
+  var o=offList(),notes=offNotes();
+  if(!o.list.length&&!notes.length){b.style.display="none";return}
+  var h="";
+  if(o.list.length)h+='<span>النت واقف — '+o.list.length+' فاتورة محفوظة على الجهاز</span><button id="offSyncBtn" style="background:#fff;color:#7a1f2b;border:0;border-radius:999px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer">زامن دلوقتي</button>';
+  if(notes.length)h+='<button id="offNoteBtn" style="background:#ffd7d7;color:#7a1f2b;border:0;border-radius:999px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer">⚠ '+notes.length+' ملاحظة تعارض — اعرض</button>';
+  b.innerHTML=h;b.style.display="flex";
+  var sb=document.getElementById("offSyncBtn");
+  if(sb)sb.addEventListener("click",function(){offSync()});
+  var nb=document.getElementById("offNoteBtn");
+  if(nb)nb.addEventListener("click",function(){
+    var ns=offNotes(),h2="";
+    for(var i=0;i<ns.length;i++)h2+='<div style="padding:6px 0;border-bottom:1px solid #eef1f6">'+esc(ns[i].msg)+'</div>';
+    document.getElementById("offNotesBody").innerHTML=h2||'<div class="empty">مفيش ملاحظات.</div>';
+    document.getElementById("offMdl").hidden=false;
+  });
+}
+document.getElementById("offClose").addEventListener("click",function(){document.getElementById("offMdl").hidden=true});
+document.getElementById("offClear").addEventListener("click",function(){offNotesSet([]);document.getElementById("offMdl").hidden=true;offBar()});
+window.addEventListener("online",function(){offSync()});
+setInterval(function(){if(navigator.onLine)offSync()},60000);
+
+
 /* ===== بدء ===== */
 (function init(){
-  if(key()){$("gate").hidden=true;$("app").hidden=false;loadItems();openLoad();drawCart();show("sell");whoLogin()}
+  if(key()){$("gate").hidden=true;$("app").hidden=false;loadItems();openLoad();drawCart();show("sell");whoLogin();setTimeout(function(){offBar();if(navigator.onLine)offSync()},1500)}
   else{$("gate").hidden=false;$("pk").focus()}
 })();
 })();
