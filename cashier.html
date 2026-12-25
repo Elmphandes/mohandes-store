@@ -254,7 +254,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .lvlbar button[data-lv="wholesale"].on{background:#1d4ed8;border-color:#1d4ed8}
 .lb{border:1px dashed #b9c6dd;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;background:#fff;border-radius:3px}
 .lb-n{line-height:1.15;font-weight:700;overflow:hidden;width:100%;padding:0 0.5mm}
-.lb-b{width:100%;padding:0 1mm}
+.lb-b{width:100%;padding:0 3mm}
 .lb-c{line-height:1;letter-spacing:0.3px;direction:ltr;font-family:monospace}
 .lb-p{font-weight:800;line-height:1.1}
 #lprev{display:flex;flex-wrap:wrap;gap:2mm;padding:2mm;background:#eef2fa;border-radius:10px;justify-content:center}
@@ -3314,11 +3314,11 @@ function bcSvg(txt){
 function lblBc(it){var b=String(it.bc||"").trim();if(!b||!/^[\x20-\x7E]+$/.test(b))b=String(it.c);return b}
 function lblCell(L,w,h){
   if(!L)return '<div class="lb" style="width:'+w+'mm;height:'+h+'mm"></div>';
-  var fs=Math.max(5.5,h*0.19),fp=Math.max(7.5,h*0.26);
+  var fs=Math.max(6,h*0.21),fp=Math.max(8,h*0.27);
   var s='<div class="lb" style="width:'+w+'mm;height:'+h+'mm;padding:1mm">';
-  if(LOPT.name)s+='<div class="lb-n" style="font-size:'+fs.toFixed(1)+'pt;max-height:'+(h*0.34).toFixed(1)+'mm">'+esc(L.n)+'</div>';
-  s+='<div class="lb-b" style="height:'+(h*0.40).toFixed(1)+'mm">'+bcSvg(L.bc)+'</div>';
-  if(LOPT.code)s+='<div class="lb-c" style="font-size:'+Math.max(4.6,fs*0.8).toFixed(1)+'pt">'+esc(L.bc)+'</div>';
+  if(LOPT.name)s+='<div class="lb-n" style="font-size:'+fs.toFixed(1)+'pt;max-height:'+(h*0.32).toFixed(1)+'mm">'+esc(L.n)+'</div>';
+  s+='<div class="lb-b" style="height:'+(h*0.36).toFixed(1)+'mm">'+bcSvg(L.bc)+'</div>';
+  if(LOPT.code)s+='<div class="lb-c" style="font-size:'+Math.max(5,fs*0.82).toFixed(1)+'pt">'+esc(L.bc)+'</div>';
   var pr=(LOPT.wh&&L.w>0)?L.w:L.s;
   if(LOPT.price)s+='<div class="lb-p" style="font-size:'+fp.toFixed(1)+'pt">'+m(pr)+' ج.م</div>';
   s+='</div>';
@@ -3379,7 +3379,7 @@ function lblPrint(){
   var css='@page{size:A4;margin:4mm}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000}'
    +'.lb{border:0.3mm dashed #c8c8c8;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;page-break-inside:avoid}'
    +'.lb-n{line-height:1.15;font-weight:700;overflow:hidden;width:100%;padding:0 0.5mm}'
-   +'.lb-b{width:100%;padding:0 1mm}.lb-c{line-height:1;letter-spacing:0.3px;direction:ltr;font-family:monospace}'
+   +'.lb-b{width:100%;padding:0 3mm}.lb-c{line-height:1;letter-spacing:0.3px;direction:ltr;font-family:monospace}'
    +'.lb-p{font-weight:800;line-height:1.1}'
    +'#grid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0}';
   var body='<div id="grid">';
