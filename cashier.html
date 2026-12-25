@@ -315,6 +315,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-users">المستخدمين</button>
     <button id="t-att">الحضور</button>
     <button id="t-tr">التحويلات</button>
+    <button id="t-want">طلبات كتب</button>
     <button id="t-cnt">الجرد</button>
     <button id="t-lbl">الملصقات</button>
     <button id="t-close">التقفيلة</button>
@@ -670,6 +671,31 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card">
         <h2>التحويلات</h2>
         <div id="trHist"></div>
+      </div>
+    </section>
+    <section id="v-want" hidden>
+      <div class="card">
+        <h2>طلب كتاب مش متوفر</h2>
+        <p class="hint">سجّل الكتاب اللي العميل طلبه، والعربون اللي دفعه. لما الكتاب يوصل ويتسجل في الأصناف، اربطه بالصنف وحوّله لحجز.</p>
+        <div class="prow">
+          <div><label for="wname">اسم الكتاب</label><input id="wname" type="text" placeholder="اسم الكتاب اللي العميل عايزه"></div>
+          <div><label for="wqty">عدد النسخ</label><input id="wqty" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+        </div>
+        <div class="prow">
+          <div><label for="wcust">العميل</label><input id="wcust" type="text" placeholder="اسم العميل"></div>
+          <div><label for="wphone">التليفون</label><input id="wphone" type="tel" dir="ltr" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="prow">
+          <div><label for="wdep">العربون المدفوع</label><input id="wdep" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+          <div><label for="wnote">ملاحظة</label><input id="wnote" type="text" maxlength="60" placeholder="اختياري"></div>
+        </div>
+        <button class="btn nv sm" id="wsave" style="margin-top:8px">حفظ الطلب</button>
+        <p class="err" id="werr" hidden></p>
+      </div>
+      <div class="card">
+        <h2>الطلبات</h2>
+        <div class="kpis" id="wkpi"></div>
+        <div id="wlist" style="margin-top:8px"></div>
       </div>
     </section>
     <section id="v-users" hidden>
@@ -1249,12 +1275,13 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att","tr"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att","tr","want"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
   barFix();
   window.scrollTo(0,0);
+  if(v==="want"){wLoad()}
   if(v==="tr"){trLoadBranches();trDraw();trHist()}
   if(v==="att"){attLoadUsers();attToday();if(!$("attFrom").value){$("attFrom").value=today();$("attTo").value=today()}}
   if(v==="arch")loadArch();
@@ -4824,6 +4851,85 @@ function addFreeSale(){
   drawCart();note("اتضاف صنف يدوي: "+n+" — "+m(p)+" ج.م (مش بيخصم من المخزون)");
 }
 $("qfree").addEventListener("click",addFreeSale);
+/* ===== طلبات كتب مش متوفرة ===== */
+var WANT=[];
+function wErr(t){var e=$("werr");if(!e)return;if(!t){e.hidden=true;return}e.textContent=t;e.hidden=false}
+function wLoad(){
+  var box=$("wlist");if(!box)return;
+  api({kind:"wslist"}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب الطلبات.</div>';return}
+    WANT=d.rows||[];
+    var open=WANT.filter(function(x){return x.status==="مطلوب"||x.status==="اتوفر"});
+    var dep=0;for(var i=0;i<WANT.length;i++)dep+=Number(WANT[i].dep)||0;
+    $("wkpi").innerHTML='<div class="kpi"><div class="kl">طلبات مفتوحة</div><div class="kv">'+open.length+'</div></div>'
+      +'<div class="kpi"><div class="kl">إجمالي العربون المحصّل</div><div class="kv">'+m(Math.round(dep*100)/100)+' ج.م</div></div>';
+    if(!WANT.length){box.innerHTML='<div class="empty">مفيش طلبات لسه.</div>';return}
+    var h='<div style="overflow:auto"><table class="rt"><thead><tr><th>#</th><th>الكتاب</th><th>العميل</th><th>نسخ</th><th>عربون</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    for(var j=0;j<WANT.length;j++){var x=WANT[j];
+      var col=x.status==="اتسلم"?"#0f7a3d":(x.status==="ملغي"?"#c2265a":(x.status==="اتوفر"?"#a85b00":"#41506b"));
+      h+='<tr><td class="sm">'+esc(x.no)+'</td><td style="font-size:12px">'+esc(x.name)+(x.item?('<div class="sm">مربوط بـ: '+esc(x.item)+'</div>'):'')+'</td>'
+       +'<td style="font-size:12px">'+esc(x.cust||"—")+(x.phone?('<div class="sm">'+esc(x.phone)+'</div>'):'')+'</td>'
+       +'<td>'+m(x.qty)+'</td><td>'+m(x.dep)+'</td>'
+       +'<td style="font-size:11.5px;font-weight:800;color:'+col+'">'+esc(x.status)+'</td>'
+       +'<td style="white-space:nowrap">'
+       +(x.status==="مطلوب"?'<button class="btn sm gh" data-ws="اتوفر" data-wn="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:5px 8px">اتوفر</button>':'')
+       +(x.status!=="اتسلم"&&x.status!=="ملغي"?'<button class="btn sm nv" data-ws="اتسلم" data-wn="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:5px 8px">اتسلم</button>':'')
+       +(x.status!=="اتسلم"&&x.status!=="ملغي"?'<button class="btn sm gh" data-ws="ملغي" data-wn="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:5px 8px">ملغي</button>':'')
+       +'<button class="btn sm gh" data-wl="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:5px 8px">اربطه بصنف</button>'
+       +'<button class="btn sm gh" data-wb="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:5px 8px">حوّله لحجز</button>'
+       +'<button class="btn sm gh" data-wd="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:5px 8px">حذف</button></td></tr>';
+    }
+    h+='</tbody></table></div>';
+    box.innerHTML=h;
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function wSave(){
+  var nm=($("wname").value||"").trim();
+  if(!nm){wErr("اكتب اسم الكتاب");return}
+  wErr("");
+  var b=$("wsave");b.disabled=true;b.textContent="بيحفظ…";
+  api({kind:"wssave",name:nm,cust:$("wcust").value.trim(),phone:$("wphone").value.trim(),qty:Number($("wqty").value||1),dep:Number($("wdep").value||0),note:$("wnote").value.trim()}).then(function(d){
+    b.disabled=false;b.textContent="حفظ الطلب";
+    if(!d||!d.ok){wErr("مش قادر أحفظ الطلب");return}
+    $("wname").value="";$("wcust").value="";$("wphone").value="";$("wdep").value="";$("wnote").value="";$("wqty").value="1";
+    note("اتسجل طلب رقم "+d.no);
+    wLoad();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ الطلب";wErr("مش قادر أوصل للسيرفر")});
+}
+function wLink(no){
+  var q=prompt("اكتب كود الصنف أو جزء من اسمه اللي اتسجل في المخزون:");
+  if(!q)return;
+  var hit=null,ql=normAr(q);
+  for(var i=0;i<S.items.length;i++){var it=S.items[i];
+    if(String(it.c)===q||normAr(it.n).indexOf(ql)>=0){hit=it;break}}
+  if(!hit){alert("مفيش صنف بالكود أو الاسم ده");return}
+  api({kind:"wslink",no:no,code:String(hit.c)}).then(function(d){
+    if(!d||!d.ok){alert("مش قادر أربط الصنف");return}
+    note("الطلب "+no+" اتربط بـ "+hit.n);wLoad();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+}
+function wToBooking(no){
+  var x=null;for(var i=0;i<WANT.length;i++)if(String(WANT[i].no)===String(no)){x=WANT[i];break}
+  if(!x)return;
+  if(!x.code){alert("اربط الطلب بصنف الأول عشان يتحوّل لحجز");return}
+  var it=itemByCode(x.code);
+  if(!it){alert("الصنف المربوط مش موجود في الأصناف");return}
+  BLINES=[];BLINES.push({c:it.c,n:it.n,q:Number(x.qty)||1,s:it.s});
+  $("bcn").value=x.cust||"";$("bcp").value=x.phone||"";$("bdep").value=x.dep||0;$("bnote").value="طلب كتاب رقم "+x.no;
+  drawBLines();show("book");
+  note("الطلب "+x.no+" اتحوّل لحجز — راجع الأصناف واحفظ");
+}
+$("t-want").addEventListener("click",function(){show("want")});
+$("wsave").addEventListener("click",wSave);
+$("wlist").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var st=b.getAttribute("data-ws"),n1=b.getAttribute("data-wn"),l=b.getAttribute("data-wl"),bk=b.getAttribute("data-wb"),d1=b.getAttribute("data-wd");
+  if(st&&n1){api({kind:"wsstatus",no:n1,status:st}).then(function(r){if(r&&r.ok){wLoad()}else alert("مش قادر أغيّر الحالة")});return}
+  if(l){wLink(l);return}
+  if(bk){wToBooking(bk);return}
+  if(d1){if(!confirm("حذف الطلب "+d1+"؟"))return;api({kind:"wsdel",no:d1}).then(function(r){if(r&&r.ok)wLoad();else alert("مش قادر أمسح الطلب")});return}
+});
+
 /* ===== بدء ===== */
 (function init(){
   if(key()){
