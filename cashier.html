@@ -127,6 +127,8 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   #v-cust{grid-column:1/-1;grid-row:1}
   #v-po{grid-column:1/-1;grid-row:1}
   #v-users{grid-column:1/-1;grid-row:1}
+  #v-cnt{grid-column:1/-1;grid-row:1}
+  body[data-view="cnt"] #v-sell,body[data-view="cnt"] #v-cart{display:none!important}
   body[data-view="users"] #v-sell,body[data-view="users"] #v-cart{display:none!important}
   body[data-view="po"] #v-sell,body[data-view="po"] #v-cart{display:none!important}
   body[data-view="cust"] #v-sell,body[data-view="cust"] #v-cart{display:none!important}
@@ -281,6 +283,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-cust">العملاء</button>
     <button id="t-po">أوامر الشراء</button>
     <button id="t-users">المستخدمين</button>
+    <button id="t-cnt">الجرد</button>
   </div>
   <div class="wrap">
 
@@ -461,6 +464,20 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn gh sm" id="rpdf">تصدير PDF</button>
         <p class="hint">الربح = سعر البيع − سعر الشراء − الخصومات. البيانات من الفواتير المحفوظة في الشيت.</p>
       </div>
+    </section>
+
+    <section id="v-cnt" hidden>
+      <div class="card">
+        <h2>الجرد من الموبايل</h2>
+        <p class="hint">امسح الباركود أو اكتب اسم الصنف، اكتب الكمية اللي عدّيتها، وبعدين احفظ الجرد.</p>
+        <input id="cntq" type="search" placeholder="امسح الباركود أو اكتب اسم/كود الصنف" style="font-size:15px">
+        <div id="cntList" style="margin-top:8px"></div>
+        <div class="sumrow" style="margin-top:8px"><span>أصناف اتعّدت</span><span id="cntN">0</span></div>
+        <div class="sumrow"><span>فرق الكمية (بالسالب يعني ناقص)</span><span id="cntDiff">0</span></div>
+        <button class="btn nv sm" id="cntSave" style="margin-top:8px">حفظ الجرد</button>
+        <p class="err" id="cntErr" hidden></p>
+      </div>
+      <div class="card"><h2>آخر عمليات الجرد</h2><div id="cntHist"><div class="empty">…</div></div></div>
     </section>
 
     <section id="v-users" hidden>
@@ -881,7 +898,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po","users"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po","users","cnt"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -894,6 +911,7 @@ function show(v){
   if(v==="cust")loadCust();
   if(v==="po")loadPo();
   if(v==="users"){loadUsers();loadBaks()} 
+  if(v==="cnt")loadCnt();
   if(v==="pur")loadPur();
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger();loadShift()}
@@ -2260,6 +2278,7 @@ $("t-quo").addEventListener("click",function(){show("quo")});
 $("t-cust").addEventListener("click",function(){show("cust")});
 $("t-po").addEventListener("click",function(){show("po")});
 $("t-users").addEventListener("click",function(){show("users")});
+$("t-cnt").addEventListener("click",function(){show("cnt")});
 $("t-pur").addEventListener("click",function(){show("pur")});
 $("t-sup").addEventListener("click",function(){show("sup")});
 $("t-draw").addEventListener("click",function(){show("draw")});
@@ -2293,6 +2312,38 @@ $("custBody").addEventListener("click",function(e){
   var v=b.getAttribute("data-cv"),c=b.getAttribute("data-cc");
   if(v){custOpen(v);return}
   if(c){for(var i=0;i<CU.length;i++)if(CU[i].card===c){printCard(CU[i]);return}}
+});
+$("cntq").addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var v=(this.value||"").trim();if(!v)return;
+  var hit=null;
+  for(var i=0;i<S.items.length;i++){var it=S.items[i];if(String(it.bc||"")===v||String(it.c)===v||(it.bcs||[]).indexOf(v)>=0){hit=it;break}}
+  if(!hit){for(var j=0;j<S.items.length;j++){if((S.items[j].n||"").indexOf(v)>=0){hit=S.items[j];break}}}
+  if(!hit){$("cntErr").textContent="مفيش صنف بالكود أو الاسم ده";$("cntErr").hidden=false;return}
+  $("cntErr").hidden=true;cntAdd(hit.c);this.value="";
+});
+$("cntList").addEventListener("click",function(e){
+  var m1=e.target.closest?e.target.closest("[data-cm]"):null;
+  if(m1){var row=m1.closest(".lm-row"),c=row.getAttribute("data-c");var d=Number(m1.getAttribute("data-cm"));
+    if(CNT[c]){CNT[c].cnt=Math.max(0,Math.round((CNT[c].cnt+d)*100)/100);drawCnt()}return}
+  var x=e.target.closest?e.target.closest("[data-cx]"):null;
+  if(x){var r2=x.closest(".lm-row"),c2=r2.getAttribute("data-c");delete CNT[c2];drawCnt();return}
+});
+$("cntList").addEventListener("input",function(e){
+  if(!e.target.classList||!e.target.classList.contains("cntIn"))return;
+  var row=e.target.closest(".lm-row"),c=row.getAttribute("data-c"),v=Number(e.target.value);
+  if(CNT[c]){CNT[c].cnt=isFinite(v)&&v>=0?v:0;var tot=0;var a=cntRows();for(var i=0;i<a.length;i++)tot+=(a[i].cnt-a[i].sys);$("cntDiff").textContent=m(Math.round(tot*100)/100)}
+});
+$("cntSave").addEventListener("click",function(){
+  var a=cntRows();if(!a.length){$("cntErr").textContent="مفيش أصناف في الجرد";$("cntErr").hidden=false;return}
+  var b=this;b.disabled=true;b.textContent="بيحفظ…";
+  api({kind:"countsave",user:(S.user&&S.user.name)||"",rows:a}).then(function(d){
+    b.disabled=false;b.textContent="حفظ الجرد";
+    if(!d||!d.ok){$("cntErr").textContent="مش قادر أحفظ الجرد — جرّب تاني";$("cntErr").hidden=false;return}
+    note("اتحفظ جرد "+d.saved+" صنف");
+    logAct("جرد","عدد الأصناف: "+d.saved);
+    CNT={};drawCnt();loadCnt();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ الجرد";$("cntErr").textContent="مش قادر أوصل للسيرفر";$("cntErr").hidden=false});
 });
 $("bakBtn").addEventListener("click",function(){
   var b=this;b.disabled=true;b.textContent="بينسخ…";
@@ -2506,6 +2557,49 @@ function saveUnits(){
 
 
 
+
+
+/* ===== الجرد من الموبايل ===== */
+var CNT={};
+function cntRows(){var a=[];for(var k in CNT)a.push(CNT[k]);return a}
+function drawCnt(){
+  var a=cntRows();
+  if(!a.length){$("cntList").innerHTML='<div class="empty" style="padding:8px">لسه مفيش أصناف — امسح باركود أو اكتب اسم.</div>'}
+  else{
+    var h='';
+    for(var i=0;i<a.length;i++){var r=a[i],d=Math.round((r.cnt-r.sys)*100)/100;
+      h+='<div class="lm-row" data-c="'+esc(r.c)+'" style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #eef1f6">'
+       +'<span style="flex:1;font-size:12.5px;line-height:1.3">'+esc(r.n)+'<br><small style="color:#5b6b86">'+esc(r.c)+' · في النظام '+m(r.sys)+'</small></span>'
+       +'<button class="btn gh sm" data-cm="-1" style="width:34px;padding:4px 0;margin:0">−</button>'
+       +'<input class="cntIn" type="number" min="0" step="1" inputmode="numeric" value="'+r.cnt+'" style="width:64px;text-align:center;font-weight:800">'
+       +'<button class="btn gh sm" data-cm="1" style="width:34px;padding:4px 0;margin:0">+</button>'
+       +'<span style="width:52px;text-align:center;font-size:12px;font-weight:800;color:'+(d===0?'#0f7a3d':'#c2265a')+'">'+(d>0?'+':'')+m(d)+'</span>'
+       +'<button class="dl" data-cx="1" style="width:26px">×</button></div>';
+    }
+    $("cntList").innerHTML=h;
+  }
+  var tot=0;for(var j=0;j<a.length;j++)tot+=(a[j].cnt-a[j].sys);
+  $("cntN").textContent=String(a.length);
+  $("cntDiff").textContent=m(Math.round(tot*100)/100);
+}
+function cntAdd(code){
+  var it=itemByCode(code);if(!it)return false;
+  if(!CNT[it.c])CNT[it.c]={c:it.c,n:it.n,sys:Number(it.q)||0,cnt:0};
+  CNT[it.c].cnt=Math.round((CNT[it.c].cnt+1)*100)/100;
+  drawCnt();return true;
+}
+function loadCnt(){
+  api({kind:"countlist"}).then(function(d){
+    if(!d||!d.ok)return;
+    var rows=d.rows||[];
+    if(!rows.length){$("cntHist").innerHTML='<div class="empty" style="padding:8px">مفيش جرد محفوظ لسه.</div>';return}
+    var h='<div style="overflow:auto;max-height:45vh"><table class="rt"><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الصنف</th><th>النظام</th><th>المعدود</th><th>الفرق</th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){var r=rows[i];
+      h+='<tr><td class="sm">'+esc(r.d)+' '+esc(r.t)+'</td><td style="font-size:11.5px">'+esc(r.user)+'</td><td style="font-size:11.5px">'+esc(r.n)+'</td><td>'+m(r.sys)+'</td><td style="font-weight:800">'+m(r.cnt)+'</td><td style="color:'+(r.diff===0?'#0f7a3d':'#c2265a')+';font-weight:800">'+(r.diff>0?'+':'')+m(r.diff)+'</td></tr>'}
+    h+='</tbody></table></div>';
+    $("cntHist").innerHTML=h;
+  }).catch(function(){});
+}
 
 /* ===== المستخدمين والدخول ===== */
 var USERS=[],UPERM={disc:true,del:true,price:true,profit:true,reports:true};
