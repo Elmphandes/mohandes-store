@@ -535,6 +535,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div class="sumrow" style="margin-top:8px"><span>أصناف اتعّدت</span><span id="cntN">0</span></div>
         <div class="sumrow"><span>فرق الكمية (بالسالب يعني ناقص)</span><span id="cntDiff">0</span></div>
         <button class="btn nv sm" id="cntSave" style="margin-top:8px">حفظ الجرد</button>
+        <button class="btn gh sm" id="cntApply" style="margin-top:6px">طبّق الفروق كتسوية مخزون</button>
         <p class="err" id="cntErr" hidden></p>
       </div>
       <div class="card">
@@ -2824,12 +2825,23 @@ $("cntList").addEventListener("input",function(e){
   var row=e.target.closest(".lm-row"),c=row.getAttribute("data-c"),v=Number(e.target.value);
   if(CNT[c]){CNT[c].cnt=isFinite(v)&&v>=0?v:0;var tot=0;var a=cntRows();for(var i=0;i<a.length;i++)tot+=(a[i].cnt-a[i].sys);$("cntDiff").textContent=m(Math.round(tot*100)/100)}
 });
+$("cntApply").addEventListener("click",function(){
+  var a=cntRows(),n=0;
+  for(var i=0;i<a.length;i++){
+    if(Math.round(a[i].cnt*100)/100!==Math.round(a[i].sys*100)/100){ADJ[a[i].c]={c:a[i].c,n:a[i].n,sys:a[i].sys,cnt:a[i].cnt,note:"جرد"};n++}
+  }
+  var er=$("cntErr");er.hidden=true;
+  if(!n){er.textContent="مفيش فروق في الجرد — مفيش حاجة تتسوّى.";er.hidden=false;return}
+  drawAdj();
+  var s=$("adSave");if(s)s.click();
+  note("الفروق اتحوّلت لتسوية — اكتب رقم المدير عشان تتسجل");
+});
 $("cntSave").addEventListener("click",function(){
   var a=cntRows();if(!a.length){$("cntErr").textContent="مفيش أصناف في الجرد";$("cntErr").hidden=false;return}
   var b=this;b.disabled=true;b.textContent="بيحفظ…";
   api({kind:"countsave",user:(S.user&&S.user.name)||"",rows:a}).then(function(d){
     b.disabled=false;b.textContent="حفظ الجرد";
-    if(!d||!d.ok){$("cntErr").textContent="مش قادر أحفظ الجرد — جرّب تاني";$("cntErr").hidden=false;return}
+    if(!d||!d.ok){$("cntErr").textContent=(d&&d.error==="none")?"مفيش فروق — الجرد مطابق للنظام":"مش قادر أحفظ الجرد — جرّب تاني";$("cntErr").hidden=false;return}
     note("اتحفظ جرد "+d.saved+" صنف");
     logAct("جرد","عدد الأصناف: "+d.saved);
     CNT={};drawCnt();loadCnt();
@@ -3078,8 +3090,9 @@ function drawCnt(){
 }
 function cntAdd(code){
   var it=itemByCode(code);if(!it)return false;
-  if(!CNT[it.c])CNT[it.c]={c:it.c,n:it.n,sys:Number(it.q)||0,cnt:Number(it.q)||0};
-  CNT[it.c].cnt=Math.round((CNT[it.c].cnt+1)*100)/100;
+  if(!CNT[it.c]){CNT[it.c]={c:it.c,n:it.n,sys:Number(it.q)||0,cnt:Number(it.q)||0}}
+  else{CNT[it.c].cnt=Math.round((CNT[it.c].cnt+1)*100)/100};
+  if(CNT[it.c].cnt===CNT[it.c].sys)CNT[it.c].cnt=Number(it.q)||0;
   drawCnt();return true;
 }
 function loadCnt(){
