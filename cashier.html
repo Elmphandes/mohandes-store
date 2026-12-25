@@ -2725,9 +2725,11 @@ function loadSup(){
         +'<div class="shead"><div class="snm">'+esc(x.n)+'</div>'+(x.ph?'<a class="sph" href="tel:'+esc(x.ph)+'" dir="ltr">'+esc(x.ph)+'</a>':'')+'</div>'
         +'<div class="srows"><div><span>الفواتير</span><b>'+m(x.inv)+'</b></div>'
         +(x.open?'<div><span>رصيد سابق</span><b>'+m(x.open)+'</b></div><div><span>الإجمالي</span><b>'+m(x.total)+'</b></div>':'')
+        +(x.sn?'<div><span>إشعارات</span><b style="color:'+(x.sn>0?'#c2265a':'#0f7a3d')+'">'+m(x.sn)+'</b></div>':'')+'
         +'<div><span>المدفوع</span><b>'+m(x.paid)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(x.rest)+'</b></div></div>'
         +(x.note?'<p class="snote">'+esc(x.note)+'</p>':'')
         +'<div class="sbtns"><button class="btn sm" data-pay="'+esc(x.n)+'">تسجيل دفعة</button>'
+        +'<button class="btn gh sm" data-note="'+esc(x.n)+'">إشعار خصم/إضافة</button>'
         +'<button class="btn gh sm" data-edit="'+esc(x.n)+'">تعديل البيانات</button>'
         +'<button class="btn gh sm" data-inv="'+esc(x.n)+'">الفواتير والمدفوعات ('+x.cnt+')</button>'
         +'<button class="btn gh sm" data-open="'+esc(x.n)+'">رصيد افتتاحي</button></div>'
@@ -5775,6 +5777,32 @@ function isbnFetch(){
     }).catch(function(){done(null)});
   }).catch(function(){done(null)});
 }
+/* ===== إشعارات الموردين ===== */
+function noteBox(n){
+  return '<div class="prow"><div><label>النوع</label><select data-nty><option value="credit">خصم — المورد مدين لنا (بيقلل المتبقي)</option><option value="debit">إضافة — علينا مبلغ زيادة</option></select></div></div>'
+    +'<div class="prow"><div><label>المبلغ</label><input type="number" step="0.01" inputmode="decimal" data-namt placeholder="0"></div><div><label>المرجع (اختياري)</label><input type="text" data-nref placeholder="رقم الإشعار"></div></div>'
+    +'<label>ملاحظات (اختياري)</label><input type="text" data-nnote placeholder="سبب الخصم">'
+    +'<button class="btn nv sm" data-donote="'+esc(n)+'">حفظ الإشعار</button>'
+    +'<button class="btn gh sm" data-close="1">إلغاء</button>';
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-note],[data-donote]"):null;
+  if(!t)return;
+  var card=t.closest(".supc");if(!card)return;
+  if(t.hasAttribute("data-note")){
+    var b=card.querySelector("[data-pbox]");b.innerHTML=noteBox(t.getAttribute("data-note"));b.hidden=false;return;
+  }
+  var n=t.getAttribute("data-donote");
+  var ty=card.querySelector("[data-nty]").value,am=parseFloat(card.querySelector("[data-namt]").value||0);
+  var rf=card.querySelector("[data-nref]").value.trim(),nt=card.querySelector("[data-nnote]").value.trim();
+  if(!(am>0)){note("اكتب مبلغ الإشعار");return}
+  t.disabled=true;
+  api({kind:"snsave",sup:n,type:ty,amt:am,ref:rf,note:nt}).then(function(d){
+    if(!d||!d.ok){note("مش قادر أحفظ الإشعار");t.disabled=false;return}
+    note("اتحفظ إشعار "+d.type+" — "+m(d.amt)+" ج.م");
+    loadSup();
+  }).catch(function(){note("مش قادر أوصل للسيرفر");t.disabled=false});
+});
 /* ===== بدء ===== */
 
 
