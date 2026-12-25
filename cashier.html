@@ -1276,8 +1276,8 @@ function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
   ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att","tr","want"].forEach(function(n){
-    $("v-"+n).hidden=(n!==v);
-    $("t-"+n).className=(n===v?"on":"");
+    var _pv=$("v-"+n);if(_pv)_pv.hidden=(n!==v);
+    var _pt=$("t-"+n);if(_pt)_pt.className=(n===v?"on":"");
   });
   barFix();
   window.scrollTo(0,0);
