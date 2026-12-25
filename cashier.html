@@ -526,7 +526,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card">
         <h2>مرتجع للموزع</h2>
         <p class="hint">بترجع بضاعة للمورد: الكمية بتنقص من المخزن، وقيمتها بتتخصم من المتبقي عليه (الآجل).</p>
-        <div class="prow"><div><label>المورد</label><select id="srSup"></select></div><div><label>ملاحظات</label><input id="srNote" type="text" placeholder="سبب الإرجاع"></div></div>
+        <div class="prow"><div><label>المورد</label><select id="srSup"></select></div><div><label>رقم إشعار الإرجاع (مرجع المورد)</label><input id="srRef" type="text" dir="ltr" placeholder="مثال: R-1042"></div><div><label>ملاحظات</label><input id="srNote" type="text" placeholder="سبب الإرجاع"></div></div>
         <div class="prow"><div><label>كود الصنف أو اسمه</label><input id="srC" type="text" placeholder="اكتب الكود"></div><div><label>الكمية</label><input id="srQ" type="number" min="1" step="1" value="1"></div><div><label>سعر الشراء</label><input id="srP" type="number" min="0" step="0.25" placeholder="يتحدد تلقائي"></div><div style="flex:0 0 auto"><button class="btn sm gh" id="srAdd" style="margin-top:0">إضافة</button></div></div>
         <div id="srLines" class="empty">مفيش بنود في المرتجع.</div>
         <p class="err" id="srErr" hidden></p>
@@ -2797,6 +2797,14 @@ function invPanel(n){
       for(var k=0;k<rows.length;k++){var r=rows[k];
         b+='<tr><td>#'+esc(r.no)+'</td><td>'+esc(r.doc||'')+'</td><td>'+esc(r.date)+'</td><td class="sm">'+esc(r.branch||'')+'</td><td>'+m(r.net)+'</td></tr>'}
       b+='</tbody></table><p class="hint">الإجمالي: '+m(tt)+' ج.م — '+rows.length+' فاتورة</p>';
+    }
+    var rr=(SRETS||[]).filter(function(x){return String(x.sup)===String(n)});
+    if(rr.length){
+      var rt='<h3 style="font-size:14px;margin:12px 0 6px">مرتجعات للمورد</h3><table class="rt"><thead><tr><th>التاريخ</th><th>المرجع</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>';
+      for(var z2=0;z2<rr.length;z2++){var y2=rr[z2];
+        rt+='<tr><td class="sm">'+esc(y2.date)+'</td><td dir="ltr" style="text-align:right">'+esc(y2.ref||'—')+'</td><td>'+esc(y2.n)+'</td><td>'+m(y2.q)+'</td><td>'+m(y2.t)+'</td></tr>';}
+      rt+='</tbody></table>';
+      b+=rt;
     }
     $("supinvbody").innerHTML=b;
   }).catch(function(){$("supinvbody").innerHTML='<div class="empty">مش قادر أجيب الفواتير.</div>'});
@@ -5629,9 +5637,9 @@ function srFill(){
   var box=$("srList");
   if(!box)return;
   if(!SRETS.length){box.innerHTML='<div class="empty">مفيش مرتجعات موردين مسجلة.</div>';return}
-  var t='<table class="rt"><thead><tr><th>التاريخ</th><th>المورد</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th><th></th></tr></thead><tbody>';
+  var t='<table class="rt"><thead><tr><th>التاريخ</th><th>المرجع</th><th>المورد</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th><th></th></tr></thead><tbody>';
   for(var k=0;k<SRETS.length&&k<15;k++){var x=SRETS[k];
-    t+='<tr><td class="sm">'+esc(x.date)+'</td><td>'+esc(x.sup)+'</td><td>'+esc(x.n)+'</td><td>'+m(x.q)+'</td><td>'+m(x.t)+'</td><td><button class="del" data-srdel="'+esc(x.r)+'">حذف</button></td></tr>';
+    t+='<tr><td class="sm">'+esc(x.date)+'</td><td dir="ltr" style="text-align:right">'+esc(x.ref||'—')+'</td><td>'+esc(x.sup)+'</td><td>'+esc(x.n)+'</td><td>'+m(x.q)+'</td><td>'+m(x.t)+'</td><td><button class="del" data-srdel="'+esc(x.r)+'">حذف</button></td></tr>';
   }
   box.innerHTML=t+'</tbody></table>';
 }
@@ -5666,12 +5674,12 @@ $("srSave").addEventListener("click",function(){
   var tot=0;for(var i=0;i<SRL.length;i++)tot+=SRL[i].t;
   if(!confirm("هيتسجل مرتجع للمورد «"+sup+"» بإجمالي "+m(Math.round(tot*100)/100)+" ج.م — الكميات هتنقص من المخزن والقيمة هتتخصم من الآجل. نكمل؟"))return;
   srErr("");b.disabled=true;b.textContent="بيحفظ…";
-  api({kind:"supret",sup:sup,note:$("srNote").value.trim(),lines:SRL.map(function(L){return {c:L.c,n:L.n,q:L.q,s:L.s}})}).then(function(d){
+  api({kind:"supret",sup:sup,ref:$("srRef").value.trim(),note:$("srNote").value.trim(),lines:SRL.map(function(L){return {c:L.c,n:L.n,q:L.q,s:L.s}})}).then(function(d){
     b.disabled=false;b.textContent="حفظ مرتجع المورد";
     if(!d||!d.ok){srErr("مش قادر أحفظ المرتجع — جرّب تاني");return}
     if(d.stock)applyStock(d.stock);
     note("اتسجل مرتجع للمورد "+sup+" — "+m(d.total)+" ج.م");
-    SRL=[];$("srC").value="";$("srNote").value="";srDraw();
+    SRL=[];$("srC").value="";$("srNote").value="";$("srRef").value="";srDraw();
     loadSup();
   }).catch(function(){b.disabled=false;b.textContent="حفظ مرتجع المورد";srErr("مش قادر أوصل للسيرفر")});
 });
