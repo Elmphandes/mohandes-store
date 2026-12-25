@@ -814,6 +814,7 @@ function api(body){
 var TOP=[],TOPI={};
 function loadTop(){
   try{var c=JSON.parse(localStorage.getItem("mh-cash-top")||"null");if(c&&c.t>Date.now()-86400000&&c.list){TOP=c.list||[];TOPI={};for(var i=0;i<TOP.length;i++)TOPI[String(TOP[i])]=i;return}}catch(e){}
+  if(!navigator.onLine)return;
   var to=new Date(),from=new Date(Date.now()-90*86400000);
   api({kind:"report",from:from.toISOString().slice(0,10),to:to.toISOString().slice(0,10)}).then(function(d){
     if(!d||!d.ok||!d.top)return;
@@ -1100,7 +1101,7 @@ function show(v){
   if(v==="sup")loadSup();
   if(v==="draw"){loadDraw();loadLedger();loadShift()}
   if(v==="book")loadBooks();
-  if(v==="sell"){loadBookCache();refreshDash()}
+  if(v==="sell"){setTimeout(function(){loadBookCache();refreshDash()},2500)}
 }
 /* ===== الأصناف ===== */
 var FILTER="all";
@@ -1110,7 +1111,7 @@ function loadItems(){
     S.items=d.items||[];
     if(d.thr)THR=d.thr;
     try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}
-    buildChips();renderItems();updateHold();loadTop();
+    buildChips();renderItems();updateHold();
   }).catch(function(){
     var c="";try{c=localStorage.getItem("mh-cash-items")||""}catch(e){}
     if(c){try{S.items=JSON.parse(c)}catch(e){S.items=[]}}
@@ -1369,7 +1370,9 @@ $("items").addEventListener("click",function(e){
 });
 $("chips").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
-  FILTER=b.getAttribute("data-g")||"all";buildChips();renderItems();
+  FILTER=b.getAttribute("data-g")||"all";
+  if(FILTER==="top"&&!TOP.length)loadTop();
+  buildChips();renderItems();
 });
 if($("catnav"))$("catnav").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-pg]"):null;if(!b||b.disabled)return;
@@ -2733,6 +2736,7 @@ document.addEventListener("keydown",function(e){
 
 /* ===== لوحة المتابعة ===== */
 function refreshDash(){
+  if(!navigator.onLine)return;
   var d=today();
   api({kind:"report",from:d,to:d}).then(function(r){
     if(!r||!r.ok)return;
@@ -2927,9 +2931,12 @@ function autoBak(){
   if(!isMgr())return;
   var today=new Date().toISOString().slice(0,10);
   try{if(localStorage.getItem("mh-bakday")===today)return}catch(e){}
-  api({kind:"backup"}).then(function(d){
-    if(d&&d.ok){try{localStorage.setItem("mh-bakday",today)}catch(e){}}
-  }).catch(function(){});
+  setTimeout(function(){
+    if(!navigator.onLine)return;
+    api({kind:"backup"}).then(function(d){
+      if(d&&d.ok){try{localStorage.setItem("mh-bakday",today)}catch(e){}}
+    }).catch(function(){});
+  },20000);
 }
 function renderUsers(){
   if(!USERS.length){$("usersBody").innerHTML='<div class="card"><div class="empty">مفيش مستخدمين — ضيف أول واحد من فوق.</div></div>';return}
@@ -2945,6 +2952,9 @@ function renderUsers(){
   $("usersBody").innerHTML=h;
 }
 function whoLogin(){
+  var cu="";try{cu=localStorage.getItem("mh-cash-user")||""}catch(e){}
+  if(cu){try{var u0=JSON.parse(cu);if(u0&&u0.name){S.user=u0;applyPerms();}}catch(e){}}
+  setTimeout(function(){
   api({kind:"ulist"}).then(function(d){
     if(!d||!d.ok||!d.users||!d.users.length){S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};applyPerms();return}
     USERS=d.users.filter(function(u){return u.active});
@@ -2966,6 +2976,7 @@ function whoLogin(){
     });
     $("whoSkip").addEventListener("click",function(){
       S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};
+      try{localStorage.setItem("mh-cash-user",JSON.stringify(S.user))}catch(e){}
       $("whoMdl").hidden=true;applyPerms();logAct("دخول","مدير");
     });
     $("whoGo").addEventListener("click",function(){
@@ -2974,10 +2985,12 @@ function whoLogin(){
       if(!/^\d{4,6}$/.test(pin)){$("whoErr").textContent="PIN لازم 4-6 أرقام";$("whoErr").hidden=false;return}
       api({kind:"ulog",name:S.pick,pin:pin}).then(function(r){
         if(!r||!r.ok){$("whoErr").textContent=(r&&r.error==="pin")?"PIN غلط":((r&&r.error==="inactive")?"الحساب موقوف":"مش قادر أدخل");$("whoErr").hidden=false;return}
-        S.user=r.user;$("whoMdl").hidden=true;applyPerms();logAct("دخول","");
+        S.user=r.user;try{localStorage.setItem("mh-cash-user",JSON.stringify(r.user))}catch(e){}
+        $("whoMdl").hidden=true;applyPerms();logAct("دخول","");
       });
     });
-  }).catch(function(){S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};applyPerms()});
+  }).catch(function(){if(!S.user){S.user={name:"المدير",role:"مدير",disc:true,del:true,price:true,profit:true,reports:true};applyPerms()}});
+  },1200);
 }
 function canDo(k){var u=S.user;if(!u)return false;return u[k]!==false}
 function applyPerms(){
@@ -4169,7 +4182,16 @@ setInterval(function(){if(navigator.onLine)offSync()},60000);
 
 /* ===== بدء ===== */
 (function init(){
-  if(key()){$("gate").hidden=true;$("app").hidden=false;loadItems();openLoad();drawCart();show("sell");whoLogin();setTimeout(function(){offBar();if(navigator.onLine)offSync()},1500)}
+  if(key()){
+    $("gate").hidden=true;$("app").hidden=false;
+    var _c="";try{_c=localStorage.getItem("mh-cash-items")||""}catch(e){}
+    if(_c){try{S.items=JSON.parse(_c)||[]}catch(e){S.items=[]}}
+    if(S.items.length){buildChips();renderItems()}
+    openLoad();drawCart();show("sell");
+    loadItems();
+    whoLogin();
+    setTimeout(function(){offBar();if(navigator.onLine)offSync()},1500);
+  }
   else{$("gate").hidden=false;$("pk").focus()}
 })();
 })();
