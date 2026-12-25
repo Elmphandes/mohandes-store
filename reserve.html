@@ -159,7 +159,7 @@ textarea{min-height:70px;resize:vertical}
 <div class="ft"><a href="index.html">المتجر</a>·<a href="status.html">تابع طلبك</a>·<a href="panel.html">لوحة المكتبة</a><br>مكتبة المهندس — مدينة العبور</div>
 <script>
 (function(){
-var U="https://script.google.com/macros/s/AKfycbz92gPSjUfkQBYpPrzApUQ_-IjHNwLQK1D8POlE-smI-T9fA9t1Af40OYrFA_YJHkPwuw/exec";
+var U="https://script.google.com/macros/s/AKfycbz92gPSjUfkQBYpPrzApUQ_-IjHNwLQK1D8POlE-smI-T9fA9t1Af40OYrFA_YJHkPwuw/exec";var CASH="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";
 var DEP=100, WA="201122273609";
 
 /* ====== كتب المعاصر - الترم التاني ======
@@ -276,6 +276,7 @@ document.getElementById("go").addEventListener("click",function(){
    .then(function(d){
      if(!d||!d.ok){go.disabled=false;go.textContent="أرسل الحجز";return fail(d&&d.error==="busy"?"السيرفر مشغول، جرب تاني بعد لحظة":"مش قادر أسجل الحجز دلوقتي، جرب تاني أو كلمنا على واتساب")}
      var no=String(d.order||""),dep=String(d.deposit||(DEP*qty));
+     try{fetch(CASH,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:"wreserve",k:"site",name:nm,phone:ph,books:books.join("\n"),qty:qty,deposit:parseFloat(dep)||0,note:note,order:no}),credentials:"omit"}).catch(function(){})}catch(x){}
      document.getElementById("form").hidden=true;
      document.getElementById("done").hidden=false;
      document.getElementById("dno").textContent=no;
