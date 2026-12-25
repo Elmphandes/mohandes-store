@@ -2651,7 +2651,7 @@ $("t-stock").addEventListener("click",function(){show("stock")});
 $("t-quo").addEventListener("click",function(){show("quo")});
 $("t-cust").addEventListener("click",function(){show("cust")});
 $("t-ord").addEventListener("click",function(){show("ord")});
-$("ordBody").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-ord]"):null;if(!b)return;if(!confirm("تحويل الطلب "+b.getAttribute("data-ord")+" لفاتورة؟"))return;ordToInvoice(b.getAttribute("data-row"),b.getAttribute("data-ord"))});
+$("ordBody").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-ord]"):null;if(!b)return;ordToInvoice(b.getAttribute("data-row"),b.getAttribute("data-ord"))});
 $("t-po").addEventListener("click",function(){show("po")});
 $("t-users").addEventListener("click",function(){show("users")});
 $("t-cnt").addEventListener("click",function(){show("cnt");loadAdjHist()});
