@@ -313,6 +313,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-ord">طلبات العملاء</button>
     <button id="t-po">أوامر الشراء</button>
     <button id="t-users">المستخدمين</button>
+    <button id="t-att">الحضور</button>
     <button id="t-cnt">الجرد</button>
     <button id="t-lbl">الملصقات</button>
     <button id="t-close">التقفيلة</button>
@@ -613,6 +614,29 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       </div>
     </section>
 
+    <section id="v-att" hidden>
+      <div class="card">
+        <h2>الحضور والانصراف</h2>
+        <p class="hint">اختار اسمك واكتب رقمك السري، وبعدين دوس «حضور» أول ما توصل و«انصراف» قبل ما تمشي.</p>
+        <select id="attEmp" style="font-size:15px;width:100%"></select>
+        <input id="attPin" type="password" inputmode="numeric" placeholder="الرقم السري (اختياري)" style="font-size:15px;margin-top:6px;width:100%">
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="attIn" style="margin:0">حضور</button>
+          <button class="btn gh" id="attOut" style="margin:0">انصراف</button>
+        </div>
+        <p class="err" id="attErr" hidden></p>
+        <div id="attToday" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>تقرير الحضور</h2>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <input id="attFrom" type="date" style="flex:1;min-width:130px">
+          <input id="attTo" type="date" style="flex:1;min-width:130px">
+          <button class="btn sm" id="attGo" style="width:auto;padding:8px 14px;margin:0">اعرض</button>
+        </div>
+        <div id="attRep" style="margin-top:8px"></div>
+      </div>
+    </section>
     <section id="v-users" hidden>
       <div class="card">
         <h2>المستخدمين والصلاحيات</h2>
@@ -1190,12 +1214,13 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
   barFix();
   window.scrollTo(0,0);
+  if(v==="att"){attLoadUsers();attToday();if(!$("attFrom").value){$("attFrom").value=today();$("attTo").value=today()}}
   if(v==="arch")loadArch();
   if(v==="rep")loadRep();
   if(v==="stock")loadStock();
@@ -4496,6 +4521,85 @@ window.addEventListener("online",function(){setTimeout(flushQ,400)});
   setTimeout(function(){upd();moreState()},60);
   setTimeout(function(){upd()},600);
 })();
+
+/* ===== الحضور والانصراف ===== */
+var ATT_USERS=[];
+function attLoadUsers(){
+  api({kind:"ulist"}).then(function(d){
+    if(!d||!d.ok)return;
+    ATT_USERS=(d.users||[]).filter(function(u){return u.active});
+    var s=$("attEmp");if(!s)return;
+    var h='';
+    for(var i=0;i<ATT_USERS.length;i++)h+='<option>'+esc(ATT_USERS[i].name)+'</option>';
+    s.innerHTML=h||'<option>مفيش مستخدمين</option>';
+  }).catch(function(){});
+}
+function attMsg(t,bad){
+  var e=$("attErr");if(!e)return;
+  if(!t){e.hidden=true;return}
+  e.textContent=t;e.hidden=false;e.style.color=bad?"#c2265a":"#0f7a3d";
+}
+function attPunch(kind){
+  var emp=($("attEmp").value||"").trim();
+  var pin=($("attPin").value||"").trim();
+  if(!emp){attMsg("اختار اسمك الأول",1);return}
+  attMsg("بنسجل…",0);
+  api({kind:"att",emp:emp,pin:pin,kind:kind}).then(function(d){
+    if(!d||!d.ok){
+      var m2="مش قادر أسجل — جرّب تاني";
+      if(d&&d.error==="pin")m2="الرقم السري غلط";
+      else if(d&&d.error==="open")m2="إنت مسجل حضور الساعة "+d.since+" — سجل انصراف الأول";
+      else if(d&&d.error==="notin")m2="مفيش حضور مسجل النهاردة — سجل حضور الأول";
+      else if(d&&d.error==="inactive")m2="الحساب ده موقوف";
+      attMsg(m2,1);return;
+    }
+    $("attPin").value="";
+    attMsg((kind==="in"?"اتسجل حضور ":"اتسجل انصراف ")+d.time+(d.start?(" — الدوام من "+d.start+" لـ "+d.end):""),0);
+    note(kind==="in"?"حضور "+emp+" الساعة "+d.time:"انصراف "+emp+" الساعة "+d.time);
+    attToday();
+  }).catch(function(){attMsg("مش قادر أوصل للسيرفر",1)});
+}
+function attToday(){
+  var box=$("attToday");if(!box)return;
+  api({kind:"attlist",from:today(),to:today()}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب سجل النهاردة.</div>';return}
+    var r=d.rows||[];
+    if(!r.length){box.innerHTML='<div class="empty">مفيش حركة حضور النهاردة.</div>';return}
+    var h='<div style="font-weight:800;font-size:13px;margin-bottom:4px">النهاردة</div>';
+    for(var i=0;i<r.length;i++){
+      h+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid #eef1f6">'
+        +'<span>'+esc(r[i].emp)+'</span><span style="font-weight:800;color:'+(r[i].kind==="حضور"?"#0f7a3d":"#c2265a")+'">'+esc(r[i].kind)+' '+esc(r[i].time)+'</span></div>';
+    }
+    box.innerHTML=h;
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function attReport(){
+  var box=$("attRep");if(!box)return;
+  var f=$("attFrom").value||today(),t=$("attTo").value||today();
+  box.innerHTML='<div class="empty">…</div>';
+  api({kind:"attrep",from:f,to:t}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب التقرير.</div>';return}
+    var s=d.sum||[],r=d.rows||[],cfg=d.cfg||{};
+    if(!s.length){box.innerHTML='<div class="empty">مفيش حضور في الفترة دي.</div>';return}
+    function hm(min){var hh=Math.floor(min/60),mm=Math.round(min%60);return hh+"س "+((mm<10?"0":"")+mm)+"د"}
+    var h='<div class="hint" style="margin-bottom:6px">الدوام الرسمي: '+esc(cfg.start||"")+' — '+esc(cfg.end||"")+'</div>';
+    h+='<div style="overflow:auto"><table class="rt"><thead><tr><th>الموظف</th><th>أيام</th><th>إجمالي الساعات</th><th>تأخير</th><th>إضافي</th><th>أيام من غير انصراف</th></tr></thead><tbody>';
+    for(var i=0;i<s.length;i++){
+      h+='<tr><td>'+esc(s[i].emp)+'</td><td>'+s[i].days+'</td><td style="font-weight:800">'+hm(s[i].mins)+'</td><td style="color:'+(s[i].late?"#c2265a":"#0f7a3d")+'">'+hm(s[i].late)+'</td><td>'+hm(s[i].ot)+'</td><td>'+s[i].open+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+    h+='<details style="margin-top:8px"><summary style="font-weight:800;cursor:pointer">تفاصيل الأيام ('+r.length+')</summary><div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>اليوم</th><th>الموظف</th><th>حضور</th><th>انصراف</th><th>الساعات</th></tr></thead><tbody>';
+    for(var j=0;j<r.length;j++){
+      h+='<tr><td class="sm">'+esc(r[j].day)+'</td><td>'+esc(r[j].emp)+'</td><td>'+esc(r[j].in||"—")+'</td><td>'+esc(r[j].out||"—")+'</td><td>'+hm(r[j].mins)+'</td></tr>';
+    }
+    h+='</tbody></table></div></details>';
+    box.innerHTML=h;
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+$("t-att").addEventListener("click",function(){show("att")});
+$("attIn").addEventListener("click",function(){attPunch("in")});
+$("attOut").addEventListener("click",function(){attPunch("out")});
+$("attGo").addEventListener("click",function(){attReport()});
 
 /* ===== بدء ===== */
 (function init(){
