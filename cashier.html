@@ -314,6 +314,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-po">أوامر الشراء</button>
     <button id="t-users">المستخدمين</button>
     <button id="t-att">الحضور</button>
+    <button id="t-tr">التحويلات</button>
     <button id="t-cnt">الجرد</button>
     <button id="t-lbl">الملصقات</button>
     <button id="t-close">التقفيلة</button>
@@ -642,6 +643,26 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <button class="btn sm" id="attGo" style="width:auto;padding:8px 14px;margin:0">اعرض</button>
         </div>
         <div id="attRep" style="margin-top:8px"></div>
+      </div>
+    </section>
+    <section id="v-tr" hidden>
+      <div class="card">
+        <h2>تحويل بين المخازن</h2>
+        <p class="hint">اختار من فرع لفرع، ضيف الأصناف والكميات، واحفظ. الكمية بتتخصم من المصدر على طول، وبتتضاف للوجهة لما تدوس «استلام».</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div style="flex:1;min-width:130px"><label for="trFrom">من</label><select id="trFrom" style="width:100%"></select></div>
+          <div style="flex:1;min-width:130px"><label for="trTo">إلى</label><select id="trTo" style="width:100%"></select></div>
+        </div>
+        <input id="trq" type="search" placeholder="امسح الباركود أو اكتب اسم/كود الصنف" style="margin-top:8px">
+        <div id="trRes" style="margin-top:6px"></div>
+        <div id="trLines" style="margin-top:8px"></div>
+        <input id="trNote" type="text" placeholder="ملاحظات (اختياري)" style="margin-top:6px">
+        <button class="btn nv sm" id="trSave" style="margin-top:8px">حفظ التحويل</button>
+        <p class="err" id="trErr" hidden></p>
+      </div>
+      <div class="card">
+        <h2>التحويلات</h2>
+        <div id="trHist"></div>
       </div>
     </section>
     <section id="v-users" hidden>
@@ -1221,12 +1242,13 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close","att","tr"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
   barFix();
   window.scrollTo(0,0);
+  if(v==="tr"){trLoadBranches();trDraw();trHist()}
   if(v==="att"){attLoadUsers();attToday();if(!$("attFrom").value){$("attFrom").value=today();$("attTo").value=today()}}
   if(v==="arch")loadArch();
   if(v==="rep")loadRep();
@@ -4642,6 +4664,126 @@ $("valGo").addEventListener("click",function(){
     box.innerHTML=h;
   }).catch(function(){b.disabled=false;b.textContent="احسب تقييم المخزون";box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
 });
+/* ===== التحويلات بين المخازن ===== */
+var TRB=[],TRL={},TRN={};
+function trErr(t){var e=$("trErr");if(!e)return;if(!t){e.hidden=true;return}e.textContent=t;e.hidden=false}
+function trLoadBranches(){
+  api({kind:"branches"}).then(function(d){
+    if(!d||!d.ok)return;
+    TRB=(d.branches||[]).filter(function(b){return b.active});
+    var f=$("trFrom"),t=$("trTo");
+    if(!f||!t)return;
+    var h='';for(var i=0;i<TRB.length;i++)h+='<option>'+esc(TRB[i].name)+'</option>';
+    f.innerHTML=h;t.innerHTML=h;
+    if(TRB.length>1)t.value=TRB[1].name;
+  }).catch(function(){});
+}
+function trFind(){
+  var q=($("trq").value||"").trim().toLowerCase();
+  var box=$("trRes");
+  if(!q){box.innerHTML="";return}
+  var out=[];
+  for(var i=0;i<S.items.length&&out.length<8;i++){var it=S.items[i];
+    var hay=(String(it.n||"")+" "+String(it.c||"")+" "+((it.bcs||[]).join(" "))).toLowerCase();
+    if(hay.indexOf(q)>=0)out.push(it);
+  }
+  if(!out.length){box.innerHTML='<div class="empty" style="padding:6px">مفيش صنف بالاسم أو الكود ده.</div>';return}
+  var h='';
+  for(var j=0;j<out.length;j++){var x=out[j];
+    h+='<div class="lrow" data-ta="'+esc(x.c)+'"><span class="lnm">'+esc(x.n)+'<small>'+esc(x.c)+' · رئيسي '+m(x.q)+(x.qb?(' · فرع '+m(x.qb)):'')+'</small></span>'
+     +'<button class="btn gh sm" style="width:auto;padding:6px 12px;margin:0">أضف</button></div>';
+  }
+  box.innerHTML=h;
+}
+function trAdd(code){
+  var it=itemByCode(code);if(!it)return;
+  if(!TRL[it.c])TRL[it.c]={c:it.c,n:it.n,q:1};
+  else TRL[it.c].q=Math.round((TRL[it.c].q+1)*100)/100;
+  trDraw();
+}
+function trDraw(){
+  var box=$("trLines");if(!box)return;
+  var keys=Object.keys(TRL);
+  if(!keys.length){box.innerHTML='<div class="empty" style="padding:6px">لسه مفيش أصناف في التحويل.</div>';return}
+  var h='';
+  for(var i=0;i<keys.length;i++){var r=TRL[keys[i]];
+    h+='<div class="lm-row" data-c="'+esc(r.c)+'" style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #eef1f6">'
+     +'<span style="flex:1;font-size:12.5px">'+esc(r.n)+'<br><small style="color:#5b6b86">'+esc(r.c)+'</small></span>'
+     +'<input class="trIn" type="number" min="0" step="1" value="'+r.q+'" style="width:70px;text-align:center;font-weight:800">'
+     +'<button class="dl" data-tx="1" style="width:26px">×</button></div>';
+  }
+  box.innerHTML=h;
+}
+function trSave(){
+  var from=$("trFrom").value,to=$("trTo").value;
+  if(!from||!to||from===to){trErr("اختار فرعين مختلفين");return}
+  var items=Object.keys(TRL).map(function(k){return {c:TRL[k].c,n:TRL[k].n,q:TRL[k].q}});
+  if(!items.length){trErr("ضيف أصناف الأول");return}
+  trErr("");
+  var b=$("trSave");b.disabled=true;b.textContent="بيحفظ…";
+  api({kind:"trsave",from:from,to:to,note:$("trNote").value.trim(),user:(S.user&&S.user.name)||"",items:items}).then(function(d){
+    b.disabled=false;b.textContent="حفظ التحويل";
+    if(!d||!d.ok){
+      var m2="مش قادر أحفظ التحويل";
+      if(d&&d.error==="stock")m2="الكمية في "+from+" مش كفاية — المتاح "+m(d.have);
+      else if(d&&d.error==="branch")m2="اختار فرعين مختلفين ومسمّيين";
+      trErr(m2);return;
+    }
+    note("اتعمل تحويل رقم "+d.no+" ("+d.count+" صنف) من "+from+" لـ "+to);
+    TRL={};trDraw();$("trRes").innerHTML="";$("trNote").value="";
+    loadItems();trHist();
+  }).catch(function(){b.disabled=false;b.textContent="حفظ التحويل";trErr("مش قادر أوصل للسيرفر")});
+}
+function trHist(){
+  var box=$("trHist");if(!box)return;
+  api({kind:"trlist"}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب التحويلات.</div>';return}
+    var r=d.transfers||[];
+    if(!r.length){box.innerHTML='<div class="empty">مفيش تحويلات لسه.</div>';return}
+    var h='<div style="overflow:auto"><table class="rt"><thead><tr><th>رقم</th><th>التاريخ</th><th>من</th><th>إلى</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    for(var i=0;i<r.length;i++){var x=r[i];
+      var col=x.status==='مستلم'?'#0f7a3d':(x.status==='مستلم جزئي'?'#a85b00':'#41506b');
+      h+='<tr><td class="sm">'+esc(x.no)+'</td><td class="sm">'+esc(x.day)+' '+esc(x.time)+'</td><td>'+esc(x.from)+'</td><td>'+esc(x.to)+'</td>'
+       +'<td style="font-size:11.5px;font-weight:800;color:'+col+'">'+esc(x.status)+'</td>'
+       +'<td style="white-space:nowrap">'
+       +(x.status!=='مستلم'?'<button class="btn sm nv" data-trv="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">استلام</button>':'')
+       +'<button class="btn sm gh" data-trd="'+esc(x.no)+'" style="display:inline-block;width:auto;margin:0 2px;padding:6px 9px">حذف</button></td></tr>';
+    }
+    h+='</tbody></table></div>';
+    box.innerHTML=h;
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function trRecv(no){
+  api({kind:"trget",no:no}).then(function(d){
+    if(!d||!d.ok)return alert("مش قادر أفتح التحويل");
+    var t=d.transfer,lines=[];
+    for(var i=0;i<(t.items||[]).length;i++){var L=t.items[i];if(L.q>L.got)lines.push({c:L.c,q:L.q-L.got})}
+    if(!lines.length)return note("التحويل ده مستلم بالكامل");
+    if(!confirm("استلام التحويل "+no+" ("+lines.length+" صنف) في "+t.to+"؟"))return;
+    api({kind:"trrecv",no:no,items:lines}).then(function(r){
+      if(!r||!r.ok)return alert("مش قادر أسجل الاستلام");
+      note("اتستلم التحويل "+no+" — الحالة: "+r.status);
+      loadItems();trHist();
+    }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+}
+function trDel(no){
+  if(!confirm("حذف التحويل "+no+"؟ الكميات هترجع للمصدر."))return;
+  api({kind:"trdel",no:no}).then(function(r){
+    if(r&&r.ok){note("اتمسح التحويل "+no+" والكميات رجعت للمصدر");loadItems();trHist()}
+    else alert("مش قادر أمسح التحويل");
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+}
+$("t-tr").addEventListener("click",function(){show("tr")});
+$("trq").addEventListener("input",trFind);
+$("trRes").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-ta]"):null;if(!b)return;trAdd(b.getAttribute("data-ta"));$("trq").value="";$("trRes").innerHTML=""});
+$("trLines").addEventListener("input",function(e){if(!e.target.classList||!e.target.classList.contains("trIn"))return;var row=e.target.closest(".lm-row"),c=row.getAttribute("data-c"),v=Number(e.target.value);if(TRL[c])TRL[c].q=isFinite(v)&&v>0?v:0});
+$("trLines").addEventListener("click",function(e){var x=e.target.closest?e.target.closest("[data-tx]"):null;if(!x)return;var row=x.closest(".lm-row"),c=row.getAttribute("data-c");delete TRL[c];trDraw()});
+$("trSave").addEventListener("click",trSave);
+$("trHist").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var v=b.getAttribute("data-trv"),d2=b.getAttribute("data-trd");
+  if(v)trRecv(v); else if(d2)trDel(d2);});
+
 /* ===== بدء ===== */
 (function init(){
   if(key()){
