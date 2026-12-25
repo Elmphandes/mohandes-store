@@ -964,10 +964,11 @@ function match(it,q){
 function card_(it){
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
   var im=u?'<div class="im"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" data-l="'+esc(L)+'"></div>':'<div class="im">'+esc(L)+'</div>';
+  var soon=it.st==="قريبًا";
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
-  return '<div class="ic'+(out?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
-    +'<div class="ft"><span class="pv'+(zero?" z":"")+'">'+(zero?"من غير سعر":m(pp)+" ج.م")+'</span>'+av+'</div></div>';
+  return '<div class="ic'+((out||soon)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
+    +'<div class="ft"><span class="pv'+(zero||soon?" z":"")+'">'+(soon?"السعر قريبًا":(zero?"من غير سعر":m(pp)+" ج.م"))+'</span>'+(soon?'<span class="av" style="color:#1d4ed8;font-weight:800">غير متوفر</span>':av)+'</div></div>';
 }
 function renderItems(){
   var q=($("q").value||"").trim(),h="",c=0,list=[];
@@ -1003,6 +1004,7 @@ function itemByCode(c){for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)=
 function addItem(code){
   var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
   if(!it)return;
+  if(it.st==="قريبًا"){note("«"+it.n+"» لسه ما نزلش — السعر قريبًا، ومتاح للحجز بعربون 100 جنيه");return}
   if(Number(it.q)<=0){
     if(!isMgr()){note("«"+it.n+"» نفذت الكمية — متاح للحجز بعربون بس");return}
     if(!confirm("«"+it.n+"» رصيده صفر. تبيع بالسالب؟"))return;
@@ -1203,6 +1205,7 @@ $("save").addEventListener("click",function(){
     for(var zz=0;zz<S.cart.length;zz++){
       var Lz=S.cart[zz];if(Lz.r)continue;
       var iz=itemByCode(Lz.c);if(!iz)continue;
+      if(iz.st==="قريبًا")bad.push(iz.n+" (لسه ما نزلش — السعر قريبًا)");
       var have=Number(iz.q)||0;
       if(lq(Lz)>have)bad.push(Lz.n+" (المتاح "+m(have)+")");
     }
