@@ -132,6 +132,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   body[data-view="users"] #v-sell,body[data-view="users"] #v-cart{display:none!important}
   body[data-view="po"] #v-sell,body[data-view="po"] #v-cart{display:none!important}
   body[data-view="cust"] #v-sell,body[data-view="cust"] #v-cart{display:none!important}
+  body[data-view="ord"] #v-sell,body[data-view="ord"] #v-cart{display:none!important}
   body[data-view="quo"] #v-sell,body[data-view="quo"] #v-cart{display:none!important}
   body[data-view="stock"] #v-sell,body[data-view="stock"] #v-cart{display:none!important}
   #bar{display:none!important}
@@ -303,6 +304,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-stock">المخزون</button>
     <button id="t-quo">العروض</button>
     <button id="t-cust">العملاء</button>
+    <button id="t-ord">طلبات العملاء</button>
     <button id="t-po">أوامر الشراء</button>
     <button id="t-users">المستخدمين</button>
     <button id="t-cnt">الجرد</button>
@@ -310,6 +312,11 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     <button id="t-close">التقفيلة</button>
   </div>
   <div class="wrap">
+
+    <section id="v-ord" hidden>
+      <div class="card"><h2>طلبات العملاء</h2><p class="hint">طلبات جاية من الموقع — دوس «حوّلها لفاتورة» تنزل الأصناف في الفاتورة.</p></div>
+      <div id="ordBody"><div class="card"><div class="empty">…</div></div></div>
+    </section>
 
     <section id="v-sell">
       <div class="pos">
@@ -1093,7 +1100,7 @@ window.addEventListener("resize",barFix);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
-  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","po","users","cnt","lbl","close"].forEach(function(n){
+  ["sell","cart","arch","rep","pur","sup","draw","book","stock","quo","cust","ord","po","users","cnt","lbl","close"].forEach(function(n){
     $("v-"+n).hidden=(n!==v);
     $("t-"+n).className=(n===v?"on":"");
   });
@@ -1104,6 +1111,7 @@ function show(v){
   if(v==="stock")loadStock();
   if(v==="quo")loadQuotes();
   if(v==="cust")loadCust();
+  if(v==="ord")loadOrders();
   if(v==="po")loadPo();
   if(v==="users"){loadUsers();loadBaks()} 
   if(v==="cnt")loadCnt();
@@ -1212,6 +1220,68 @@ function applyStock(map){
   if(ch){try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}renderItems()}
 }
 function isMgr(){var u=S.user||{};return u.name==="المدير"||u.role==="مدير"}
+function loadOrders(){
+  var b=$("ordBody"); if(!b)return;
+  b.innerHTML='<div class="card"><div class="empty">…</div></div>';
+  api({kind:"wolist"}).then(function(d){
+    if(!d||!d.ok){b.innerHTML='<div class="card"><div class="empty">مش قادر أجيب الطلبات.</div></div>';return}
+    var rows=d.rows||[];
+    if(!rows.length){b.innerHTML='<div class="card"><div class="empty">مفيش طلبات جديدة من الموقع.</div></div>';return}
+    var h="";
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];
+      var st=String(r["الحالة"]||"");
+      var done=/اتحولت|تم/i.test(st);
+      h+='<div class="card" style="padding:10px 12px'+(done?';opacity:.6':'')+'">'
+        +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'
+        +'<b style="font-size:14px">طلب '+esc(r["رقم"]||"")+' — '+esc(r["الاسم"]||"بدون اسم")+'</b>'
+        +'<span class="sm" style="color:#41506b">'+esc((r["التاريخ"]||"")+" "+(r["الوقت"]||""))+'</span></div>'
+        +'<div class="sm" style="margin:4px 0;direction:ltr;text-align:right">'+esc(r["الرقم"]||"")+'</div>'
+        +'<div style="font-size:12.5px;color:#41506b;margin:4px 0">'+esc(r["الأصناف"]||"")+'</div>'
+        +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'
+        +'<span style="font-weight:800">'+m(r["الإجمالي"]||0)+' ج.م · '+esc(r["الاستلام"]||"")+'</span>'
+        +(done?'<span class="sm" style="color:#1d7a3d;font-weight:800">اتحولت لفاتورة</span>'
+             :'<button class="btn sm" data-ord="'+esc(r["رقم"]||"")+'" data-row="'+esc(r["_row"]||"")+'" style="width:auto;margin:0;padding:7px 12px">حوّلها لفاتورة</button>')
+        +'</div></div>';
+    }
+    b.innerHTML=h;
+  }).catch(function(){b.innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر.</div></div>'});
+}
+function ordFind(code,name){
+  var i,c=String(code||"").trim(),nm=String(name||"").trim();
+  if(c)for(i=0;i<S.items.length;i++)if(String(S.items[i].c)===c)return S.items[i];
+  if(nm){
+    for(i=0;i<S.items.length;i++)if(String(S.items[i].n).trim()===nm)return S.items[i];
+    for(i=0;i<S.items.length;i++)if(String(S.items[i].n).indexOf(nm)>-1||nm.indexOf(String(S.items[i].n))>-1)return S.items[i];
+  }
+  return null;
+}
+function ordToInvoice(row,no){
+  api({kind:"wolist"}).then(function(d){
+    var r=null,rows=(d&&d.rows)||[];
+    for(var i=0;i<rows.length;i++)if(String(rows[i]["رقم"])===String(no)){r=rows[i];break}
+    if(!r){note("مش لاقي الطلب");return}
+    var parts=String(r["الأصناف"]||"").split(";"),add=0,miss=[];
+    for(var j=0;j<parts.length;j++){
+      var p=parts[j].trim(); if(!p)continue;
+      var mt=p.match(/^(.*?)×\s*([0-9.]+)\s*(.*)$/);
+      var code=mt?mt[1]:p, q=mt?(parseFloat(mt[2])||1):1, nm=mt?mt[3]:p;
+      var it=ordFind(code,nm);
+      if(!it){miss.push(nm||code);continue}
+      var ln=null;
+      for(var k=0;k<S.cart.length;k++)if(String(S.cart[k].c)===String(it.c)){ln=S.cart[k];break}
+      if(ln)ln.q=ln.q+q; else S.cart.push({c:it.c,n:it.n,g:it.g,s:priceOf(it),q:q,lv:LEVEL});
+      add++;
+    }
+    if(!add){alert("مفيش صنف من الطلب اتطابق مع الأصناف — راجعه يدوي.\n"+(miss.join(" · ")));return}
+    if(r["الاسم"]&&!$("cn").value)$("cn").value=r["الاسم"];
+    if(r["الرقم"]&&!$("cp").value)$("cp").value=r["الرقم"];
+    api({kind:"womark",row:r["_row"],status:"اتحولت لفاتورة"});
+    drawCart();show("sell");
+    note("اتحوّل الطلب "+no+" لفاتورة — راجع الأصناف والأسعار قبل الحفظ");
+    if(miss.length)alert("أصناف مش لاقيها: "+miss.join(" · "));
+  });
+}
 function itemByCode(c){for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(c))return S.items[i];return null}
 function addItem(code){
   var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
@@ -2580,6 +2650,8 @@ $("t-rep").addEventListener("click",function(){show("rep")});
 $("t-stock").addEventListener("click",function(){show("stock")});
 $("t-quo").addEventListener("click",function(){show("quo")});
 $("t-cust").addEventListener("click",function(){show("cust")});
+$("t-ord").addEventListener("click",function(){show("ord")});
+$("ordBody").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-ord]"):null;if(!b)return;if(!confirm("تحويل الطلب "+b.getAttribute("data-ord")+" لفاتورة؟"))return;ordToInvoice(b.getAttribute("data-row"),b.getAttribute("data-ord"))});
 $("t-po").addEventListener("click",function(){show("po")});
 $("t-users").addEventListener("click",function(){show("users")});
 $("t-cnt").addEventListener("click",function(){show("cnt");loadAdjHist()});
