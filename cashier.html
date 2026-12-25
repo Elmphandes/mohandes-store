@@ -305,6 +305,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
             <button id="pos-hold">تعليق</button>
             <button id="pos-ret">مرتجع</button>
             <button id="pos-last">طباعة آخر فاتورة</button>
+            <button id="pos-drawer" style="background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7">فتح الدرج</button>
           </div>
           <div class="posrow"><div class="srch"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود أو الباركود…" autocomplete="off"></div></div>
           <div class="lvlbar" id="lvlbar">
@@ -703,6 +704,24 @@ function holdClick(){
     drawCart();show("cart");note("رجعت الفاتورة المعلقة");
   }else note("مفيش فاتورة معلقة");
 }
+
+/* ===== فتح الدرج ===== */
+function openDrawer(){
+  var d=new Date();
+  var tm=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  var html='<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>فتح الدرج</title>'
+    +'<style>@page{margin:0}body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:10px;text-align:center}'
+    +'p{font-size:20px;font-weight:800;margin:8px 0}</style></head><body>'
+    +'<p>فتح الدرج</p><p>'+tm+'</p>'
+    +'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();setTimeout(function(){window.close()},400)},60)}</scr'+'ipt>'
+    +'</body></html>';
+  var w=window.open('','_blank','width=380,height=320');
+  if(!w){alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة لهذا الموقع وجرب تاني");return}
+  w.document.open();w.document.write(html);w.document.close();
+  note("اترسل أمر طباعة فتح الدرج — لازم «Open drawer after printing» يكون مفعّل في درايفر الإبسون");
+  logAct("فتح الدرج","");
+}
+
 /* ===== طباعة آخر فاتورة ===== */
 function lastPrint(){
   var b=$("pos-last");b.disabled=true;
@@ -2297,6 +2316,7 @@ $("pos-new").addEventListener("click",function(){
 });
 $("pos-hold").addEventListener("click",holdClick);
 $("pos-ret").addEventListener("click",function(){var b=document.querySelector('#itypes [data-it="ret"]');if(b)b.click();show("cart")});
+$("pos-drawer").addEventListener("click",openDrawer);
 $("pos-last").addEventListener("click",lastPrint);
 $("sgo").addEventListener("click",loadStock);
 $("lgo").addEventListener("click",loadLedger);
