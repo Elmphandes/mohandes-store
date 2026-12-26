@@ -7083,6 +7083,12 @@ body.compact .kpi{padding:6px 8px}
 </script>
 <script>
 var CBAL=0;
+var CBURL="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";
+function capi(b){
+  b.k=localStorage.getItem("mh-cash-key")||"";
+  try{var u=JSON.parse(localStorage.getItem("mh-cash-user")||"{}");if(u&&u.name){b.u=u.name;b.upin=sessionStorage.getItem("mh-upin")||""}}catch(e){}
+  return fetch(CBURL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b),credentials:"omit"}).then(function(r){return r.json()});
+}
 function cbalShow(){
   var ph=($("cbPhone").value||"").replace(/[^0-9]/g,"");
   var out=$("cbOut");
@@ -7138,7 +7144,7 @@ function cbalChip(){
 <script>
 function cmpLoad(){
   var b=document.getElementById('cmList');if(!b)return;
-  api({kind:'cmplist'}).then(function(d){
+  capi({kind:'cmplist'}).then(function(d){
     if(!d||!d.ok){b.innerHTML='<div class="empty">مش قادر أجيب الشكاوى.</div>';return}
     var rows=d.rows||[];
     if(!rows.length){b.innerHTML='<div class="empty" style="padding:8px">مفيش شكاوى مسجلة.</div>';return}
@@ -7152,7 +7158,7 @@ function cmpLoad(){
     b.querySelectorAll('[data-cmc]').forEach(function(bt){
       bt.addEventListener('click',function(){
         var row=this.getAttribute('data-cmc');
-        api({kind:'cmpclose',row:row}).then(function(x){ if(x&&x.ok){note('اتقفلت الشكوى');cmpLoad()} else alert('مش قادر أقفلها'); });
+        capi({kind:'cmpclose',row:row}).then(function(x){ if(x&&x.ok){note('اتقفلت الشكوى');cmpLoad()} else alert('مش قادر أقفلها'); });
       });
     });
   }).catch(function(){b.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
@@ -7164,7 +7170,7 @@ function cmpLoad(){
   if(s)s.addEventListener('click',function(){
     var txt=(document.getElementById('cmTxt').value||'').trim();
     if(!txt){alert('اكتب التفاصيل الأول');return}
-    api({kind:'cmpsave',name:document.getElementById('cmName').value.trim(),phone:document.getElementById('cmPhone').value.trim(),ty:document.getElementById('cmTy').value,txt:txt,user:(S.user&&S.user.name)||''}).then(function(d){
+    capi({kind:'cmpsave',name:document.getElementById('cmName').value.trim(),phone:document.getElementById('cmPhone').value.trim(),ty:document.getElementById('cmTy').value,txt:txt,user:(S.user&&S.user.name)||''}).then(function(d){
       if(d&&d.ok){note('اتسجلت');document.getElementById('cmTxt').value='';document.getElementById('cmName').value='';document.getElementById('cmPhone').value='';cmpLoad()}
       else alert('مش قادر أسجل');
     });
