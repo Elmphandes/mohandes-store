@@ -496,6 +496,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <input id="cn" type="text" maxlength="40" placeholder="اسم العميل">
         <label for="cp">تليفون العميل (اختياري)</label>
         <input id="cp" type="tel" maxlength="11" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx">
+        <div id="cbalBox" style="display:none;margin-top:6px;background:#eafaf0;border:1.5px solid #0f7a3d;border-radius:10px;padding:7px 9px;font-size:12.5px;font-weight:800;color:#0b5c2e"></div>
         <div id="bookNote" hidden style="margin-top:8px;background:#fff8e6;border:1.5px solid #f6ba28;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#7a4a00"></div>
         <label for="ccard">رقم كارت العميل (اختياري)</label>
         <input id="ccard" type="text" inputmode="numeric" dir="ltr" maxlength="20" placeholder="امسح الكارت أو اكتب رقمه">
@@ -939,6 +940,15 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
     </section>
 
     <section id="v-cust" hidden>
+      <div class="card">
+        <h2>رصيد العملاء</h2>
+        <p class="hint">فلوس سايبها معاك لعميل (باقي فكة أو دفعة مقدمة). بيتسجل كل إيداع وكل استخدام.</p>
+        <div class="prow">
+          <div><label for="cbPhone">تليفون العميل</label><input id="cbPhone" type="tel" maxlength="11" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"></div>
+          <div style="flex:0 0 auto;min-width:0"><button class="btn sm" id="cbGo" style="margin-top:0">اعرض الرصيد</button></div>
+        </div>
+        <div id="cbOut" style="margin-top:8px"></div>
+      </div>
       <div class="card">
         <h2>العملاء</h2>
         <label for="cscan" style="font-weight:800;font-size:13px">امسح باركود كارت العميل</label>
@@ -7049,6 +7059,60 @@ body.compact .kpi{padding:6px 8px}
   });
  }
  if(document.readyState!=='loading')setTimeout(mk,1100);else document.addEventListener('DOMContentLoaded',function(){setTimeout(mk,1100)});
+})();
+</script>
+<script>
+var CBAL=0;
+function cbalShow(){
+  var ph=($("cbPhone").value||"").replace(/[^0-9]/g,"");
+  var out=$("cbOut");
+  if(ph.length<8){out.innerHTML='<div class="empty">اكتب رقم التليفون كامل.</div>';return}
+  out.innerHTML='<div class="empty">…</div>';
+  api({kind:"cbal",phone:ph}).then(function(d){
+    if(!d||!d.ok){out.innerHTML='<div class="empty">مش قادر أجيب الرصيد.</div>';return}
+    CBAL=Number(d.balance)||0;
+    var h='<div style="background:'+(CBAL>0?'#eafaf0':'#f3f7ff')+';border:1.5px solid '+(CBAL>0?'#0f7a3d':'#d9e4fb')+';border-radius:10px;padding:8px 10px;font-weight:800">الرصيد: '+m(CBAL)+' ج.م</div>';
+    h+='<div class="quick" style="margin-top:8px"><button id="cbDep">إيداع مبلغ</button><button id="cbAdj">تعديل يدوي</button></div>';
+    if(d.rows&&d.rows.length){
+      h+='<div style="overflow:auto;max-height:34vh;margin-top:8px"><table class="rt"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th><th>المستخدم</th></tr></thead><tbody>';
+      for(var i=d.rows.length-1;i>=0;i--){var r=d.rows[i];h+='<tr><td class="sm">'+esc(r.d)+' '+esc(r.t)+'</td><td>'+esc(r.ty)+'</td><td>'+m(r.amt)+'</td><td>'+esc(r.note||'')+'</td><td style="font-size:11px">'+esc(r.user||'')+'</td></tr>';}
+      h+='</tbody></table></div>';
+    }else h+='<div class="empty" style="padding:6px">مفيش حركات على الرقم ده.</div>';
+    out.innerHTML=h;
+    $("cbDep").addEventListener("click",function(){
+      var v=prompt("المبلغ اللي هيتسجل للعميل (ج.م):");if(v==null)return;var amt=parseFloat(v);if(!(amt>0)){alert("مبلغ غلط");return}
+      var nt=prompt("ملاحظة (اختياري):")||"";
+      api({kind:"cbalsave",ty:"إيداع",phone:ph,name:"",amt:amt,note:nt,user:(S.user&&S.user.name)||""}).then(function(x){
+        if(x&&x.ok){note("اتسجل إيداع "+m(amt)+" ج.م");cbalShow()}else alert("مش قادر أسجل");
+      });
+    });
+    $("cbAdj").addEventListener("click",function(){
+      var v=prompt("الرصيد الصحيح للعميل (هيستبدل الرصيد الحالي):");if(v==null)return;var amt=parseFloat(v);if(!isFinite(amt)||amt<0){alert("مبلغ غلط");return}
+      api({kind:"cbalsave",ty:"تعديل",phone:ph,name:"",amt:amt,note:"تعديل يدوي",user:(S.user&&S.user.name)||""}).then(function(x){
+        if(x&&x.ok){note("اتعدل الرصيد لـ "+m(amt)+" ج.م");cbalShow()}else if(x&&x.error==="perm"){alert("مالكش صلاحية تعديل الرصيد")}else alert("مش قادر أعدل");
+      });
+    });
+  });
+}
+function cbalChip(){
+  var box=$("cbalBox");if(!box)return;
+  var ph=($("cp").value||"").replace(/[^0-9]/g,"");var nm=($("cn").value||"").trim();
+  if(ph.length<8&&nm.length<3){box.style.display="none";return}
+  api({kind:"cbal",phone:ph,name:nm}).then(function(d){
+    if(!d||!d.ok){box.style.display="none";return}
+    var b=Number(d.balance)||0;
+    if(b>0){box.style.display="block";box.innerHTML="عليه رصيد: "+m(b)+" ج.م — اتسجل من قبل. (تقدر تشوفه وتستخدمه من تاب العملاء)"}
+    else box.style.display="none";
+  });
+}
+
+(function(){
+ function hook(){
+  var g=document.getElementById('cbGo');if(g)g.addEventListener('click',cbalShow);
+  var cp=document.getElementById('cp');if(cp)cp.addEventListener('change',cbalChip);
+  var cn=document.getElementById('cn');if(cn)cn.addEventListener('change',cbalChip);
+ }
+ if(document.readyState!=='loading')setTimeout(hook,1500);else document.addEventListener('DOMContentLoaded',function(){setTimeout(hook,1500)});
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
