@@ -160,6 +160,11 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start;padding-bottom:40px;max-width:1180px}
   #v-sell{grid-column:1;grid-row:1;min-width:0}
   #v-cart{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  body[data-view="cart"] .wrap{grid-template-columns:minmax(0,1fr)!important}
+  body[data-view="cart"] #v-cart{grid-column:1/-1!important;position:static!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-wrap:wrap;gap:12px;align-items:flex-start;width:100%}
+  body[data-view="cart"] #v-cart>.card{flex:1 1 320px;min-width:0;margin-bottom:0}
+  body[data-view="cart"] #v-cart>.card:first-child{flex:1 1 100%}
+  body[data-view="cart"] #v-cart>.card:nth-child(2){flex:2 1 560px}
   #v-cart[hidden]{display:block!important}
   #v-arch{grid-column:1/-1;grid-row:1}
   body[data-view="arch"] #v-sell,body[data-view="arch"] #v-cart{display:none!important}
