@@ -161,12 +161,12 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .rc80 .rc-row{display:flex;justify-content:space-between;gap:4px;font-size:12px;font-weight:700;padding:1px 0}
 .rc80 .rc-big{display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:2px 0;margin:3px 0}
 .rc80 .rc-note{font-size:10px;text-align:center}
-.rc80 .rc-copy2{display:none;margin-top:6mm;border-top:2px dashed #000;padding-top:3mm}
+.rc80 .rc-copy2{display:none}
 @media print{
   #rcptH{display:block!important;width:80mm;margin:0}
   #rcpt,#rcpt2{display:none!important}
   .rc80{width:80mm}
-  body.twocopy .rc80 .rc-copy2{display:block}
+  body.twocopy .rc80 .rc-copy2{display:block;break-before:page;page-break-before:always;margin-top:0;padding-top:0;border-top:0}
   .rc80 table.rc-t td,.rc80 table.rc-t th{page-break-inside:avoid}
 }
 @media print{
@@ -2208,8 +2208,8 @@ function rcptHTML(v,label){
 function fillRcptH(v,label,two){
   var box=$("rcptH");if(!box)return;
   if(!v){box.innerHTML='';try{document.body.classList.remove("hasRcptH")}catch(e0){}return}
-  var h=rcptHTML(v,label);
-  if(two){h+='<div class="rc-copy2">'+rcptHTML(v,label||"نسخة المكتبة")+'</div>'}
+  var h=rcptHTML(v,label||(two?"نسخة العميل":""));
+  if(two){h+='<div class="rc-copy2">'+rcptHTML(v,"نسخة المكتبة")+'</div>'}
   box.innerHTML=h;try{document.body.classList.add("hasRcptH")}catch(e1){}
 }
 function drawRcpt(v){
