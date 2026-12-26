@@ -1472,7 +1472,27 @@ function openPay(){
   PM={mode:"cash",paid:0,card:0,useCb:0,usePt:Number(PREF_PTS)||0};PREF_PTS=0;
   drawPay();$("payMdl").hidden=false;
   try{var _ph=($("cp").value||"").replace(/[^0-9]/g,"");var _nm=($("cn").value||"").trim();
-  if(_ph.length>=8||_nm.length>=3){capi({kind:"cbal",phone:_ph,name:_nm}).then(function(d){var b=(d&&d.ok)?(Number(d.balance)||0):0;CBAL_CUR=b;CBAL_PH=_ph;if(b>0&&!$("payMdl").hidden)drawPay()}).catch(function(){})}}catch(e){}
+  if(_ph.length>=8||_nm.length>=3){
+    var _key=_ph||_nm;
+    var _p1=capi({kind:"cbal",phone:_ph,name:_nm}).then(function(d){CBAL_CUR=(d&&d.ok)?(Number(d.balance)||0):0;CBAL_PH=_ph}).catch(function(){});
+    var _p2=capi({kind:"custget",key:_key}).then(function(c){PT_CUR=(c&&c.ok&&c.customer)?(Number(c.customer.points)||0):0;PT_PH=_ph}).catch(function(){});
+    Promise.all([_p1,_p2]).then(function(){if(!$("payMdl").hidden)drawPay()});
+  }}catch(e){}
+  if(!window.__ptHook){
+    window.__ptHook=1;
+    var _cpEl=$("cp"),_cnEl=$("cn");
+    function _ptSync(){var ph=($("cp").value||"").replace(/[^0-9]/g,"");var nm=($("cn").value||"").trim();if(ph.length<8&&nm.length<3){CBAL_CUR=0;PT_CUR=0;var bx=$("cbalBox");if(bx)bx.style.display="none";return}
+      var k=ph||nm;
+      capi({kind:"cbal",phone:ph,name:nm}).then(function(d){CBAL_CUR=(d&&d.ok)?(Number(d.balance)||0):0;return capi({kind:"custget",key:k}).then(function(c){PT_CUR=(c&&c.ok&&c.customer)?(Number(c.customer.points)||0):0}).catch(function(){PT_CUR=0})}).then(function(){
+        var bx=$("cbalBox");if(!bx)return;
+        var b=CBAL_CUR,p=PT_CUR;
+        if(b>0||p>0){bx.style.display="block";bx.innerHTML=(b>0?("رصيد: <b>"+m(b)+" ج.م</b>"):"")+(b>0&&p>0?" • ":"")+(p>0?("نقاط: <b>"+m(p)+"</b> (خصم "+m(p)+" ج.م)"):"")+'<div style="font-size:11px;font-weight:700;margin-top:3px">الاتنين بيتخصموا من الفاتورة وقت الدفع.</div>'}
+        else bx.style.display="none";
+      }).catch(function(){});
+    }
+    if(_cpEl)_cpEl.addEventListener("change",_ptSync);
+    if(_cnEl)_cnEl.addEventListener("change",_ptSync);
+  }
 }
 function payDue(){return Math.round((Number(S.lastTotal)||0)*100)/100}
 function payCalc(){
