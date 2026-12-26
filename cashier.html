@@ -17,7 +17,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-s
 .hd .lg span{color:#f6ba28}
 .hd .sp{flex:1}
 .hd .lk{border:1.5px solid #3c5590;background:transparent;color:#dbe6ff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.tabs{display:flex;gap:6px;background:#fff;padding:8px 10px;box-shadow:0 2px 8px rgba(11,31,77,.07);position:sticky;top:0;z-index:15}
+.tabs{display:flex;gap:6px;background:#fff;padding:8px 10px;box-shadow:0 2px 8px rgba(11,31,77,.07);position:sticky;top:var(--hdh,0px);z-index:15}
 .tabs button{flex:1;border:1.5px solid #cfdaf1;background:#f7f9ff;color:#0b1f4d;border-radius:12px;padding:9px 6px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .tabs button.on{background:#0b1f4d;color:#fff;border-color:#0b1f4d}
 .tabs button .cnt{background:#f6ba28;color:#0b1f4d;border-radius:999px;padding:0 6px;font-size:12px;margin-inline-start:4px}
@@ -185,6 +185,28 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 .supc .pbox label{margin-top:6px}
 .supc .payrow{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-bottom:1px solid #eef2fa;padding:5px 0}
 .supc .payrow b{font-weight:800}
+
+/* ===== زووم عالي أو شاشة صغيرة: هيدر مضغوط والتابات تحتيه مش فوقه ===== */
+@media (max-width:1100px),(max-height:600px){
+  .hd{padding:6px 8px;gap:6px}
+  .hd .lg{font-size:14.5px}
+  .hd .lk{padding:4px 9px;font-size:11.5px}
+  #kbar{display:none!important}
+  .tabsSc>button{padding:7px 11px!important;font-size:12px!important}
+  .tMore{padding:7px 11px;font-size:12px}
+  .tArrow{width:26px;height:32px}
+  .wrap{padding:8px 8px 110px}
+  .bar{padding:7px 9px;gap:7px}
+  .bar .vv{font-size:15px}
+  .bar button{padding:9px 12px;font-size:13px}
+}
+@media (max-height:480px){
+  .hd{padding:4px 6px}
+  .hd .lg{font-size:13px}
+  .hd .lk{padding:3px 8px;font-size:11px}
+  .tabsSc>button{padding:6px 9px!important;font-size:11.5px!important}
+  .wrap{padding:6px 6px 96px}
+}
 @media(max-width:620px){.supc .srows{grid-template-columns:1fr 1fr 1fr}}
 
 /* ===== POS ===== */
@@ -3371,6 +3393,8 @@ function refreshDashNow(){
 /* ===== دفتر الخزينة ===== */
 var LED=null,LF="all";
 function loadLedger(){
+  if(!$("lfrom").value)$("lfrom").value=monthStart();
+  if(!$("lto").value)$("lto").value=today();
   var from=$("lfrom").value||"",to=$("lto").value||"";
   $("lbody").innerHTML='<div class="empty">…</div>';
   api({kind:"ledger",from:from,to:to}).then(function(d){
@@ -4546,8 +4570,8 @@ function clBucket(pays){
   return out;
 }
 function loadClose(){
-  var day=$("clday").value;
-  if(!day)return;
+  var day=$("clday").value||today();
+  $("clday").value=day;
   $("closeBody").innerHTML='<div class="card"><div class="empty">…</div></div>';
   $("closeFoot").hidden=true;
   api({kind:"drawer",day:day}).then(function(d){
@@ -4832,6 +4856,15 @@ setInterval(function(){flushQ()},20000);
 window.addEventListener("online",function(){setTimeout(flushQ,400)});
 
 
+/* ===== ارتفاع الهيدر للتابات اللاصقة ===== */
+(function hdHeight(){
+  function set(){var hd=document.querySelector('.hd');if(!hd)return;document.documentElement.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px')}
+  set();
+  window.addEventListener('resize',set);
+  window.addEventListener('orientationchange',set);
+  if(window.visualViewport){try{window.visualViewport.addEventListener('resize',set)}catch(e){}}
+  setTimeout(set,300);setTimeout(set,1200);
+})();
 /* ===== شريط تابات: سحب + عجلة + المزيد ===== */
 (function tabsBar(){
   var bar=document.querySelector('.tabs'); if(!bar) return;
