@@ -2173,15 +2173,16 @@ function rcptBKHTML(v,label){
   h+='<div class="rc-r">'+esc(v.day)+' &nbsp; '+esc(v.time)+'</div>';
   if(v.customer)h+='<div class="rc-r">العميل: '+esc(v.customer)+(v.phone?' — '+esc(v.phone):'')+'</div>';
   h+='<div class="rc-dash"></div>';
+  var internal=/المكتبة/.test(String(label||''));
   var its=v.items||[],n=0,un=0;
   h+='<table class="rc-t"><thead><tr><th>الصنف</th><th>كمية</th></tr></thead><tbody>';
   for(var i=0;i<its.length;i++){
     var it=its[i];n++;
     if(!it.c)un++;
-    h+='<tr><td>'+esc(it.n)+(it.c?'':' <span class="rc-code">(مش مربوط)</span>')+'</td><td>'+it.q+'</td></tr>';
+    h+='<tr><td>'+esc(it.n)+((internal&&!it.c)?' <span class="rc-code">(مش مربوط)</span>':'')+'</td><td>'+it.q+'</td></tr>';
   }
   h+='</tbody></table><div class="rc-dash"></div>';
-  h+='<div class="rc-r" style="font-size:11px">'+n+' '+bword(n)+(un>0?(' — '+un+' منهم مش مربوطة'):' — كلهم مربوطين')+'</div>';
+  if(internal)h+='<div class="rc-r" style="font-size:11px">'+n+' '+bword(n)+(un>0?(' — '+un+' منهم مش مربوطة'):' — كلهم مربوطين')+'</div>';
   if(v.dep>0){
     h+='<div class="rc-row"><span>عربون محصّل</span><span>'+m(v.dep)+' ج.م</span></div>';
     if(Number(v.depAgreed||0)>Number(v.dep))h+='<div class="rc-row"><span>الباقي من العربون المتفق</span><span>'+m(Number(v.depAgreed)-Number(v.dep))+' ج.م</span></div>';
