@@ -2206,10 +2206,10 @@ function rcptHTML(v,label){
 }
 function fillRcptH(v,label,two){
   var box=$("rcptH");if(!box)return;
-  if(!v){box.innerHTML='';return}
+  if(!v){box.innerHTML='';try{document.body.classList.remove("hasRcptH")}catch(e0){}return}
   var h=rcptHTML(v,label);
   if(two){h+='<div class="rc-copy2">'+rcptHTML(v,label||"نسخة المكتبة")+'</div>'}
-  box.innerHTML=h;
+  box.innerHTML=h;try{document.body.classList.add("hasRcptH")}catch(e1){}
 }
 function drawRcpt(v){
   if(!QROK){setTimeout(function(){drawRcpt(v)},100);return}
@@ -6418,5 +6418,6 @@ document.addEventListener("click",function(e){
 })();
 })();
 </script>
+<style>@media print{body.hasRcptH #rcpt,body.hasRcptH #rcpt2{display:none!important}body.drawmode #rcptH{display:none!important}}</style>
 </body>
 </html>
