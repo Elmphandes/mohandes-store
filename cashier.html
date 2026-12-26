@@ -1103,8 +1103,11 @@ function setKey(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeIt
 var APICACHE={},CACHE_ONLY=false,CACHE_KEY="mh-api-cache-v2",SPINT=0;
 var READKINDS={items:1,list:1,report:1,supledger:1,ledger:1,custlist:1,ordlist:1,wolist:1,plist:1,blist:1,ulist:1,servlist:1,explist:1,offerlist:1,bundlelist:1,booklist:1,drawer:1,closelist:1,countlist:1,attlist:1,trlist:1,qlist:1,polist:1,billlist:1,rlist:1,giftrep:1,stockrep:1,adjlist:1,shifts:1,branches:1,dues:1,reclist:1,photoget:1,loglist:1,baklist:1};
 function cLoad(){if(APICACHE&&APICACHE.__r)return APICACHE;try{APICACHE=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}")||{}}catch(e){APICACHE={}}APICACHE.__r=1;return APICACHE}
-var CSAVE=0;
-function cSave(force){var t=Date.now();if(!force&&t-CSAVE<2500)return;CSAVE=t;try{var o={};for(var k in APICACHE){if(k==="__r")continue;o[k]=APICACHE[k]}localStorage.setItem(CACHE_KEY,JSON.stringify(o))}catch(e){}}
+var CSAVET=0;
+function cWrite(){try{var o={};for(var k in APICACHE){if(k==="__r")continue;o[k]=APICACHE[k]}localStorage.setItem(CACHE_KEY,JSON.stringify(o))}catch(e){}}
+function cSave(force){if(force){clearTimeout(CSAVET);cWrite();return}clearTimeout(CSAVET);CSAVET=setTimeout(cWrite,700)}
+window.addEventListener("pagehide",function(){cSave(true)});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")cSave(true)});
 function ckOf(b){var o={};for(var k in b){if(k==="k")continue;o[k]=b[k]}var s=JSON.stringify(o),h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return b.kind+"#"+s.length+"#"+h}
 function api(body){
   body.k=key();
@@ -4856,6 +4859,26 @@ setInterval(function(){flushQ()},20000);
 window.addEventListener("online",function(){setTimeout(flushQ,400)});
 
 
+/* ===== تسخين كاش التابات البطيئة ===== */
+(function prefetch(){
+  function go(){
+    if(!navigator.onLine)return;
+    var d=today(),q=[
+      function(){return api({kind:"drawer",day:d})},
+      function(){return api({kind:"ledger",from:monthStart(),to:d})},
+      function(){return api({kind:"countlist"})},
+      function(){return api({kind:"closelist"})}
+    ],i=0;
+    function next(){
+      if(i>=q.length)return;
+      var f=q[i++];
+      try{var p=f();if(p&&p.catch)p.catch(function(){})}catch(e){}
+      setTimeout(next,1800);
+    }
+    next();
+  }
+  setTimeout(go,5000);
+})();
 /* ===== ارتفاع الهيدر للتابات اللاصقة ===== */
 (function hdHeight(){
   function set(){var hd=document.querySelector('.hd');if(!hd)return;document.documentElement.style.setProperty('--hdh',Math.round(hd.getBoundingClientRect().height)+'px')}
