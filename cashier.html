@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<script>(function(){try{var V="2026-12-26-1";var u=new URL(location.href);if(u.searchParams.get("v")!==V){u.searchParams.set("v",V);location.replace(u.toString());}}catch(e){}})();</script>
 <title>كاشير مكتبة المهندس</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b1f4d">
@@ -288,7 +291,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
 <div id="app" hidden>
   <div class="hd">
-    <div class="lg">مكتبة <span>المهندس</span> — كاشير</div>
+    <div class="lg">مكتبة <span>المهندس</span> — كاشير <span id="verBadge" style="font-size:10.5px;font-weight:600;opacity:.65;margin-inline-start:6px">v2026-12-26-1</span></div>
     <div class="sp"></div>
     <a class="lk" href="index.html" style="text-decoration:none">المتجر</a>
     <button class="lk" id="kbBook" title="حجز جديد (F10)" style="background:#f5b301;color:#0b1f4d;border-radius:8px;font-weight:800">+ حجز جديد</button>
@@ -5875,6 +5878,18 @@ function newBooking(){
     note("مفيش فاتورة للطباعة");
   });
 })();
+/* ===== شبكة أمان للتابات + إصدار ===== */
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest(".tabs button[id^='t-']"):null;
+  if(!b)return;
+  var name=String(b.id).slice(2);
+  try{if(typeof show==="function")show(name)}catch(err){}
+  try{
+    if(name==="cnt"&&typeof loadAdjHist==="function")loadAdjHist();
+    if(name==="ord"&&typeof loadOrders==="function")loadOrders();
+    if(name==="book"&&typeof loadBooks==="function")loadBooks();
+  }catch(err2){}
+},true);
 /* ===== بدء ===== */
 
 
