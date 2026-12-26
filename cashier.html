@@ -3881,7 +3881,7 @@ function loadLedger(){
   if(!$("lto").value)$("lto").value=today();
   var from=$("lfrom").value||"",to=$("lto").value||"";
   $("lbody").innerHTML='<div class="empty">…</div>';
-  api({kind:"ledger",from:from,to:to}).then(function(d){
+  api({kind:"ledgerstmt",from:from,to:to}).then(function(d){
     if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("lbody").innerHTML='<div class="empty">مش قادر أجيب دفتر الخزينة.</div>';return}
     LED=d;renderLedger();
   }).catch(function(){$("lbody").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
@@ -3895,9 +3895,9 @@ function ledRows(){
 function renderLedger(){
   if(!LED)return;
   var rows=ledRows(),inn=0,out=0;
-  for(var i=0;i<rows.length;i++){inn+=rows[i].inn;out+=rows[i].out}
+  for(var i=0;i<rows.length;i++){inn+=(Number(rows[i].inn)||0);out+=(Number(rows[i].out)||0)}
   $("lsum").innerHTML='<div class="kpis">'
-   +'<div class="kpi"><div class="kl">رصيد أول المدة</div><div class="kv">'+m(LED.open)+' ج.م</div></div>'
+   +'<div class="kpi"><div class="kl">رصيد أول المدة</div><div class="kv">'+m(Number(LED.open)||0)+' ج.م</div></div>'
    +'<div class="kpi"><div class="kl">إجمالي الوارد</div><div class="kv">'+m(inn)+' ج.م</div></div>'
    +'<div class="kpi"><div class="kl">إجمالي الصادر</div><div class="kv">'+m(out)+' ج.م</div></div>'
    +'<div class="kpi"><div class="kl">صافي الحركة</div><div class="kv">'+m(inn-out)+' ج.م</div></div>'
@@ -5346,7 +5346,7 @@ window.addEventListener("online",function(){setTimeout(flushQ,400)});
     if(!navigator.onLine)return;
     var d=today(),q=[
       function(){return api({kind:"drawer",day:d})},
-      function(){return api({kind:"ledger",from:monthStart(),to:d})},
+      function(){return api({kind:"ledgerstmt",from:monthStart(),to:d})},
       function(){return api({kind:"countlist"})},
       function(){return api({kind:"closelist"})}
     ],i=0;
