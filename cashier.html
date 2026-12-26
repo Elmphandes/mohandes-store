@@ -956,6 +956,20 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div id="cbOut" style="margin-top:8px"></div>
       </div>
       <div class="card">
+        <h2>الشكاوى والمقترحات</h2>
+        <p class="hint">سجّل شكوى أو اقتراح من عميل. تفضل مفتوحة لحد ما تقفلها.</p>
+        <div class="prow">
+          <div><label for="cmName">اسم العميل</label><input id="cmName" type="text" maxlength="40" placeholder="اسم العميل"></div>
+          <div><label for="cmPhone">التليفون</label><input id="cmPhone" type="tel" maxlength="11" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="prow">
+          <div><label for="cmTy">النوع</label><select id="cmTy"><option value="شكوى">شكوى</option><option value="اقتراح">اقتراح</option><option value="استفسار">استفسار</option></select></div>
+          <div><label for="cmTxt">التفاصيل</label><input id="cmTxt" type="text" maxlength="200" placeholder="اكتب الشكوى أو الاقتراح"></div>
+        </div>
+        <button class="btn nv sm" id="cmSave">تسجيل</button>
+        <div id="cmList" style="margin-top:8px"><div class="empty">…</div></div>
+      </div>
+      <div class="card">
         <h2>العملاء</h2>
         <label for="cscan" style="font-weight:800;font-size:13px">امسح باركود كارت العميل</label>
         <div style="display:flex;gap:6px">
@@ -7119,6 +7133,46 @@ function cbalChip(){
   var cn=document.getElementById('cn');if(cn)cn.addEventListener('change',cbalChip);
  }
  if(document.readyState!=='loading')setTimeout(hook,1500);else document.addEventListener('DOMContentLoaded',function(){setTimeout(hook,1500)});
+})();
+</script>
+<script>
+function cmpLoad(){
+  var b=document.getElementById('cmList');if(!b)return;
+  api({kind:'cmplist'}).then(function(d){
+    if(!d||!d.ok){b.innerHTML='<div class="empty">مش قادر أجيب الشكاوى.</div>';return}
+    var rows=d.rows||[];
+    if(!rows.length){b.innerHTML='<div class="empty" style="padding:8px">مفيش شكاوى مسجلة.</div>';return}
+    var h='<div style="overflow:auto;max-height:40vh"><table class="rt"><thead><tr><th>التاريخ</th><th>العميل</th><th>النوع</th><th>التفاصيل</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];
+      h+='<tr><td class="sm">'+esc(r.d)+' '+esc(r.t)+'</td><td style="font-size:11.5px">'+esc(r.name||'')+(r.phone?('<br>'+esc(r.phone)):'')+'</td><td style="font-size:11.5px">'+esc(r.ty)+'</td><td style="font-size:11.5px">'+esc(r.txt)+'</td><td style="font-size:11.5px;font-weight:800;color:'+(r.st==='مقفولة'?'#0f7a3d':'#c2265a')+'">'+esc(r.st)+'</td><td>'+(r.st==='مقفولة'?'':'<button class="btn sm gh" data-cmc="'+r.row+'" style="width:auto;margin:0;padding:5px 9px">اقفل</button>')+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+    b.innerHTML=h;
+    b.querySelectorAll('[data-cmc]').forEach(function(bt){
+      bt.addEventListener('click',function(){
+        var row=this.getAttribute('data-cmc');
+        api({kind:'cmpclose',row:row}).then(function(x){ if(x&&x.ok){note('اتقفلت الشكوى');cmpLoad()} else alert('مش قادر أقفلها'); });
+      });
+    });
+  }).catch(function(){b.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+
+(function(){
+ function hk(){
+  var s=document.getElementById('cmSave');
+  if(s)s.addEventListener('click',function(){
+    var txt=(document.getElementById('cmTxt').value||'').trim();
+    if(!txt){alert('اكتب التفاصيل الأول');return}
+    api({kind:'cmpsave',name:document.getElementById('cmName').value.trim(),phone:document.getElementById('cmPhone').value.trim(),ty:document.getElementById('cmTy').value,txt:txt,user:(S.user&&S.user.name)||''}).then(function(d){
+      if(d&&d.ok){note('اتسجلت');document.getElementById('cmTxt').value='';document.getElementById('cmName').value='';document.getElementById('cmPhone').value='';cmpLoad()}
+      else alert('مش قادر أسجل');
+    });
+  });
+  var t=document.getElementById('t-cust');
+  if(t)t.addEventListener('click',function(){setTimeout(cmpLoad,700)});
+ }
+ if(document.readyState!=='loading')setTimeout(hk,1600);else document.addEventListener('DOMContentLoaded',function(){setTimeout(hk,1600)});
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
