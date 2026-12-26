@@ -2864,7 +2864,7 @@ function loadBooks(){
         +'<div class="sbtns"><select data-bpay="'+esc(b.no)+'" style="max-width:150px"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
         +'<button class="btn nv sm" data-bdlv="'+esc(b.no)+'">تم التسليم</button>'
         +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button>'
-        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'" data-paym="'+payM+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')+'<button class="btn gh sm" data-bsetdep="'+esc(b.no)+'" data-def="'+Number(b.deposit||0)+'">تعديل قيمة العربون</button>'+'<button class="btn gh sm" data-brcpt="'+esc(b.no)+'">طباعة إيصال الحجز</button>' 
+        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'" data-paym="'+payM+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')+'<button class="btn gh sm" data-bsetdep="'+esc(b.no)+'" data-def="'+Number(b.deposit||0)+'">تعديل قيمة العربون</button>'+'<button class="btn gh sm" data-brcpt="'+esc(b.no)+'">طباعة إيصال الحجز</button>'+'<button class="btn sm" data-bdn="'+esc(b.no)+'">إذن تسليم</button>' 
         +'</div>'
         +'<div data-depf="'+esc(b.no)+'" hidden style="margin-top:8px;border:1.5px dashed #cfdaf1;border-radius:10px;padding:8px;background:#f8fbff">'
         +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
@@ -2880,6 +2880,89 @@ function loadBooks(){
     $("blist").innerHTML=h;
   }).catch(function(){$("blist").innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
 }
+function dnHTML(n,bk){
+  var h='<div class="rc80">';
+  h+='<div class="rc-h1">'+esc(SHOP)+'</div>';
+  h+='<div class="rc-c">العبور — ت: 01154322664</div>';
+  h+='<div class="rc-c">واتساب: 01122273609</div>';
+  h+='<div class="rc-dash"></div>';
+  h+='<div class="rc-h2">إذن تسليم</div>';
+  h+='<div class="rc-r"><b>إذن رقم: '+esc(n.no)+'</b></div>';
+  h+='<div class="rc-r">'+esc(n.day)+' &nbsp; '+esc(n.time)+'</div>';
+  if(n.booking)h+='<div class="rc-r">طلبية رقم: '+esc(n.booking)+'</div>';
+  if(bk&&bk.customer)h+='<div class="rc-r">العميل: '+esc(bk.customer)+(bk.phone?' — '+esc(bk.phone):'')+'</div>';
+  h+='<div class="rc-dash"></div>';
+  h+='<table class="rc-t"><thead><tr><th>الصنف</th><th>كمية</th><th>إجمالي</th></tr></thead><tbody>';
+  for(var i=0;i<n.items.length;i++){
+    var it=n.items[i],lt=(it.t!=null?it.t:Math.round(it.q*it.s*100)/100);
+    h+='<tr><td>'+esc(it.n)+'<div class="rc-code">'+esc(it.c||'—')+(it.s>0?' × '+m(it.s):'')+'</div></td><td>'+it.q+'</td><td>'+(it.s>0?m(lt):'—')+'</td></tr>';
+  }
+  h+='</tbody></table><div class="rc-dash"></div>';
+  h+='<div class="rc-big"><span>إجمالي الإذن</span><span>'+m(n.total)+' ج.م</span></div>';
+  h+='<div class="rc-c sm">الإذن ده مش فاتورة — الفاتورة بتتصدر عند إقفال الطلبية</div>';
+  h+='<div class="rc-dash"></div><div class="rc-c sm">توقيع العميل: ..............................</div>';
+  var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:22mm;height:22mm;display:block;margin:1mm auto">';
+  h+=barSVG_(n.no);
+  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='</div>';
+  return h;
+}
+function dnOpen(no){
+  var bk=null,all=BKS||[];
+  for(var i=0;i<all.length;i++)if(String(all[i].no)===String(no)){bk=all[i];break}
+  if(!bk){note('مش لاقي الطلبية');return}
+  var items=bk.items||[];
+  if(!items.length){note('مفيش بنود في الطلبية');return}
+  var rows='';
+  for(var j=0;j<items.length;j++){
+    var it=items[j];
+    rows+='<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed #cfdaf1">'
+      +'<div style="flex:1;font-size:12.5px;font-weight:700">'+esc(it.n)+(it.c?'':' <span style="color:#8a5a00">(يدوي)</span>')
+      +'<div class="hint" style="margin:0">'+esc(it.c||'—')+(it.s>0?' × '+m(it.s):'')+'</div></div>'
+      +'<input data-dnq="'+j+'" type="number" min="0" max="'+it.q+'" step="1" value="'+it.q+'" style="max-width:80px">'
+      +'<span class="hint" style="margin:0">من '+it.q+'</span></div>';
+  }
+  var old=document.getElementById('dnMdl');if(old)old.remove();
+  var box=document.createElement('div');box.className='mdl';box.id='dnMdl';
+  box.innerHTML='<div class="in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>إذن تسليم — طلبية #'+esc(no)+'</b><button class="btn gh sm" id="dnX" style="width:auto;margin:0">إغلاق</button></div>'
+    +'<div class="hint">حدد الكميات اللي بتتسلّم في الشحنة دي. المخزون مش بيتخصم هنا — بيتخصم مرة واحدة عند «تم التسليم».</div>'
+    +'<div style="max-height:46vh;overflow:auto;margin:8px 0">'+rows+'</div>'
+    +'<div id="dnPrev" class="hint"></div>'
+    +'<div class="sbtns"><button class="btn nv sm" id="dnSave">حفظ وطباعة الإذن</button></div></div>';
+  document.body.appendChild(box);
+  box.onclick=function(e){if(e.target===box)box.remove()};
+  document.getElementById('dnX').onclick=function(){box.remove()};
+  api({kind:'dnlist',no:String(no)}).then(function(d){
+    var p=document.getElementById('dnPrev');if(!p)return;
+    var ns=(d&&d.notes)||[];
+    p.innerHTML=ns.length?('إذون سابقة: '+ns.map(function(x){return '#'+x.no+' ('+m(x.total)+' ج.م)'}).join(' — ')):'مفيش إذون تسليم سابقة للطلبية دي.';
+  }).catch(function(){});
+  document.getElementById('dnSave').onclick=function(){
+    var b=document.getElementById('dnSave');b.disabled=true;b.textContent='بيحفظ…';
+    var its=[];
+    for(var k=0;k<items.length;k++){
+      var inp=box.querySelector('[data-dnq="'+k+'"]');
+      var q=Number((inp&&inp.value)||0);
+      if(q>0)its.push({c:items[k].c||'',n:items[k].n,q:q,s:Number(items[k].s||0)});
+    }
+    if(!its.length){b.disabled=false;b.textContent='حفظ وطباعة الإذن';note('اختار كمية واحدة على الأقل');return}
+    api({kind:'dnsave',booking:String(no),items:its}).then(function(r){
+      b.disabled=false;b.textContent='حفظ وطباعة الإذن';
+      if(!r||!r.ok){note('مش قادر أحفظ الإذن');return}
+      box.remove();
+      var n=r.note;
+      $("rcptH").innerHTML=dnHTML(n,bk);
+      document.body.classList.add('hasRcptH');
+      note('إذن تسليم #'+n.no+' اتحفظ');
+      setTimeout(function(){window.print()},200);
+    }).catch(function(){b.disabled=false;b.textContent='حفظ وطباعة الإذن';note('مش قادر أوصل للسيرفر')});
+  };
+}
+$("blist").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-bdn]"):null;
+  if(!b)return;
+  dnOpen(b.getAttribute("data-bdn"));
+});
 $("blist").addEventListener("click",function(e){
   var dlv=e.target.closest?e.target.closest("[data-bdlv]"):null;
   if(dlv){
