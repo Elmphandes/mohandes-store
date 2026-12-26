@@ -2183,16 +2183,35 @@ function waBody(inv){
   t+="\nمكتبة المهندس — شكرًا لتعاملكم معنا";
   return t;
 }
+function waOpen(ph,text){
+  var n=waNum(ph)||String(ph||"").replace(/[^0-9]/g,"");
+  if(!n){alert("مفيش رقم تليفون");return false}
+  var enc=encodeURIComponent(String(text||""));
+  var app="whatsapp://send?phone="+n+"&text="+enc;
+  var web="https://wa.me/"+n+"?text="+enc;
+  var CHILD = "<!doctype html><html dir=\"rtl\"><head><meta charset=\"utf-8\"><title>واتساب</title></head><body style=\"font:800 16px Tahoma,Arial;padding:28px;text-align:center;background:#f7f9ff;color:#0b1f4d\"><div id=\"st\">بيفتح واتساب…</div><div style=\"font-weight:600;font-size:13px;color:#5b6b86;margin-top:10px\">لو مافتحش لوحده، اضغط الرابط اللي تحت</div><div style=\"margin-top:14px\"><a id=\"lnk\" href=\"#\">افتح واتساب</a></div><script>(function(){var A=window.__WA_APP,W=window.__WA_WEB;var hid=false;document.addEventListener(\"visibilitychange\",function(){if(document.hidden)hid=true});window.addEventListener(\"blur\",function(){hid=true});var l=document.getElementById(\"lnk\");if(l)l.href=W;setTimeout(function(){if(!hid&&!document.hidden){try{location.href=W}catch(e){}}},1600);try{location.href=A}catch(e){try{location.href=W}catch(e2){}}})();<\\/script></body></html>";
+  var w=null;
+  try{ w=window.open("about:blank","_blank") }catch(e){ w=null }
+  if(w){
+    try{
+      w.__WA_APP=app;w.__WA_WEB=web;
+      w.document.open();w.document.write(CHILD);w.document.close();
+    }catch(e2){ try{ w.location.href=web; }catch(e3){} }
+  } else {
+    try{ window.open(web,"_blank") }catch(e4){ location.href=web }
+  }
+  return true;
+}
 function waSend(phone,inv){
   var n=waNum(phone);
   if(!n){alert("مفيش رقم تليفون للعميل — اكتبه الأول");return}
-  var txt=encodeURIComponent(waBody(inv));
-  var deep="whatsapp://send?phone="+n+"&text="+txt;
-  var web="https://wa.me/"+n+"?text="+txt;
-  var left=false;
-  var t=setTimeout(function(){ if(!left&&!document.hidden){ left=true; window.location.href=web; } },1000);
-  try{ window.location.href=deep; }catch(e){ clearTimeout(t); window.location.href=web; }
+  if(!inv||!inv.no){alert("الفاتورة لسه مااتحفظتش — استنى ثانية وجرّب تاني");return}
+  waOpen(n,waBody(inv));
+  var h=$("m-hint");
+  if(h){h.hidden=false;h.style.color="#0f7a3d";h.textContent="الوصل اتفتح في واتساب في تاب جديد — ارجع للتاب ده. الفاتورة #"+inv.no+" محفوظة."}
+  note("الوصل اتفتح في واتساب — ارجع للتاب ده (فاتورة #"+inv.no+" محفوظة)");
 }
+
 
 
 function openInvoice(v,fresh){
@@ -3743,8 +3762,8 @@ function poWa(o){
   lines.push("");lines.push("إجمالي: "+m(o.total)+" ج.م");
   var ph=String(o.phone||"").replace(/[^0-9]/g,"");
   if(ph.indexOf("0")===0)ph="20"+ph.slice(1);
-  var url="https://wa.me/"+ph+"?text="+encodeURIComponent(lines.join("\n"));
-  window.open(url,"_blank");
+  if(!waOpen(ph,lines.join("\n"))){alert("مفيش رقم تليفون للمورد");return}
+  note("أمر الشراء اتفتح في واتساب في تاب جديد — ارجع للتاب ده");
 }
 function poRecvForm(no){
   api({kind:"poget",no:no}).then(function(d){
@@ -5484,7 +5503,8 @@ $("custBody").addEventListener("click",function(e){
   txt+="رصيد الآجل: "+b.getAttribute("data-cwb")+" ج.م\n";
   txt+="كل "+m(CUR)+" ج.م = نقطة، والنقطة بجنية خصم على الفاتورة.\n";
   txt+="مكتبة المهندس";
-  window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(txt),"_blank");
+  waOpen(ph,txt);
+  note("الرسالة اتفتحت في واتساب في تاب جديد — ارجع للتاب ده");
 });
 /* ===== عروض مؤقتة ===== */
 var OFFS=[],BNL=[],BNS=[];
