@@ -980,6 +980,14 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div class="srch" style="margin-top:8px"><input id="cq" type="search" placeholder="أو ابحث بالاسم أو التليفون أو رقم الكارت…" autocomplete="off"></div>
         <button class="btn nv sm" id="cnew">+ عميل جديد</button>
         <p class="hint" id="crateHint"></p>
+        <div id="ptCfg" style="margin-top:8px;border-top:1px dashed #cfd8e8;padding-top:8px">
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:6px">نقاط الولاء</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="ptRate" type="number" min="1" step="1" inputmode="numeric" placeholder="كل كام جنيه = نقطة" style="flex:1">
+            <button class="btn sm gh" id="ptRateSave" style="width:auto;margin:0;padding:8px 12px">حفظ</button>
+          </div>
+          <p class="hint">كل <span id="ptRateNow">10</span> ج.م = نقطة، والنقطة بتتخصم جنيه من الفاتورة.</p>
+        </div>
       </div>
       <div id="custBody"><div class="card"><div class="empty">…</div></div></div>
       <div id="custDetail"></div>
@@ -1456,11 +1464,12 @@ function drawLine(){
 function lineTotal(){var b=$("lnMdl").querySelector(".lm-tot b");if(b)b.textContent=m(lnet(LM.t))+" ج.م"}
 /* ===== الدفع ===== */
 var PM={mode:"cash",paid:0,card:0};
-var CBAL_CUR=0,CBAL_PH="",PEND_CB=null;
+var CBAL_CUR=0,CBAL_PH="",PEND_CB=null,PT_CUR=0,PT_PH="",PREF_PTS=0,PT_RATE=10;
 function cbAvail(){var b=Number(CBAL_CUR)||0,d=payDue();return Math.max(0,Math.min(b,d))}
+function ptAvail(){return Math.max(0,Math.floor(Number(PT_CUR)||0))}
 function openPay(){
   if(!S.cart.length)return;
-  PM={mode:"cash",paid:0,card:0,useCb:0};
+  PM={mode:"cash",paid:0,card:0,useCb:0,usePt:Number(PREF_PTS)||0};PREF_PTS=0;
   drawPay();$("payMdl").hidden=false;
   try{var _ph=($("cp").value||"").replace(/[^0-9]/g,"");var _nm=($("cn").value||"").trim();
   if(_ph.length>=8||_nm.length>=3){capi({kind:"cbal",phone:_ph,name:_nm}).then(function(d){var b=(d&&d.ok)?(Number(d.balance)||0):0;CBAL_CUR=b;CBAL_PH=_ph;if(b>0&&!$("payMdl").hidden)drawPay()}).catch(function(){})}}catch(e){}
@@ -1468,15 +1477,18 @@ function openPay(){
 function payDue(){return Math.round((Number(S.lastTotal)||0)*100)/100}
 function payCalc(){
   var gross=payDue();
-  var cb=Math.max(0,Math.min(Number(PM.useCb)||0,Number(CBAL_CUR)||0,gross));
+  var pts=Math.max(0,Math.min(Math.floor(Number(PM.usePt)||0),ptAvail(),Math.floor(gross)));
+  var ptsVal=Math.round(pts*100)/100;
+  var afterPts=Math.max(0,Math.round((gross-ptsVal)*100)/100);
+  var cb=Math.max(0,Math.min(Number(PM.useCb)||0,Number(CBAL_CUR)||0,afterPts));
   cb=Math.round(cb*100)/100;
-  var due=Math.max(0,Math.round((gross-cb)*100)/100);
+  var due=Math.max(0,Math.round((afterPts-cb)*100)/100);
   var cash=0,card=0,paid=Number(PM.paid)||0;
   if(PM.mode==="cash"){cash=due}
   else if(PM.mode==="visa"){card=due}
   else if(PM.mode==="split"){cash=Math.min(paid,due);card=Math.round((due-cash)*100)/100}
   var chg=Math.max(0,Math.round((paid-due)*100)/100);
-  return {due:due,gross:gross,cb:cb,cash:Math.round(cash*100)/100,card:Math.round(card*100)/100,paid:paid,change:chg};
+  return {due:due,gross:gross,cb:cb,pts:pts,ptsVal:ptsVal,cash:Math.round(cash*100)/100,card:Math.round(card*100)/100,paid:paid,change:chg};
 }
 function drawPay(){
   var P=payCalc(),h="";
@@ -1495,6 +1507,13 @@ function drawPay(){
       +'<div style="display:flex;gap:6px"><input id="payCb" type="number" min="0" step="0.25" inputmode="decimal" placeholder="المبلغ من الرصيد" value="'+(Number(PM.useCb)||"")+'" style="flex:1">'
       +'<button class="btn sm gh" id="payCbAll" style="flex:0 0 96px;margin:0">استخدم الكل</button></div></div>';
     h+='<div class="pay-change"><span>المطلوب بعد الرصيد</span><b>'+m(P.due)+' ج.م</b></div>';
+  }
+  if(ptAvail()>0){
+    h+='<div style="margin:8px 0;background:#fff8e6;border:1.5px solid #f6ba28;border-radius:10px;padding:8px 10px">'
+      +'<div style="font-weight:800;font-size:12.5px;color:#7a4a00;margin-bottom:6px">نقاط العميل: '+m(ptAvail())+' نقطة (النقطة = 1 ج.م خصم)</div>'
+      +'<div style="display:flex;gap:6px"><input id="payPt" type="number" min="0" step="1" inputmode="numeric" placeholder="نقاط تستخدمها" value="'+(Number(PM.usePt)||"")+'" style="flex:1">'
+      +'<button class="btn sm gh" id="payPtAll" style="flex:0 0 96px;margin:0">استخدم الكل</button></div></div>';
+    if(P.pts>0)h+='<div class="pay-change" style="background:#fff8e6;border-color:#f6ba28"><span>خصم نقاط</span><b>'+m(P.ptsVal)+' ج.م</b></div>';
   }
   if(PM.mode==="cash"||PM.mode==="split"){
     h+='<label>المدفوع نقدًا</label><input id="payPaid" type="number" min="0" step="0.25" inputmode="decimal" value="'+(PM.paid||"")+'">';
@@ -1524,6 +1543,8 @@ function drawPay(){
   $("payBody").innerHTML=h;
   var _cbi=$("payCb");if(_cbi)_cbi.addEventListener("change",function(){var v=parseFloat(this.value);PM.useCb=isFinite(v)&&v>0?v:0;drawPay()});
   var _cba=$("payCbAll");if(_cba)_cba.addEventListener("click",function(){PM.useCb=cbAvail();drawPay()});
+  var _pti=$("payPt");if(_pti)_pti.addEventListener("change",function(){var v=parseInt(this.value,10);PM.usePt=isFinite(v)&&v>0?v:0;drawPay()});
+  var _pta=$("payPtAll");if(_pta)_pta.addEventListener("click",function(){PM.usePt=ptAvail();drawPay()});
   $("payX").addEventListener("click",function(){$("payMdl").hidden=true});
   var pm=document.querySelectorAll("#payBody [data-pm]");
   for(var i2=0;i2<pm.length;i2++)pm[i2].addEventListener("click",function(){PM.mode=this.getAttribute("data-pm");PM.paid=0;drawPay()});
@@ -1546,6 +1567,7 @@ function drawPay(){
 function payCommit(printIt){
   var P=payCalc();
   PEND_CB=(P.cb>0)?{amt:P.cb,phone:($("cp").value||"").replace(/[^0-9]/g,""),name:($("cn").value||"").trim()}:null;
+  S.ptsUse=Number(P.pts)||0;
   if(PM.mode==="split"&&!(P.cash>0)){alert("اكتب المبلغ المدفوع نقدًا الأول");return}
   if(PM.mode==="cash"&&!(P.paid>=P.due)){alert("المدفوع أقل من المطلوب — كمّل المبلغ أو استخدم تقسيم الدفع");return}
   if(PM.mode==="cash"){S.payCash=P.due;S.payCard=0;$("pay").value=(P.due>0?"كاش":"رصيد")}
@@ -1639,10 +1661,12 @@ function commitSale(printIt){
   var b=$("save");
   var base=$("cnote").value.trim(),ln=lineNotes();
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
+  if(PEND_CB&&PEND_CB.amt>0)noteTxt=(noteTxt?noteTxt+" | ":"")+"رصيد مستخدم: "+m(PEND_CB.amt);
+  if(Number(S.ptsUse)>0)noteTxt=(noteTxt?noteTxt+" | ":"")+"نقاط مستخدمة: "+m(S.ptsUse);
   var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:(Number(L.cost)||0),gift:!!L.gift}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,
     pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,user:(S.user&&S.user.name)||"",
-    cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,
+    cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,ptsDisc:Number(S.ptsUse)||0,
     transno:($("transno").value||"").trim(),recpt:RECPTURL||"",
     customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
   var no=nextNo();
@@ -1655,7 +1679,7 @@ function commitSale(printIt){
   if(cash>0&&card>0)payLbl="كاش+فيزا";else if(cash>0)payLbl="كاش";else if(card>0)payLbl=payLbl||"فيزا";else payLbl="آجل";
   var _now=new Date();
   var inv2={no:no,day:today(),time:p2(_now.getHours())+":"+p2(_now.getMinutes()),customer:inv.customer,phone:inv.phone,
-    subtotal:T.subtotal,disc:T.disc,total:T.total,pay:payLbl,note:inv.note,dep:0,depDate:"",cash:cash,card:card,level:LEVEL,
+    subtotal:T.subtotal,disc:T.disc,total:r2n(T.total-(Number(S.ptsUse)||0)),pay:payLbl,note:inv.note,dep:0,depDate:"",cash:cash,card:card,level:LEVEL,
     items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
   if(S.tier&&S.tier.cust>0)inv2.discLbl="خصم عميل دائم "+S.tier.cust+"%";
   if(S.custCard){
@@ -1685,7 +1709,7 @@ function commitSale(printIt){
 }
 function finishSale(inv2,printIt){
   S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
-  $("ccard").value="";$("custNote").hidden=true;CBAL_CUR=0;CBAL_PH="";PM.useCb=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";CBAL_CUR=0;CBAL_PH="";PM.useCb=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";
+  $("ccard").value="";$("custNote").hidden=true;CBAL_CUR=0;CBAL_PH="";PM.useCb=0;PT_CUR=0;PT_PH="";PM.usePt=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";
   $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
   drawCart();show("sell");updateHold();refreshDash();
   if(printIt===false)S.printedFor=inv2.no;
@@ -4345,7 +4369,9 @@ function loadCust(){
   api({kind:"custlist"}).then(function(d){
     if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("custBody").innerHTML='<div class="card"><div class="empty">مش قادر أجيب العملاء.</div></div>';return}
     CU=d.customers||[];CUR=d.rate||10;
+    PT_RATE=Number(CUR)||10;
     $("crateHint").textContent="كل "+m(CUR)+" ج.م = نقطة واحدة، والنقطة بتتخصم جنيه من الفاتورة.";
+    var _pr=$("ptRate"),_prn=$("ptRateNow");if(_pr)_pr.value=PT_RATE;if(_prn)_prn.textContent=m(PT_RATE);
     renderCust();
   }).catch(function(){$("custBody").innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر.</div></div>'});
 }
@@ -4470,12 +4496,8 @@ function custLookup(){
     if(!$("cp").value&&c.phone)$("cp").value=c.phone;
     var b=$("usePts");
     if(b)b.addEventListener("click",function(){
-      var tot=Number(S.lastTotal)||0,use=Math.min(S.custPts,tot);
-      if(!(use>0))return;
-      S.ptsUse=Math.round(use*100)/100;
-      S.discVal=Math.round((Number(S.discVal)||0)+use)*100/100;
-      $("dv").value=S.discVal;drawCart();
-      note("اتستخدمت "+m(use)+" نقطة كخصم");
+      if(!(Number(S.custPts)>0))return;
+      PT_CUR=Number(S.custPts)||0;PREF_PTS=PT_CUR;openPay();
     });
   }).catch(function(){});
 }
@@ -4487,6 +4509,8 @@ function quoteSave(){
   var b=$("save");b.disabled=true;b.textContent="بنحفظ…";
   var base=$("cnote").value.trim(),ln=lineNotes();
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
+  if(PEND_CB&&PEND_CB.amt>0)noteTxt=(noteTxt?noteTxt+" | ":"")+"رصيد مستخدم: "+m(PEND_CB.amt);
+  if(Number(S.ptsUse)>0)noteTxt=(noteTxt?noteTxt+" | ":"")+"نقاط مستخدمة: "+m(S.ptsUse);
   var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,days:7,
     customer:$("cn").value.trim(),phone:$("cp").value.trim(),note:noteTxt};
@@ -7200,6 +7224,17 @@ function cmpLoad(){
   });
   var t=document.getElementById('t-cust');
   if(t)t.addEventListener('click',function(){setTimeout(cmpLoad,700)});
+  var prs=document.getElementById('ptRateSave');
+  if(prs)prs.addEventListener('click',function(){
+    var v=parseInt(document.getElementById('ptRate').value,10);
+    if(!(v>0)){alert('اكتب رقم أكبر من صفر');return}
+    capi({kind:'ptr',rate:v,user:(S.user&&S.user.name)||''}).then(function(d){
+      if(d&&d.ok){PT_RATE=Number(d.rate)||v;CUR=PT_RATE;var e=document.getElementById('ptRateNow');if(e)e.textContent=m(PT_RATE);note('اتحفظ معدل النقاط: كل '+m(PT_RATE)+' ج.م = نقطة')}
+      else if(d&&d.error==='perm')alert('مالكش صلاحية تعديل إعدادات النقاط');
+      else alert('مش قادر أحفظ المعدل');
+    }).catch(function(){alert('مش قادر أوصل للسيرفر')});
+  });
+  capi({kind:'custlist'}).then(function(d){if(d&&d.ok){PT_RATE=Number(d.rate)||10;CUR=PT_RATE}}).catch(function(){});
   setTimeout(cmpLoad,2500);
  }
  if(document.readyState!=='loading')setTimeout(hk,1600);else document.addEventListener('DOMContentLoaded',function(){setTimeout(hk,1600)});
