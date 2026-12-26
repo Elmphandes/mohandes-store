@@ -884,6 +884,14 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <button data-p="price" class="on">يعدل سعر</button>
           <button data-p="profit" class="on">يشوف الربح</button>
           <button data-p="reports" class="on">يفتح التقارير</button>
+          <button data-p="ret">مرتجع</button>
+          <button data-p="adj">تسوية مخزون</button>
+          <button data-p="exp">خزينة ومصروفات</button>
+          <button data-p="pur">مشتريات وموردين</button>
+          <button data-p="cust">عملاء وآجل</button>
+          <button data-p="close">تقفيلة اليوم</button>
+          <button data-p="set">إعدادات ومستخدمين</button>
+          <button data-p="bak">نسخ احتياطي</button>
         </div>
         <div class="prow"><div><label for="udmax">أقصى نسبة خصم (%)</label><input id="udmax" type="number" min="0" max="100" step="1" value="100"></div></div>
         <button class="btn nv sm" id="usaveBtn">حفظ المستخدم</button>
@@ -1217,6 +1225,7 @@ function netToast(){
 }
 function api(body){
   body.k=key();
+  try{ if(S.user&&S.user.name){ body.u=S.user.name; body.upin=(function(){try{return sessionStorage.getItem("mh-upin")||""}catch(e){return ""}})(); } }catch(eP){}
   var ck=ckOf(body);
   if(CACHE_ONLY){var c=cLoad()[ck];return Promise.resolve(c&&c.d?c.d:{ok:false,error:"nocache"})}
   function once(){
@@ -1228,6 +1237,7 @@ function api(body){
     .catch(function(){return new Promise(function(r){setTimeout(r,700)}).then(once)})
     .catch(function(){return new Promise(function(r){setTimeout(r,1600)}).then(once)})
     .then(function(d){
+      try{if(d&&d.error==="perm"){note("مالكش صلاحية للحركة دي")}}catch(eN){}
       if(d&&d.ok&&READKINDS[body.kind]){var c=cLoad();c[ck]={t:Date.now(),d:d};APICACHE=c;cSave()}
       spinOff();
       return d;
@@ -3772,7 +3782,7 @@ $("usaveBtn").addEventListener("click",function(){
   if(!/^\d{4,6}$/.test(pin)){$("uerr").textContent="PIN لازم 4-6 أرقام";$("uerr").hidden=false;return}
   $("uerr").hidden=true;
   var _dm=parseFloat(($("udmax")||{}).value);if(!isFinite(_dm))_dm=UPERM.disc?100:0;
-  api({kind:"usave",name:nm,pin:pin,role:"كاشير",disc:UPERM.disc,del:UPERM.del,price:UPERM.price,profit:UPERM.profit,reports:UPERM.reports,discmax:_dm}).then(function(d){
+  api({kind:"usave",name:nm,pin:pin,role:"كاشير",disc:UPERM.disc,del:UPERM.del,price:UPERM.price,profit:UPERM.profit,reports:UPERM.reports,discmax:_dm,ret:!!UPERM.ret,adj:!!UPERM.adj,exp:!!UPERM.exp,pur:!!UPERM.pur,cust:!!UPERM.cust,close:!!UPERM.close,set:!!UPERM.set,bak:!!UPERM.bak}).then(function(d){
     if(!d||!d.ok){$("uerr").textContent="مش قادر أحفظ — جرّب تاني";$("uerr").hidden=false;return}
     $("unm").value="";$("upin").value="";loadUsers();logAct("إضافة/تعديل مستخدم",nm);
   });
@@ -4110,7 +4120,7 @@ function whoLogin(){
       if(!/^\d{4,6}$/.test(pin)){$("whoErr").textContent="PIN لازم 4-6 أرقام";$("whoErr").hidden=false;return}
       api({kind:"ulog",name:S.pick,pin:pin}).then(function(r){
         if(!r||!r.ok){$("whoErr").textContent=(r&&r.error==="pin")?"PIN غلط":((r&&r.error==="inactive")?"الحساب موقوف":"مش قادر أدخل");$("whoErr").hidden=false;return}
-        S.user=r.user;try{localStorage.setItem("mh-cash-user",JSON.stringify(r.user))}catch(e){}
+        S.user=r.user;try{localStorage.setItem("mh-cash-user",JSON.stringify(r.user))}catch(e){}try{sessionStorage.setItem("mh-upin",pin)}catch(e2){}
         $("whoMdl").hidden=true;applyPerms();logAct("دخول","");
       });
     });
@@ -4122,6 +4132,8 @@ function applyPerms(){
   var u=S.user||{disc:true,del:true,price:true,profit:true,reports:true};
   var disc=$("dv");if(disc)disc.disabled=!u.disc;
   var tog=document.querySelector(".disc");if(tog)tog.style.display=u.disc?"":"none";
+  var HIDEMAP={adj:["t-cnt"],pur:["t-pur","t-sup","t-po"],cust:["t-cust","t-bill"],close:["t-close"],set:["t-users"]};
+  for(var hk in HIDEMAP){var show=!!u[hk];for(var hi=0;hi<HIDEMAP[hk].length;hi++){var tb=$(HIDEMAP[hk][hi]);if(tb)tb.style.display=show?"":"none"}}
   var tr=$("t-rep");if(tr)tr.style.display=u.reports?"":"none";
   var ts=$("t-stock");if(ts)ts.style.display=u.reports?"":"none";
   var tl=$("t-draw");if(tl)tl.style.display=u.reports?"":"none";
