@@ -2088,7 +2088,7 @@ function rcptCanvas(v){
     y+=4;dash();
     setf(17,800);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';
     x.fillText('الحجز متاح من خلال الموقع',W/2,y);y+=23;
-    setf(14,700);x.fillText('elmphandes.github.io/mohandes-store/reserve.html',W/2,y);y+=22;
+    setf(14,700);x.fillText('elmphandes.github.io/mohandes-store/reserve.html?back=cashier',W/2,y);y+=22;
     setf(16,800);x.fillText('جرّب عجلة الحظ على الموقع واكسب خصم',W/2,y);y+=24;
   }
   if(v.note){var nl=wrap('ملاحظات: '+v.note,18,700,W-2*PAD);
@@ -2193,7 +2193,7 @@ function rcptBKHTML(v,label){
   h+='<div class="rc-dash"></div>';
   var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:18mm;height:18mm;display:block;margin:1mm auto 0">';
   h+=barSVG_(v.no);
-  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/?back=cashier</div>';
   h+='</div>';
   return h;
 }
@@ -2230,7 +2230,7 @@ function rcptHTML(v,label){
   }
   if(v.bk){
     h+='<div class="rc-dash"></div><div class="rc-c" style="font-weight:800">الحجز متاح من خلال الموقع</div>';
-    h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/reserve.html</div>';
+    h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/reserve.html?back=cashier</div>';
     h+='<div class="rc-c sm">جرّب عجلة الحظ على الموقع واكسب خصم</div>';
   }
   if(v.note)h+='<div class="rc-r" style="font-size:10.5px">ملاحظات: '+esc(v.note)+'</div>';
@@ -2238,7 +2238,7 @@ function rcptHTML(v,label){
   h+='<div class="rc-dash"></div>';
   var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:18mm;height:18mm;display:block;margin:1mm auto 0">';
   h+=barSVG_(v.no);
-  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/?back=cashier</div>';
   h+='</div>';
   return h;
 }
@@ -2318,8 +2318,8 @@ function waBody(inv){
     b+="العربون المدفوع: "+m(inv.dep||0)+" ج.م\n";
     b+=(inv.priceTBD?"المتبقي عند الاستلام: يتحدد بعد معرفة السعر\n":"المتبقي عند الاستلام: "+m(Math.max(0,(inv.total||0)-(inv.dep||0)))+" ج.م\n");
     b+="\nالحجز مش مؤكد غير بعد دفع العربون.\n";
-    b+="الحجز متاح من خلال الموقع:\nhttps://elmphandes.github.io/mohandes-store/reserve.html\n";
-    b+="الموقع: https://elmphandes.github.io/mohandes-store/\n";
+    b+="الحجز متاح من خلال الموقع:\nhttps://elmphandes.github.io/mohandes-store/reserve.html?back=cashier\n";
+    b+="الموقع: https://elmphandes.github.io/mohandes-store/?back=cashier\n";
     b+="جرّب عجلة الحظ على الموقع واكسب خصم\n";
     b+="مكتبة المهندس — شكرًا لتعاملكم معنا";
     return b;
@@ -2950,7 +2950,7 @@ function dnHTML(n,bk){
   h+='<div class="rc-dash"></div><div class="rc-c sm">توقيع العميل: ..............................</div>';
   var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:22mm;height:22mm;display:block;margin:1mm auto">';
   h+=barSVG_(n.no);
-  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/?back=cashier</div>';
   h+='</div>';
   return h;
 }
