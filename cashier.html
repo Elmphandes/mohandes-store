@@ -113,7 +113,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 #rcpt{display:none}
 #rcpt.on{display:block}
 @media (min-width:980px){
-  .tabs{position:static;justify-content:center}
+  .tabs{position:sticky;top:var(--hdh,0px);z-index:25;justify-content:center}
   .tabs button{flex:0 0 auto;padding:9px 22px}
   .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start;padding-bottom:40px;max-width:1180px}
   #v-sell{grid-column:1;grid-row:1;min-width:0}
