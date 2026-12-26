@@ -1460,8 +1460,12 @@ function drawPay(){
   if(PM.mode==="split"){
     h+='<div class="pay-split"><span>كاش</span><b>'+m(P.cash)+' ج.م</b><span>فيزا</span><b>'+m(P.card)+' ج.م</b></div>';
   }
+  var _paidNow = (PM.mode==="cash") ? ((Number(PM.paid)||0)>0 ? Math.min(Number(PM.paid)||0,P.due) : P.due) : (PM.mode==="credit" ? 0 : (Number(PM.paid)||0));
+  var _leftNow = Math.max(0, Math.round((P.due - _paidNow)*100)/100);
+  h+='<div class="pay-change"><span>المدفوع</span><b>'+m(_paidNow)+' ج.م</b></div>';
+  h+='<div class="pay-change"><span>الباقي على العميل</span><b>'+m(_leftNow)+' ج.م</b></div>';
   if(PM.mode!=="credit"){
-    h+='<div class="pay-change"><span>الباقي للعميل</span><b>'+m(P.change)+' ج.م</b></div>';
+    h+='<div class="pay-change"><span>الباقي للعميل (فكة)</span><b>'+m(P.change)+' ج.م</b></div>';
   }else{
     h+='<div class="pay-change"><span>هيتسجل آجل على العميل</span><b>'+m(P.due)+' ج.م</b></div>';
   }
@@ -7007,6 +7011,45 @@ function repExtra(){
 }
 var _drawRepOld=drawRep;
 drawRep=function(){_drawRepOld();try{repExtra()}catch(e){}};
+</script>
+<style>#winCtl{position:fixed;top:6px;inset-inline-start:8px;z-index:80;display:flex;gap:4px}
+#winCtl button{width:27px;height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.16);color:#eaf1ff;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;line-height:1}
+#winCtl button:hover{background:rgba(255,255,255,.3)}
+body.winmin .wrap,body.winmin .tabs{display:none!important}
+body.compact .wrap{padding:6px 10px 30px}
+body.compact .card{padding:9px;margin-bottom:7px}
+body.compact .tabs button{padding:6px 9px;font-size:12.5px}
+body.compact .kpi{padding:6px 8px}
+</style>
+<script>
+(function(){
+ function closeApp(){
+  try{window.close()}catch(e){}
+  setTimeout(function(){
+   if(window.closed)return;
+   if(document.getElementById('winBye'))return;
+   var o=document.createElement('div');o.id='winBye';
+   o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1f4d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:800 19px Tahoma,Arial,sans-serif;text-align:center;padding:20px';
+   o.innerHTML='<div>البرنامج اتقفل</div><div style="font-size:13px;font-weight:600;opacity:.85;max-width:420px;line-height:1.7">المتصفح مش بيسمح للصفحة تقفل التبويب لوحدها. اقفل التبويب من علامة × فوق، أو ارجع افتحه من هنا.</div><button id="winBack" style="background:#f6ba28;color:#0b1f4d;border:0;border-radius:12px;padding:12px 22px;font:800 15px Tahoma,Arial,sans-serif;cursor:pointer">افتح البرنامج تاني</button>';
+   document.body.appendChild(o);
+   document.getElementById('winBack').onclick=function(){location.reload()};
+  },450);
+ }
+ function mk(){
+  if(document.getElementById('winCtl'))return;
+  var box=document.createElement('div');box.id='winCtl';
+  box.innerHTML='<button data-w="min" title="تصغير">—</button><button data-w="size" title="أصغر / استعادة">\u2921</button><button data-w="close" title="إغلاق">\u2715</button>';
+  document.body.appendChild(box);
+  box.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+   var k=b.getAttribute('data-w');
+   if(k==='min'){var on=document.body.classList.toggle('winmin');b.textContent=on?'\u25A1':'\u2014';}
+   else if(k==='size'){var on2=document.body.classList.toggle('compact');b.textContent=on2?'\u2922':'\u2921';}
+   else if(k==='close'){closeApp();}
+  });
+ }
+ if(document.readyState!=='loading')setTimeout(mk,1100);else document.addEventListener('DOMContentLoaded',function(){setTimeout(mk,1100)});
+})();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
