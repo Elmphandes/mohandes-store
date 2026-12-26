@@ -1456,30 +1456,46 @@ function drawLine(){
 function lineTotal(){var b=$("lnMdl").querySelector(".lm-tot b");if(b)b.textContent=m(lnet(LM.t))+" ج.م"}
 /* ===== الدفع ===== */
 var PM={mode:"cash",paid:0,card:0};
+var CBAL_CUR=0,CBAL_PH="",PEND_CB=null;
+function cbAvail(){var b=Number(CBAL_CUR)||0,d=payDue();return Math.max(0,Math.min(b,d))}
 function openPay(){
   if(!S.cart.length)return;
-  PM={mode:"cash",paid:0,card:0};
+  PM={mode:"cash",paid:0,card:0,useCb:0};
   drawPay();$("payMdl").hidden=false;
+  try{var _ph=($("cp").value||"").replace(/[^0-9]/g,"");var _nm=($("cn").value||"").trim();
+  if(_ph.length>=8||_nm.length>=3){capi({kind:"cbal",phone:_ph,name:_nm}).then(function(d){var b=(d&&d.ok)?(Number(d.balance)||0):0;CBAL_CUR=b;CBAL_PH=_ph;if(b>0&&!$("payMdl").hidden)drawPay()}).catch(function(){})}}catch(e){}
 }
 function payDue(){return Math.round((Number(S.lastTotal)||0)*100)/100}
 function payCalc(){
-  var due=payDue(),cash=0,card=0,paid=Number(PM.paid)||0;
+  var gross=payDue();
+  var cb=Math.max(0,Math.min(Number(PM.useCb)||0,Number(CBAL_CUR)||0,gross));
+  cb=Math.round(cb*100)/100;
+  var due=Math.max(0,Math.round((gross-cb)*100)/100);
+  var cash=0,card=0,paid=Number(PM.paid)||0;
   if(PM.mode==="cash"){cash=due}
   else if(PM.mode==="visa"){card=due}
   else if(PM.mode==="split"){cash=Math.min(paid,due);card=Math.round((due-cash)*100)/100}
   var chg=Math.max(0,Math.round((paid-due)*100)/100);
-  return {due:due,cash:Math.round(cash*100)/100,card:Math.round(card*100)/100,paid:paid,change:chg};
+  return {due:due,gross:gross,cb:cb,cash:Math.round(cash*100)/100,card:Math.round(card*100)/100,paid:paid,change:chg};
 }
 function drawPay(){
   var P=payCalc(),h="";
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
     +'<b style="font-size:16px">الدفع</b><button id="payX" style="border:0;background:#eef2fb;border-radius:9px;padding:5px 11px;font:inherit;font-weight:800;cursor:pointer">×</button></div>'
-    +'<div class="pay-due"><span>المطلوب</span><b>'+m(P.due)+' ج.م</b></div>'
+    +'<div class="pay-due"><span>المطلوب</span><b>'+m(P.gross)+' ج.م</b></div>'
+    +(P.cb>0?'<div class="pay-change" style="background:#eafaf0;border-color:#0f7a3d"><span>رصيد العميل المستخدم</span><b>'+m(P.cb)+' ج.م</b></div>':'')
     +'<div class="pay-methods">'
     +'<button data-pm="cash" class="'+(PM.mode==="cash"?"on":"")+'">نقدي</button>'
     +'<button data-pm="visa" class="'+(PM.mode==="visa"?"on":"")+'">فيزا</button>'
     +'<button data-pm="credit" class="'+(PM.mode==="credit"?"on":"")+'">آجل</button>'
     +'<button data-pm="split" class="'+(PM.mode==="split"?"on":"")+'">نقدي+فيزا</button></div>';
+  if(cbAvail()>0){
+    h+='<div style="margin:8px 0;background:#f3fbf6;border:1.5px solid #0f7a3d;border-radius:10px;padding:8px 10px">'
+      +'<div style="font-weight:800;font-size:12.5px;color:#0b5c2e;margin-bottom:6px">رصيد العميل المتاح: '+m(cbAvail())+' ج.م</div>'
+      +'<div style="display:flex;gap:6px"><input id="payCb" type="number" min="0" step="0.25" inputmode="decimal" placeholder="المبلغ من الرصيد" value="'+(Number(PM.useCb)||"")+'" style="flex:1">'
+      +'<button class="btn sm gh" id="payCbAll" style="flex:0 0 96px;margin:0">استخدم الكل</button></div></div>';
+    h+='<div class="pay-change"><span>المطلوب بعد الرصيد</span><b>'+m(P.due)+' ج.م</b></div>';
+  }
   if(PM.mode==="cash"||PM.mode==="split"){
     h+='<label>المدفوع نقدًا</label><input id="payPaid" type="number" min="0" step="0.25" inputmode="decimal" value="'+(PM.paid||"")+'">';
     var q=[100,200,500,1000];
@@ -1506,6 +1522,8 @@ function drawPay(){
    +'<button class="btn" id="payGo">دفع وطباعة</button>'
    +'<button class="btn gh sm" id="payGo2">دفع بدون طباعة</button>';
   $("payBody").innerHTML=h;
+  var _cbi=$("payCb");if(_cbi)_cbi.addEventListener("change",function(){var v=parseFloat(this.value);PM.useCb=isFinite(v)&&v>0?v:0;drawPay()});
+  var _cba=$("payCbAll");if(_cba)_cba.addEventListener("click",function(){PM.useCb=cbAvail();drawPay()});
   $("payX").addEventListener("click",function(){$("payMdl").hidden=true});
   var pm=document.querySelectorAll("#payBody [data-pm]");
   for(var i2=0;i2<pm.length;i2++)pm[i2].addEventListener("click",function(){PM.mode=this.getAttribute("data-pm");PM.paid=0;drawPay()});
@@ -1527,10 +1545,11 @@ function drawPay(){
 }
 function payCommit(printIt){
   var P=payCalc();
+  PEND_CB=(P.cb>0)?{amt:P.cb,phone:($("cp").value||"").replace(/[^0-9]/g,""),name:($("cn").value||"").trim()}:null;
   if(PM.mode==="split"&&!(P.cash>0)){alert("اكتب المبلغ المدفوع نقدًا الأول");return}
   if(PM.mode==="cash"&&!(P.paid>=P.due)){alert("المدفوع أقل من المطلوب — كمّل المبلغ أو استخدم تقسيم الدفع");return}
-  if(PM.mode==="cash"){S.payCash=P.due;S.payCard=0;$("pay").value="كاش"}
-  else if(PM.mode==="visa"){S.payCash=0;S.payCard=P.due;$("pay").value="فيزا"}
+  if(PM.mode==="cash"){S.payCash=P.due;S.payCard=0;$("pay").value=(P.due>0?"كاش":"رصيد")}
+  else if(PM.mode==="visa"){S.payCash=0;S.payCard=P.due;$("pay").value=(P.due>0?"فيزا":"رصيد")}
   else if(PM.mode==="credit"){S.payCash=0;S.payCard=0;$("pay").value="آجل"}
   else {S.payCash=P.cash;S.payCard=P.card;$("pay").value="كاش+فيزا"}
   $("payMdl").hidden=true;
@@ -1657,12 +1676,16 @@ function commitSale(printIt){
   inv.no=no;inv.cid=cid;if(QFROM){inv.qfrom=QFROM;QFROM=null}
   var q=qGet();q.push({cid:cid,no:no,inv:inv,ts:Date.now(),tries:0});qSet(q);
   if(b){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة"}
+  if(PEND_CB&&PEND_CB.amt>0){
+    var _cbu=PEND_CB;PEND_CB=null;
+    capi({kind:"cbalsave",ty:"استخدام",phone:_cbu.phone,name:_cbu.name,amt:_cbu.amt,note:"فاتورة رقم "+no,ref:String(no),user:(S.user&&S.user.name)||""}).then(function(){CBAL_CUR=0}).catch(function(){});
+  }
   finishSale(inv2,printIt);
   setTimeout(flushQ,50);
 }
 function finishSale(inv2,printIt){
   S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
-  $("ccard").value="";$("custNote").hidden=true;
+  $("ccard").value="";$("custNote").hidden=true;CBAL_CUR=0;CBAL_PH="";PM.useCb=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";
   $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
   drawCart();show("sell");updateHold();refreshDash();
   if(printIt===false)S.printedFor=inv2.no;
@@ -7126,8 +7149,8 @@ function cbalChip(){
   if(ph.length<8&&nm.length<3){box.style.display="none";return}
   capi({kind:"cbal",phone:ph,name:nm}).then(function(d){
     if(!d||!d.ok){box.style.display="none";return}
-    var b=Number(d.balance)||0;
-    if(b>0){box.style.display="block";box.innerHTML="عليه رصيد: "+m(b)+" ج.م — اتسجل من قبل. (تقدر تشوفه وتستخدمه من تاب العملاء)"}
+    var b=Number(d.balance)||0;CBAL_CUR=b;CBAL_PH=ph;
+    if(b>0){box.style.display="block";box.innerHTML="عليه رصيد: "+m(b)+" ج.م — تقدر تخصمه من الفاتورة وقت الدفع."}
     else box.style.display="none";
   });
 }
