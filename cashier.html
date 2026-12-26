@@ -4490,24 +4490,25 @@ function cardImage(c){
   g.fillText('امسح الباركود عند الشراء — أو قل رقم تليفونك',W/2,H-26);
   return cv;
 }
-function dlCard(cv,c,txt){
+function cardPhone(c){var ph=String(c.phone||'').replace(/[^0-9]/g,'');if(ph.charAt(0)==='0')ph='2'+ph;return ph}
+function dlCardFile(cv,c){
   try{var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='card-'+c.card+'.png';document.body.appendChild(a);a.click();a.remove();}catch(e){}
-  var ph=String(c.phone||'').replace(/[^0-9]/g,'');
-  if(ph.charAt(0)==='0')ph='2'+ph;
-  window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(txt),'_blank');
-  note('اتنزّلت صورة الكارت — ابعتها للعميل على واتساب');
 }
 function sendCard(c){
   var cv=cardImage(c);
   var txt='كارت مكتبة المهندس — رقم الكارت: '+c.card+'\nاحتفظ بالصورة وامسح الباركود عند الشراء. الكارت مربوط برقم تليفونك كمان.';
+  var ph=cardPhone(c);
+  var win=null;
+  try{win=window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(txt),'_blank')}catch(e){win=null}
   try{
     cv.toBlob(function(b){
       var f=null;try{f=new File([b],'card-'+c.card+'.png',{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-        navigator.share({files:[f],title:'كارت العميل',text:txt}).catch(function(){dlCard(cv,c,txt)});
-      } else dlCard(cv,c,txt);
+        navigator.share({files:[f],title:'كارت العميل',text:txt}).then(function(){if(win)try{win.close()}catch(e){}}).catch(function(){dlCardFile(cv,c)});
+      } else dlCardFile(cv,c);
     },'image/png');
-  }catch(e){dlCard(cv,c,txt)}
+  }catch(e){dlCardFile(cv,c)}
+  note('واتساب اتفتح في تاب جديد — ونزّل صورة الكارت وابعتها للعميل');
 }
 function printCard(c){
   var cv=document.createElement('canvas');draw39(cv,c.card);
