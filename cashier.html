@@ -354,6 +354,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           </div>
           <div class="posrow"><div class="srch"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود أو الباركود…" autocomplete="off"></div></div>
           <div id="servBar"></div>
+          <div id="photoBar"></div>
           <button class="btn gh sm" id="qfree" style="width:auto;padding:7px 12px;margin:0 0 8px">+ صنف مش في المخزون</button>
           <div class="lvlbar" id="lvlbar">
             <button data-lv="retail" class="on">قطاعي</button>
@@ -523,6 +524,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
       <div class="card">
         <h2>دفتر الموردين</h2>
         <div class="supall" id="supall"></div>
+        <div id="dueBox"></div>
         <div id="suplist"><div class="empty">…</div></div>
         <button class="btn gh sm" id="supnew">مورد جديد</button>
         <div id="supnewbox" hidden style="margin-top:8px">
@@ -778,6 +780,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <button data-p="profit" class="on">يشوف الربح</button>
           <button data-p="reports" class="on">يفتح التقارير</button>
         </div>
+        <div class="prow"><div><label for="udmax">أقصى نسبة خصم (%)</label><input id="udmax" type="number" min="0" max="100" step="1" value="100"></div></div>
         <button class="btn nv sm" id="usaveBtn">حفظ المستخدم</button>
         <p class="err" id="uerr" hidden></p>
       </div>
@@ -861,6 +864,26 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div id="bnList" style="margin-top:10px"><div class="empty">…</div></div>
       </div>
       <div class="card">
+        <h2>تصوير وطباعة — التكلفة والأسعار</h2>
+        <p class="hint">تكلفة الورقة والحبر لكل ماكينة، وسعر بيع الورقة. البرنامج بيخصم التكلفة من سعر البيع ويطلع ربح التصوير لوحده في التقارير.</p>
+        <div class="prow">
+          <div><label for="phBwCost">تكلفة ورقة أبيض</label><input id="phBwCost" type="number" min="0" step="0.05"></div>
+          <div><label for="phClCost">تكلفة ورقة ألوان</label><input id="phClCost" type="number" min="0" step="0.05"></div>
+        </div>
+        <div class="prow">
+          <div><label for="phBw1">سعر أبيض وجه</label><input id="phBw1" type="number" min="0" step="0.25"></div>
+          <div><label for="phBw2">سعر أبيض وجهين</label><input id="phBw2" type="number" min="0" step="0.25"></div>
+        </div>
+        <div class="prow">
+          <div><label for="phCl1">سعر ألوان وجه</label><input id="phCl1" type="number" min="0" step="0.25"></div>
+          <div><label for="phCl2">سعر ألوان وجهين</label><input id="phCl2" type="number" min="0" step="0.25"></div>
+        </div>
+        <div class="prow">
+          <div><label for="phMin">أقل طلب تصوير (ج.م)</label><input id="phMin" type="number" min="0" step="1"></div>
+        </div>
+        <button class="btn nv" id="phSave">حفظ إعدادات التصوير</button>
+      </div>
+      <div class="card">
         <h2>خدمات بدون مخزون</h2>
         <p class="hint">تصوير/طباعة/تغليف... بتتضاف للفاتورة من غير ما تنقص من المخزون. تقدر تحدد سعر أقل للكميات الكبيرة.</p>
         <div class="prow">
@@ -871,6 +894,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <div><label for="svBulk">سعر الكمية الكبيرة (اختياري)</label><input id="svBulk" type="number" min="0" step="0.25" placeholder="1.5"></div>
           <div><label for="svFrom">يبدأ من كمية</label><input id="svFrom" type="number" min="0" step="1" placeholder="20"></div>
         </div>
+        <div class="prow"><div><label for="svCost">تكلفة الوحدة (اختياري)</label><input id="svCost" type="number" min="0" step="0.05" placeholder="0"></div></div>
         <p class="err" id="svErr" hidden></p>
         <button class="btn nv" id="svSave">حفظ الخدمة</button>
         <div id="svList" style="margin-top:10px"><div class="empty">…</div></div>
@@ -917,6 +941,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div class="prow">
           <div><label for="pdate">تاريخ الفاتورة</label><input type="date" id="pdate"></div>
           <div><label for="pdoc">رقم فاتورة المورد</label><input id="pdoc" type="text" placeholder="S5854"></div>
+          <div><label for="pdue">تاريخ الاستحقاق (اختياري)</label><input type="date" id="pdue"></div>
         </div>
         <label for="pbranch">الفرع / المخزن</label>
         <input id="pbranch" type="text" list="brlist" placeholder="فرع 1 - المخزن الرئيسي">
@@ -959,6 +984,18 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         </div>
         <p class="err" id="ascanErr" hidden></p>
         <div class="srch" style="margin-top:8px"><input id="aq" type="search" placeholder="أو ابحث بالاسم أو التليفون…" autocomplete="off"></div>
+      </div>
+      <div class="card">
+        <h2>الفواتير المتكررة</h2>
+        <p class="hint">خد رقم فاتورة من الأرشيف، حدد يوم الشهر، والبرنامج يجهزها لك كل شهر بمراجعة قبل الإصدار.</p>
+        <div class="prow">
+          <div><label for="recFrom">رقم الفاتورة في الأرشيف</label><input id="recFrom" type="text" inputmode="numeric" dir="ltr" placeholder="1050"></div>
+          <div><label for="recDay">يوم الشهر</label><input id="recDay" type="number" min="1" max="28" step="1" value="1"></div>
+        </div>
+        <label for="recName">اسم القالب (اختياري)</label>
+        <input id="recName" type="text" placeholder="مثال: اشتراك مدرسة النور">
+        <button class="btn nv sm" id="recSave">حفظ كفاتورة متكررة</button>
+        <div id="recList" style="margin-top:10px"><div class="empty">…</div></div>
       </div>
       <div class="card" id="archList"><div class="empty">…</div></div>
       <div class="card" id="retPanel" hidden></div>
@@ -1322,6 +1359,11 @@ function flushQ(){
       qSet(q2);
       try{var ns=offNotes();ns.push({t:Date.now(),msg:'فاتورة اتأخرت من رقم '+it.no+' للرقم '+nn+' — اطبعها تاني من الأرشيف لو محتاج'});offNotesSet(ns);offBar()}catch(e){}
       setTimeout(flushQ,400);
+    } else if(d&&d.error==='discmax'){
+      QFLUSH=false;
+      qSet(qGet().filter(function(x){return x.cid!==it.cid}));
+      try{var ns0=offNotes();ns0.push({t:Date.now(),msg:'فاتورة #'+it.no+' اترفضت: الخصم أكبر من حد دورك — اتعملت من غير حفظ'});offNotesSet(ns0);offBar()}catch(e){}
+      setTimeout(flushQ,80);
     } else {
       it.tries=(Number(it.tries)||0)+1;
       var q3=qGet();for(var j=0;j<q3.length;j++)if(q3[j].cid===it.cid)q3[j].tries=it.tries;
@@ -1338,13 +1380,14 @@ function flushQ(){
 }
 function commitSale(printIt){
   if(!S.cart.length)return;
+  if(S.overDisc){alert("الحد الأقصى للخصم لدورك "+discCap()+"% — قلّل الخصم أو خلي المدير يعملها");return}
   var _pay=($("pay").value||"");
   var _visa=/فيزا|فوري/.test(_pay)||(typeof PM!=="undefined"&&PM&&(PM.mode==="visa"||PM.mode==="split"));
   if(_visa){var _tn=($("transno").value||"").trim();if(!_tn){err("اكتب رقم العملية من ماكينة فوري الأول");$("transno").focus();return}}
   var b=$("save");
   var base=$("cnote").value.trim(),ln=lineNotes();
   var noteTxt=ln?(base?base+" | ملاحظات أصناف: "+ln:"ملاحظات أصناف: "+ln):base;
-  var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:0,gift:!!L.gift}}),
+  var inv={items:S.cart.map(function(L){return {c:L.c,n:L.n,g:L.g,q:lq(L),s:L.s,b:(Number(L.cost)||0),gift:!!L.gift}}),
     discType:"amount",discVal:Number(S.lastDisc)||0,
     pay:$("pay").value,cash:Number(S.payCash)||0,card:Number(S.payCard)||0,level:LEVEL,user:(S.user&&S.user.name)||"",
     cardno:S.custCard||"",pointsUsed:Number(S.ptsUse)||0,
@@ -1407,9 +1450,9 @@ function show(v){
   if(v==="want"){wLoad()}
   if(v==="tr"){trLoadBranches();trDraw();trHist()}
   if(v==="att"){attLoadUsers();attToday();if(!$("attFrom").value){$("attFrom").value=today();$("attTo").value=today()}}
-  if(v==="arch")loadArch();
+  if(v==="arch"){loadArch();loadRecs()}
   if(v==="rep")loadRep();
-  if(v==="stock"){loadStock();loadOffers();loadBundles();loadServices();}
+  if(v==="stock"){loadStock();loadOffers();loadBundles();loadServices();loadPhoto();}
   if(v==="quo")loadQuotes();
   if(v==="cust")loadCust();
   if(v==="ord")loadOrders();
@@ -1655,6 +1698,7 @@ function drawCart(){
   var tot=Math.round((sub-disc-ld)*100)/100;
   newT=Math.round(newT*100)/100;retT=Math.round(retT*100)/100;
   S.lastDisc=Math.round((disc+ld)*100)/100;
+  S.overDisc=(sub>0&&((S.lastDisc-(auto?auto.amt:0))/sub*100)>discCap()+0.001);
   S.lastTotal=tot;
   if(S.mode==="swap"){
     var diff=Math.round((newT-retT)*100)/100;
@@ -2256,6 +2300,7 @@ function loadRep(){
 function repHTML(LIM){
   var d=REP;if(!d)return "";
   var h='<div class="kpis">'+kpi("إجمالي المبيعات",m(d.revenue)+" ج.م")+kpi("إجمالي التكلفة",m(d.cost||0)+" ج.م")+(canDo("profit")?kpi("المكسب",m(d.profit)+" ج.م")+kpi("نسبة المكسب",m(d.profitPct||0)+"%"):"")+kpi("عدد الفواتير",String(d.count))+kpi("المرتجعات",m(d.returns||0)+" ج.م")+kpi("الخصومات",m(d.disc)+" ج.م")+kpi("متوسط الفاتورة",m(d.avg)+" ج.م")+kpi("قطع مباعة",m(d.qty))+kpi("المشتريات في الفترة",m(d.purchases||0)+" ج.م")+kpi("المصروفات",m(d.expenses||0)+" ج.م")+(canDo("profit")?kpi("صافي الربح بعد المصروفات",m(d.netProfit||0)+" ج.م"):"")+'</div>';
+  if(d.photoPages>0){h+='<div class="card"><h2>ربح التصوير</h2><div class="kpis">'+kpi("أوراق مصورة",m(d.photoPages))+kpi("قيمة التصوير",m(d.photoRev)+" ج.م")+(canDo("profit")?kpi("تكلفة التصوير",m(d.photoCost)+" ج.م")+kpi("ربح التصوير",m(d.photoProfit)+" ج.م"):"")+'</div><p class="hint">الربح = سعر بيع التصوير ناقص تكلفة الورقة والحبر المسجلة في تاب المخزون.</p></div>'}
   if(d.pays&&d.pays.length){h+='<div class="card"><h2>طرق الدفع</h2><table class="rt"><thead><tr><th>الطريقة</th><th>عدد الفواتير</th><th>الإجمالي</th></tr></thead><tbody>';
     for(var pi=0;pi<d.pays.length;pi++){var py=d.pays[pi];h+='<tr><td>'+esc(py.p)+'</td><td>'+m(py.n)+'</td><td>'+m(py.t)+' ج.م</td></tr>'}
     h+='</tbody></table></div>'}
@@ -2720,7 +2765,7 @@ function loadSup(){
   $("supinv").hidden=true;
   api({kind:"supledger"}).then(function(d){
     if(!d||!d.ok){if(d&&d.error==="auth"){lockOut();return}$("suplist").innerHTML='<div class="empty">مش قادر أجيب الموردين.</div>';return}
-    SUPS=d.suppliers||[];SUPPAYS=d.payments||[];SRETS=d.returns||[];
+    SUPS=d.suppliers||[];SUPPAYS=d.payments||[];SRETS=d.returns||[];SUPDUES=d.dues||null;dueBoxRender();
     var ti=0,tp=0,to=0;
     for(var z=0;z<SUPS.length;z++){ti+=SUPS[z].inv;tp+=SUPS[z].paid;to+=(SUPS[z].open||0)}
     $("supall").innerHTML='<span>فواتير الموردين: '+m(ti)+' ج.م</span>'
@@ -2997,7 +3042,7 @@ $("paddsup").addEventListener("click",function(){
 $("psave").addEventListener("click",function(){
   var b=this;if(!PC.lines.length)return;
   b.disabled=true;b.textContent="بنحفظ…";
-  var h={sup:$("psup").value,date:$("pdate").value,doc:$("pdoc").value.trim(),branch:$("pbranch").value.trim(),
+  var h={sup:$("psup").value,date:$("pdate").value,doc:$("pdoc").value.trim(),branch:$("pbranch").value.trim(),due:($("pdue")||{}).value,
     disc:PC.disc,items:PC.lines.map(function(L){return {c:L.c,n:L.n,g:L.g,q:L.q,s:L.s}})};
   api({kind:"psave",h:h}).then(function(d){
     b.textContent="حفظ فاتورة المشتريات";
@@ -3164,7 +3209,8 @@ $("usaveBtn").addEventListener("click",function(){
   if(!nm){$("uerr").textContent="اكتب الاسم";$("uerr").hidden=false;return}
   if(!/^\d{4,6}$/.test(pin)){$("uerr").textContent="PIN لازم 4-6 أرقام";$("uerr").hidden=false;return}
   $("uerr").hidden=true;
-  api({kind:"usave",name:nm,pin:pin,role:"كاشير",disc:UPERM.disc,del:UPERM.del,price:UPERM.price,profit:UPERM.profit,reports:UPERM.reports}).then(function(d){
+  var _dm=parseFloat(($("udmax")||{}).value);if(!isFinite(_dm))_dm=UPERM.disc?100:0;
+  api({kind:"usave",name:nm,pin:pin,role:"كاشير",disc:UPERM.disc,del:UPERM.del,price:UPERM.price,profit:UPERM.profit,reports:UPERM.reports,discmax:_dm}).then(function(d){
     if(!d||!d.ok){$("uerr").textContent="مش قادر أحفظ — جرّب تاني";$("uerr").hidden=false;return}
     $("unm").value="";$("upin").value="";loadUsers();logAct("إضافة/تعديل مستخدم",nm);
   });
@@ -3458,7 +3504,7 @@ function renderUsers(){
   var h='<div class="card" style="padding:6px;overflow:auto"><table class="rt"><thead><tr><th>الاسم</th><th>الدور</th><th>صلاحيات</th><th></th></tr></thead><tbody>';
   for(var i=0;i<USERS.length;i++){
     var u=USERS[i],ps=[];
-    if(u.disc)ps.push("يخصم");if(u.del)ps.push("يلغي");if(u.price)ps.push("يعدل سعر");if(u.profit)ps.push("ربح");if(u.reports)ps.push("تقارير");
+    if(u.disc)ps.push("يخصم حتى "+Number(u.discmax!=null?u.discmax:100)+"%");if(u.del)ps.push("يلغي");if(u.price)ps.push("يعدل سعر");if(u.profit)ps.push("ربح");if(u.reports)ps.push("تقارير");
     h+='<tr><td style="font-weight:800">'+esc(u.name)+'</td><td style="font-size:11.5px">'+esc(u.role)+'</td>'
      +'<td style="font-size:11px">'+esc(ps.join(" · ")||"بدون")+'</td>'
      +'<td><button class="btn sm gh" data-ud="'+esc(u.name)+'" style="display:inline-block;width:auto;margin:0;padding:6px 9px">حذف</button></td></tr>';
@@ -5495,8 +5541,8 @@ function addService(no){
   if(s.bulk>0&&s.from>0&&q>=s.from)price=s.bulk;
   var ln=null;
   for(var j=0;j<S.cart.length;j++){if(S.cart[j].c===""&&S.cart[j].n===s.name){ln=S.cart[j];break}}
-  if(ln){ln.q=ln.q+q;ln.s=price}
-  else S.cart.push({c:"",n:s.name,q:q,s:price,free:1});
+  if(ln){ln.q=ln.q+q;ln.s=price;ln.cost=r2n((Number(ln.cost)||0)+q*(Number(s.cost)||0))}
+  else S.cart.push({c:"",n:s.name,q:q,s:price,free:1,cost:r2n(q*(Number(s.cost)||0))});
   note(s.name+" × "+q+" — "+m(price*q)+" ج.م");
   drawCart();
 }
@@ -5510,7 +5556,8 @@ $("svSave").addEventListener("click",function(){
   if(!n){servErr("اكتب اسم الخدمة");return}
   if(!(p>0)){servErr("اكتب سعر أكبر من صفر");return}
   servErr("");var btn=this;btn.disabled=true;btn.textContent="بيحفظ…";
-  api({kind:"servsave",name:n,price:p,bulk:b2,from:f}).then(function(d){
+  var _sc=parseFloat(($("svCost")||{}).value);if(!isFinite(_sc)||_sc<0)_sc=0;
+  api({kind:"servsave",name:n,price:p,bulk:b2,from:f,cost:_sc}).then(function(d){
     btn.disabled=false;btn.textContent="حفظ الخدمة";
     if(!d||!d.ok){servErr("مش قادر أحفظ الخدمة");return}
     note("خدمة «"+n+"» اتحفظت");
@@ -5878,6 +5925,138 @@ function newBooking(){
     note("مفيش فاتورة للطباعة");
   });
 })();
+
+/* ===== تصوير: تكلفة وربح ===== */
+var PHOTO={bwCost:0.35,clCost:1.2,bw1:1.5,bw2:2,cl1:5,cl2:7,min:5};
+var SUPDUES=null,DUES=null,RECS=[];
+function discCap(){var u=S.user||{};var v=Number(u.discmax);return (u.discmax!=null&&isFinite(v))?v:100}
+function loadPhoto(){
+  return api({kind:"photoget"}).then(function(d){
+    if(d&&d.ok&&d.photo){for(var k in d.photo)if(d.photo.hasOwnProperty(k))PHOTO[k]=Number(d.photo[k])||0}
+    photoBar();photoFill();
+  }).catch(function(){photoBar()});
+}
+function photoFill(){
+  var map={phBwCost:"bwCost",phClCost:"clCost",phBw1:"bw1",phBw2:"bw2",phCl1:"cl1",phCl2:"cl2",phMin:"min"};
+  for(var id in map){var el=$(id);if(el&&!el.value)el.value=PHOTO[map[id]]}
+}
+function photoBar(){
+  var bar=$("photoBar");if(!bar)return;
+  var defs=[["bw1","أبيض وجه"],["bw2","أبيض وجهين"],["cl1","ألوان وجه"],["cl2","ألوان وجهين"]],h="";
+  for(var i=0;i<defs.length;i++){var k=defs[i][0];h+='<button class="btn gh sm" data-photo="'+k+'" style="width:auto;padding:7px 12px;margin:0">تصوير '+defs[i][1]+' — '+m(PHOTO[k])+'</button>'}
+  bar.innerHTML=h?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">'+h+'</div>':"";
+}
+function addPhoto(kind){
+  var price=Number(PHOTO[kind])||0;
+  if(!(price>0)){alert("سعر التصوير مش متسجل — سجله من تاب المخزون");return}
+  var isCl=String(kind).indexOf("cl")===0,two=(kind==="bw2"||kind==="cl2");
+  var cpp=Number(isCl?PHOTO.clCost:PHOTO.bwCost)||0;
+  var label=(isCl?"تصوير ألوان":"تصوير أبيض")+(two?" وجهين":" وجه");
+  var qv=prompt("عدد الأوراق؟","1");if(qv===null)return;
+  var q=parseFloat(qv);if(!(q>0))q=1;
+  var unit=price,minAmt=Number(PHOTO.min)||0;
+  if(minAmt>0&&r2n(q*price)<minAmt){unit=r2n(minAmt/q);note("أقل طلب تصوير "+m(minAmt)+" ج.م")}
+  var ln=null;
+  for(var j=0;j<S.cart.length;j++){if(S.cart[j].c===""&&S.cart[j].n===label&&Math.abs(Number(S.cart[j].s)-unit)<0.001){ln=S.cart[j];break}}
+  if(ln){ln.q=ln.q+q;ln.cost=r2n((Number(ln.cost)||0)+q*cpp)}
+  else S.cart.push({c:"",n:label,g:"تصوير",s:unit,q:q,free:1,cost:r2n(q*cpp)});
+  note(label+" × "+q+" — "+m(r2n(unit*q))+" ج.م");
+  drawCart();
+}
+(function(){
+  var b=$("phSave");
+  if(b)b.addEventListener("click",function(){
+    var map={phBwCost:"bwCost",phClCost:"clCost",phBw1:"bw1",phBw2:"bw2",phCl1:"cl1",phCl2:"cl2",phMin:"min"},o={};
+    for(var id in map){var el=$(id),v=el?parseFloat(el.value):NaN;if(!(v>0)){alert("اكتب قيمة أكبر من صفر في كل حقول التصوير");return}o[map[id]]=v}
+    b.disabled=true;b.textContent="بيحفظ…";
+    api({kind:"photoset",photo:o}).then(function(d){
+      b.disabled=false;b.textContent="حفظ إعدادات التصوير";
+      if(!d||!d.ok){alert("مش قادر أحفظ الإعدادات");return}
+      if(d.photo)for(var k in d.photo)if(d.photo.hasOwnProperty(k))PHOTO[k]=Number(d.photo[k])||0;
+      photoBar();note("إعدادات التصوير اتحفظت");
+    }).catch(function(){b.disabled=false;b.textContent="حفظ إعدادات التصوير";alert("مش قادر أوصل للسيرفر")});
+  });
+  var pb=$("photoBar");
+  if(pb)pb.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-photo]"):null;if(t)addPhoto(t.getAttribute("data-photo"))});
+})();
+/* ===== مواعيد سداد الموردين ===== */
+function dueBoxRender(){
+  var box=$("dueBox");if(!box)return;
+  var d=SUPDUES;if(!d||!(d.count>0)){box.innerHTML="";return}
+  var h='<div style="background:#fff8e6;border:1.5px solid #f6ba28;border-radius:12px;padding:10px;margin:8px 0">'
+    +'<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">مواعيد سداد الموردين</div>';
+  if(d.late>0)h+='<div style="font-size:13px;color:#c2265a;font-weight:800">متأخر: '+d.late+' فاتورة — '+m(d.lateAmt)+' ج.م</div>';
+  if(d.soon>0)h+='<div style="font-size:13px;color:#8a6100;font-weight:800">مستحق خلال أسبوع: '+d.soon+' فاتورة — '+m(d.soonAmt)+' ج.م</div>';
+  if(d.list&&d.list.length){
+    h+='<table class="rt" style="margin-top:6px"><thead><tr><th>المورد</th><th>الفاتورة</th><th>الاستحقاق</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>';
+    var n=Math.min(d.list.length,10);
+    for(var i=0;i<n;i++){var x=d.list[i];
+      h+='<tr><td>'+esc(x.sup)+'</td><td>'+esc(x.no)+'</td><td style="font-size:11.5px">'+esc(x.due||"—")+'</td><td>'+m(x.left)+'</td><td style="font-size:11.5px;font-weight:800;color:'+(x.state==="متأخر"?"#c2265a":(x.state==="قريب"?"#8a6100":"#41506b"))+'">'+esc(x.state)+(x.days<0?" (متأخر "+Math.abs(x.days)+" يوم)":(x.days===0?" (النهاردة)":" (بعد "+x.days+" يوم)"))+'</td></tr>'}
+    h+='</tbody></table>';
+  }
+  box.innerHTML=h+'</div>';
+}
+function dueCheck(){
+  api({kind:"dues"}).then(function(d){
+    if(!d||!d.ok)return;
+    DUES=d;SUPDUES=d;
+    if(d.late>0)note("تنبيه: "+d.late+" فاتورة مورد متأخرة — "+m(d.lateAmt)+" ج.م");
+    else if(d.soon>0)note("تنبيه: "+d.soon+" فاتورة مورد مستحقة خلال أسبوع");
+    dueBoxRender();
+  }).catch(function(){});
+}
+/* ===== الفواتير المتكررة ===== */
+function loadRecs(){
+  var box=$("recList");if(!box)return;
+  api({kind:"reclist"}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='<div class="empty">مش قادر أجيب الفواتير المتكررة.</div>';return}
+    RECS=d.list||[];
+    if(!RECS.length){box.innerHTML='<div class="empty">مفيش فواتير متكررة لسه.</div>';return}
+    var h='<table class="rt"><thead><tr><th>الاسم</th><th>يوم الشهر</th><th>الصافي</th><th>آخر إصدار</th><th></th></tr></thead><tbody>';
+    for(var i=0;i<RECS.length;i++){var r=RECS[i];
+      h+='<tr><td style="font-weight:800">'+esc(r.name)+(r.due?' <span class="badge" style="background:#fff8e6;border:1px solid #f6ba28">مستحقة</span>':"")+'</td><td>'+esc(r.day)+'</td><td>'+m(r.net)+'</td><td style="font-size:11.5px">'+esc(r.last||"—")+'</td>'
+       +'<td style="white-space:nowrap"><button class="btn sm gh" data-recgo="'+r.r+'" style="display:inline-block;width:auto;margin:0;padding:6px 9px">مراجعة وإصدار</button> <button class="del" data-recdel="'+r.r+'">حذف</button></td></tr>';
+    }
+    box.innerHTML=h+'</tbody></table>';
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أوصل للسيرفر.</div>'});
+}
+function recIssue(row){
+  var r=null;for(var i=0;i<RECS.length;i++)if(Number(RECS[i].r)===Number(row))r=RECS[i];
+  if(!r)return;
+  var lines="",its=r.it||[];
+  for(var j=0;j<its.length;j++)lines+="\n• "+its[j].n+" × "+its[j].q+" = "+m(r2n(Number(its[j].q)*Number(its[j].s)))+" ج.م";
+  var msg="مراجعة الفاتورة المتكررة: "+r.name+"\nالعميل: "+(r.cust||"—")+lines
+    +"\n\nالإجمالي: "+m(r.total)+" ج.م\nالخصم: "+m(r.disc)+" ج.م\nالصافي: "+m(r.net)+" ج.م\nطريقة الدفع: "+r.pay+"\n\nأصدر الفاتورة؟";
+  if(!confirm(msg))return;
+  api({kind:"recissue",r:r.r,user:(S.user&&S.user.name)||""}).then(function(d){
+    if(!d||!d.ok){alert(d&&d.error==="discmax"?"الخصم أكبر من حد دورك — نادي المدير":"مش قادر أصدر الفاتورة");return}
+    note("اتصدرت فاتورة #"+d.no+" — "+m(d.total)+" ج.م");
+    loadRecs();loadArch();initNo();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+}
+(function(){
+  var b=$("recSave");
+  if(b)b.addEventListener("click",function(){
+    var f=($("recFrom").value||"").trim();if(!f){alert("اكتب رقم الفاتورة اللي هتتكرر");return}
+    var nm=($("recName").value||"").trim(),dy=parseFloat($("recDay").value||0);
+    b.disabled=true;b.textContent="بيحفظ…";
+    api({kind:"recsave",from:f,name:nm,day:dy,note:""}).then(function(d){
+      b.disabled=false;b.textContent="حفظ كفاتورة متكررة";
+      if(!d||!d.ok){alert(d&&d.error==="notfound"?"مفيش فاتورة بالرقم ده في الأرشيف":(d&&d.error==="empty"?"الفاتورة مالهاش بنود":"مش قادر أحفظ"));return}
+      $("recFrom").value="";$("recName").value="";
+      note("اتحفظت كفاتورة متكررة ("+d.items+" بند)");
+      loadRecs();
+    }).catch(function(){b.disabled=false;b.textContent="حفظ كفاتورة متكررة";alert("مش قادر أوصل للسيرفر")});
+  });
+  var box=$("recList");
+  if(box)box.addEventListener("click",function(e){
+    var g=e.target.closest?e.target.closest("[data-recgo]"):null;
+    if(g){recIssue(g.getAttribute("data-recgo"));return}
+    var dl=e.target.closest?e.target.closest("[data-recdel]"):null;
+    if(dl){if(!confirm("حذف الفاتورة المتكررة؟"))return;
+      api({kind:"recdel",r:dl.getAttribute("data-recdel")}).then(function(){loadRecs()}).catch(function(){alert("مش قادر أوصل للسيرفر")})}
+  });
+})();
 /* ===== شبكة أمان للتابات + إصدار ===== */
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest(".tabs button[id^='t-']"):null;
@@ -5909,6 +6088,7 @@ document.addEventListener("click",function(e){
     loadItems();initNo();
     whoLogin();
     setTimeout(function(){offBar();if(navigator.onLine)offSync()},1500);
+    setTimeout(function(){try{loadPhoto();dueCheck()}catch(e){}},2400);
   }
   else{$("gate").hidden=false;$("pk").focus()}
 })();
