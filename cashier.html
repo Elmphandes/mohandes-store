@@ -1161,6 +1161,15 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 <div id="drawSlip" style="display:none"></div>
 <script>
 (function(){
+/* ===== حماية: أي تنبيه من غير نص مايظهرش ===== */
+(function(){
+  var _a=window.alert;
+  window.alert=function(m){
+    var t=(m===null||m===undefined)?"":String(m).trim();
+    if(!t){try{document.documentElement.setAttribute("data-alert-empty","1")}catch(e1){}return;}
+    try{return _a.call(window,t)}catch(e2){}
+  };
+})();
 var U="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";
 var K="mh-cash-key";
 var SHOP="مكتبة المهندس", PH="01154322664", WA="01122273609", ADDR="العبور";
