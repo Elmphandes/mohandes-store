@@ -1003,6 +1003,22 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 
     <section id="v-stock" hidden>
       <div class="card">
+        <h2>متغيّرات الأصناف</h2>
+        <p class="hint">اربط صنف بصنف أب عشان يبقى خيار جواه (لون/مقاس/جزء). الصنف المتغير بيفضل صنف عادي بسعره وباركوده ورصيده، وبيتخفي من شاشة البيع لوحده وبيظهر جوه اختيار الأب.</p>
+        <div class="prow">
+          <div><label for="vP">كود الصنف الأب</label><input id="vP" type="text" dir="ltr"></div>
+          <div><label for="vC">كود الصنف المتغير</label><input id="vC" type="text" dir="ltr"></div>
+        </div>
+        <div class="prow">
+          <div><label for="vAt">الخاصية</label><input id="vAt" type="text" placeholder="لون / مقاس / جزء"></div>
+          <div><label for="vVal">القيمة</label><input id="vVal" type="text" placeholder="أحمر / كبير / الجزء الأول"></div>
+        </div>
+        <button class="btn nv sm" id="vSave">ربط</button>
+        <p class="err" id="vErr" hidden></p>
+        <div id="vList" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
         <h2>عروض مؤقتة (خصم بمدة)</h2>
         <p class="hint">الخصم بيتطبق تلقائيًا في شاشة البيع طول المدة المحددة.</p>
         <div class="prow">
@@ -1875,20 +1891,23 @@ function match(it,q){
   return (it.n||"").toLowerCase().indexOf(q)>-1||String(it.c).toLowerCase().indexOf(q)>-1||String(it.bc||"").toLowerCase().indexOf(q)>-1||(it.g||"").toLowerCase().indexOf(q)>-1;
 }
 function card_(it){
+  var VN=(VPAR[String(it.c)]||[]).length;
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
   var im=sp_(u,"im",L);
   var soon=it.st==="قريبًا";
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
   return '<div class="ic'+((out||soon||zero)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
-    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":(it.off>0?('<s style="opacity:.55;font-size:11px">'+m(pp)+'</s> '+m(Math.round(pp*(1-it.off/100)*100)/100)):m(pp))+" ج.م")+'</span>'+(it.off>0?'<span class="av" style="color:#c2265a;font-weight:800">خصم '+m(it.off)+'%</span>':((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av))+'</div></div>';
+    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":(it.off>0?('<s style="opacity:.55;font-size:11px">'+m(pp)+'</s> '+m(Math.round(pp*(1-it.off/100)*100)/100)):m(pp))+" ج.م")+'</span>'+(it.off>0?'<span class="av" style="color:#c2265a;font-weight:800">خصم '+m(it.off)+'%</span>':((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av))+(VN?('<span class="av" style="color:#0b1f4d;font-weight:800">'+VN+' خيار</span>'):'')+'</div></div>';
 }
 function renderItems(){
+  if(!VLOADED){loadVars(function(){renderItems()});}
   var q=($("q").value||"").trim(),h="",c=0,list=[];
   var f=FILTER;
   if(f==="top"&&!TOP.length)f="all";
   for(var i=0;i<S.items.length;i++){
     var it=S.items[i];
+    if(!q&&VMAP[String(it.c)])continue;
     if(f==="top"){ if(TOPI[String(it.c)]==null)continue; if(q&&!match(it,q))continue; list.push(it); continue; }
     if(f!=="all"&&(it.g||"أخرى")!==f)continue;
     if(!match(it,q))continue;
@@ -1984,7 +2003,69 @@ function ordToInvoice(row,no){
   });
 }
 function itemByCode(c){for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(c))return S.items[i];return null}
+var VARS=[],VMAP={},VPAR={},VLOADED=false;
+function loadVars(cb){
+  capi({kind:"vlist"}).then(function(d){
+    if(d&&d.ok){
+      VARS=d.rows||[];VMAP={};VPAR={};
+      for(var i=0;i<VARS.length;i++){var r=VARS[i];VMAP[String(r.c)]=String(r.p);if(!VPAR[String(r.p)])VPAR[String(r.p)]=[];VPAR[String(r.p)].push(r)}
+    }
+    VLOADED=true;if(cb)cb();
+  }).catch(function(){VLOADED=true;if(cb)cb()});
+}
+function varPick(pc){
+  var list=VPAR[String(pc)]||[];
+  var box=document.getElementById("varMdl");
+  if(!box){
+    box=document.createElement("div");box.id="varMdl";box.className="mdl";box.innerHTML='<div class="in" id="varBody"></div>';
+    document.body.appendChild(box);
+    box.addEventListener("click",function(e){if(e.target===box)box.hidden=true});
+  }
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:15px">اختار الخيار</b><button id="varX" style="border:0;background:#eef2fb;border-radius:9px;padding:5px 11px;font:inherit;font-weight:800;cursor:pointer">×</button></div>';
+  for(var i=0;i<list.length;i++){
+    var r=list[i],it=null;
+    for(var j=0;j<S.items.length;j++)if(String(S.items[j].c)===String(r.c)){it=S.items[j];break}
+    if(!it)continue;
+    var q=Number(it.q)||0,pp=priceOf(it);
+    h+='<button data-vp="'+esc(r.c)+'" style="display:block;width:100%;text-align:right;margin:0 0 6px;padding:10px;border:1.5px solid #cfd8e8;border-radius:10px;background:#fff;font:inherit;font-weight:800;cursor:pointer">'
+      +esc(r.at||'')+': '+esc(r.val||'')+' — '+esc(it.n)+' <span style="color:#0f7a3d">'+m(pp)+' ج.م</span> <span style="font-size:11px;color:#64748b">'+(q>0?('متاح '+m(q)):'نفدت')+'</span></button>';
+  }
+  document.getElementById("varBody").innerHTML=h;
+  box.hidden=false;
+  var x=document.getElementById("varX");if(x)x.addEventListener("click",function(){box.hidden=true});
+  var bs=document.querySelectorAll("#varBody [data-vp]");
+  for(var k=0;k<bs.length;k++)bs[k].addEventListener("click",function(){box.hidden=true;addItem(this.getAttribute("data-vp"))});
+}
+function vRender(){
+  var b=document.getElementById("vList");if(!b)return;
+  if(!VARS.length){b.innerHTML='<div class="empty">مفيش متغيرات مربوطة.</div>';return}
+  var h='<table class="rt"><thead><tr><th>الأب</th><th>المتغير</th><th>الخاصية</th><th>القيمة</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<VARS.length;i++){var r=VARS[i];
+    h+='<tr><td class="sm">'+esc(r.p)+'</td><td class="sm">'+esc(r.c)+'</td><td>'+esc(r.at||'')+'</td><td>'+esc(r.val||'')+'</td><td><button class="btn sm gh" data-vd="'+esc(r.c)+'" style="width:auto;padding:4px 8px;margin:0">فك</button></td></tr>'}
+  h+='</tbody></table>';b.innerHTML=h;
+}
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t)return;
+  if(t.id==="vSave"){
+    var p=(document.getElementById("vP").value||"").trim(),c=(document.getElementById("vC").value||"").trim();
+    var at=(document.getElementById("vAt").value||"").trim(),val=(document.getElementById("vVal").value||"").trim();
+    var er=document.getElementById("vErr");
+    if(!p||!c){if(er){er.hidden=false;er.textContent="اكتب كود الأب وكود المتغير"}return}
+    capi({kind:"vsave",p:p,c:c,at:at,val:val,user:(S.user&&S.user.name)||""}).then(function(d){
+      if(d&&d.ok){if(er)er.hidden=true;loadVars(function(){vRender();renderItems()});note("اتربط المتغير")}
+      else if(d&&d.error==="perm"){if(er){er.hidden=false;er.textContent="مالكش صلاحية تعديل المتغيرات"}}
+      else {if(er){er.hidden=false;er.textContent="مش قادر أربط — اتأكد من الأكواد"}}
+    }).catch(function(){});
+    return;
+  }
+  if(t.id==="t-stock"){loadVars(vRender);return}
+  var vd=t.getAttribute?t.getAttribute("data-vd"):null;
+  if(vd){capi({kind:"vdel",c:vd,user:(S.user&&S.user.name)||""}).then(function(){loadVars(function(){vRender();renderItems()})});}
+});
+
 function addItem(code){
+  if(VPAR[String(code)]&&VPAR[String(code)].length){varPick(code);return}
+  if(!VLOADED)loadVars(function(){renderItems()});
   var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
   if(!it)return;
   if(it.st==="قريبًا"){note("«"+it.n+"» لسه ما نزلش — السعر قريبًا، ومتاح للحجز بعربون 100 جنيه");return}
