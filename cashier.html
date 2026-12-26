@@ -903,6 +903,17 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <button class="btn nv sm" id="bakBtn">نسخة احتياطية دلوقتي</button>
         <div id="bakList" style="margin-top:8px"></div>
       </div>
+      <div class="card">
+        <h2>إعدادات الطباعة</h2>
+        <p class="hint">مقاس ورق الإيصال وحجم الخط والنص اللي بيطبع تحت الإيصال.</p>
+        <div class="prow">
+          <div><label for="prW">عرض الورق</label><select id="prW"><option value="80">80 مم</option><option value="72">72 مم</option><option value="58">58 مم</option></select></div>
+          <div><label for="prZ">حجم الخط</label><select id="prZ"><option value="100">عادي</option><option value="110">أكبر 10%</option><option value="120">أكبر 20%</option></select></div>
+        </div>
+        <div class="prow"><div><label for="prFoot">نص تحت الإيصال</label><input id="prFoot" type="text" maxlength="60" placeholder="مثال: شكرًا لتعاملكم معنا"></div></div>
+        <button class="btn gh sm" id="prTest">تجربة طباعة</button>
+        <p class="hint">التغيير بيتطبق على كل الإيصالات بعد كده، ومحفوظ على الجهاز.</p>
+      </div>
       <div id="usersBody"></div>
       <div class="card"><h2>سجل الحركات</h2><div id="logBody"><div class="empty">…</div></div></div>
     </section>
@@ -6841,6 +6852,34 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <style>@media print{body.hasRcptH #rcpt,body.hasRcptH #rcpt2{display:none!important}body.drawmode #rcptH{display:none!important}}</style>
+<script>
+(function(){
+ var KEY='mh-pr';
+ function cfg(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
+ function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+ function apply(){
+   var c=cfg(),w=c.w||80,z=c.z||100;
+   var st=document.getElementById('prStyle');
+   if(!st){st=document.createElement('style');st.id='prStyle';document.head.appendChild(st)}
+   st.textContent='#prFootOut{display:none}@media print{@page{size:'+w+'mm auto;margin:0}#rcpt{font-size:'+z+'%}#prFootOut{display:block!important;text-align:center;font-size:10px;margin-top:4px}}';
+   var f=document.getElementById('prFootOut');
+   if(!f){var rc=document.getElementById('rcpt');if(rc){f=document.createElement('div');f.id='prFootOut';rc.appendChild(f)}}
+   if(f)f.textContent=c.foot||'';
+   var s1=document.getElementById('prW'),s2=document.getElementById('prZ'),i1=document.getElementById('prFoot');
+   if(s1)s1.value=String(w);if(s2)s2.value=String(z);if(i1)i1.value=c.foot||'';
+ }
+ window.prInit=function(){
+   var s1=document.getElementById('prW');if(!s1){return}
+   s1.onchange=function(){var c=cfg();c.w=Number(this.value)||80;save(c);apply()};
+   var s2=document.getElementById('prZ');if(s2)s2.onchange=function(){var c=cfg();c.z=Number(this.value)||100;save(c);apply()};
+   var i1=document.getElementById('prFoot');if(i1)i1.onchange=function(){var c=cfg();c.foot=this.value.trim();save(c);apply()};
+   var t=document.getElementById('prTest');if(t)t.onclick=function(){try{window.print()}catch(e){}};
+   apply();
+ };
+ if(document.readyState!=='loading'){setTimeout(function(){try{prInit()}catch(e){}},700)}
+ else document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{prInit()}catch(e){}},700)});
+})();
+</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
