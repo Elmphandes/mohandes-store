@@ -2182,13 +2182,13 @@ function rcptHTML(v,label){
   h+='</tbody></table><div class="rc-dash"></div>';
   if(!v.priceTBD)h+='<div class="rc-row"><span>الإجمالي قبل الخصم</span><span>'+m(v.subtotal)+'</span></div>';
   if(v.disc>0)h+='<div class="rc-row"><span>'+esc(v.discLbl||'الخصم')+'</span><span>- '+m(v.disc)+'</span></div>';
-  h+='<div class="rc-big"><span>الإجمالي</span><span>'+(v.priceTBD?'يتحدد لاحقًا':m(v.total)+' ج.م')+'</span></div>';
+  h+='<div class="rc-big"><span>الإجمالي</span><span>'+((v.priceTBD&&!(v.total>0))?'يتحدد لاحقًا':(m(v.total)+' ج.م'+((v.priceTBD&&v.unpriced>0)?(' + '+v.unpriced+' بند'):'')))+'</span></div>';
   if(v.ptsAfter!=null){h+='<div class="rc-row"><span>نقط الفاتورة دي</span><span>+'+m(v.ptsEarned)+'</span></div>';h+='<div class="rc-row"><span>إجمالي نقطك بعد الفاتورة</span><span>'+m(v.ptsAfter)+'</span></div>'}
   h+='<div class="rc-row"><span>طريقة الدفع</span><span>'+esc(v.pay||'كاش')+'</span></div>';
   if(v.cash>0&&v.card>0){h+='<div class="rc-row"><span>كاش</span><span>'+m(v.cash)+' ج.م</span></div><div class="rc-row"><span>فيزا</span><span>'+m(v.card)+' ج.م</span></div>'}
   if(v.dep>0){
     h+='<div class="rc-row"><span>عربون مدفوع يوم '+esc(v.depDate||'')+'</span><span>- '+m(v.dep)+' ج.م</span></div>';
-    h+='<div class="rc-big"><span>المطلوب</span><span>'+(v.priceTBD?'يتحدد عند الاستلام':m(Math.round((v.total-v.dep)*100)/100)+' ج.م')+'</span></div>';
+    h+='<div class="rc-big"><span>المطلوب</span><span>'+((v.priceTBD&&!(v.total>0))?'يتحدد عند الاستلام':m(Math.round((v.total-v.dep)*100)/100)+' ج.م'+((v.priceTBD&&v.unpriced>0)?(' + '+v.unpriced+' بند'):''))+'</span></div>';
   }
   if(v.bk){
     h+='<div class="rc-dash"></div><div class="rc-c" style="font-weight:800">الحجز متاح من خلال الموقع</div>';
@@ -2224,7 +2224,7 @@ function drawRcpt(v){
 function bookReceipt(bk){
   var _tbd=(bk.items||[]).some(function(x){return !(x.s>0)});
   var v={bk:true,no:bk.no,day:bk.day,time:bk.time,customer:bk.customer,phone:bk.phone,
-         subtotal:bk.total,disc:0,total:bk.total,dep:bk.dep,depDate:bk.day,items:bk.items,pay:"عربون",priceTBD:_tbd};
+         subtotal:bk.total,disc:0,total:bk.total,dep:bk.dep,depDate:bk.day,items:bk.items,pay:"عربون",priceTBD:_tbd,unpriced:Number(bk.unpriced||0)};
   S.inv=v;S.bkMode=true;S.rcu=null;
   var u1=rcptURL(v);
   var v2={};for(var k in v)v2[k]=v[k];v2.bkLabel="نسخة المكتبة";
