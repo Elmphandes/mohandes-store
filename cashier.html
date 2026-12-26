@@ -6857,16 +6857,22 @@ document.addEventListener("click",function(e){
 </script>
 <style>@media print{body.hasRcptH #rcpt,body.hasRcptH #rcpt2{display:none!important}body.drawmode #rcptH{display:none!important}}
 @media (min-width:900px){
-  .tabs{position:fixed;inset-inline-end:0;top:var(--hdh,54px);bottom:0;width:198px;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:10px 8px 24px;overflow-y:auto;background:#fff;border-inline-start:1px solid #e2e9f7;box-shadow:-3px 0 12px rgba(11,31,77,.08);z-index:16;align-items:stretch}
+  .tabs{position:fixed;inset-inline-start:0;top:var(--hdh,54px);bottom:0;width:198px;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:10px 8px 24px;overflow-y:auto;background:#fff;border-inline-end:1px solid #e2e9f7;box-shadow:3px 0 12px rgba(11,31,77,.08);z-index:16;align-items:stretch;transition:transform .18s ease}
   .tabs button{flex:0 0 auto;width:100%;text-align:right;padding:9px 11px;font-size:13px;border-radius:10px;border:0;background:transparent;display:flex;align-items:center;justify-content:flex-start;gap:6px}
   .tabs button.on{background:#0b1f4d;color:#fff}
   .tabs button:not(.on):hover{background:#eef4ff}
   .tabs .navgrp{font-size:11px;font-weight:800;color:#7b8aa8;padding:9px 11px 3px;letter-spacing:.2px;border-top:1px solid #eef2fa;margin-top:4px}
   .tabs .navgrp:first-child{border-top:0;margin-top:0}
-  body{padding-inline-end:198px}
+  body{padding-inline-start:198px}
   .wrap{max-width:none;margin:0;padding:12px 14px 48px}
-  .hd{padding-inline-end:204px}
+  .hd{padding-inline-start:204px}
+  body.navhid{padding-inline-start:0}
+  body.navhid .hd{padding-inline-start:0}
+  body.navhid .tabs{transform:translateX(210px);visibility:hidden}
+  #navTog{position:fixed;top:calc(var(--hdh,54px) + 8px);inset-inline-start:198px;z-index:22;background:#0b1f4d;color:#fff;border:0;border-radius:10px 0 0 10px;padding:9px 11px;font:800 15px Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(11,31,77,.3);transition:inset-inline-start .18s ease}
+  body.navhid #navTog{inset-inline-start:0;border-radius:0 10px 10px 0}
 }
+@media (max-width:899px){#navTog{display:none}}
 </style>
 <script>
 (function(){
@@ -6929,7 +6935,21 @@ document.addEventListener("click",function(e){
   bar.appendChild(frag);
   bar.setAttribute('data-nav','1');
  }
- if(document.readyState!=='loading'){setTimeout(navBuild,900)}else document.addEventListener('DOMContentLoaded',function(){setTimeout(navBuild,900)});
+
+ function navTogInit(){
+  if(document.getElementById('navTog'))return;
+  var b=document.createElement('button');b.id='navTog';b.type='button';b.textContent='\u2630';
+  b.title='إظهار/إخفاء القائمة';
+  b.addEventListener('click',function(){
+    var hid=document.body.classList.toggle('navhid');
+    try{localStorage.setItem('mh-navhid',hid?'1':'0')}catch(e){}
+    setTimeout(function(){window.dispatchEvent(new Event('resize'))},220);
+  });
+  document.body.appendChild(b);
+  var v='0';try{v=localStorage.getItem('mh-navhid')||'0'}catch(e){}
+  if(v==='1')document.body.classList.add('navhid');
+ }
+ if(document.readyState!=='loading'){setTimeout(function(){navBuild();navTogInit()},900)}else document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){navBuild();navTogInit()},900)});
  window.navBuild=navBuild;
 })();
 </script>
