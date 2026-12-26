@@ -3079,7 +3079,7 @@ $("blist").addEventListener("click",function(e){
 $("blist").addEventListener("click",function(e){
 /* ===== تسليم جزء من الحجز ===== */
 function bpartCat(code){var it=null;for(var i=0;i<S.items.length;i++){if(String(S.items[i].c)===String(code)){it=S.items[i];break}}return it?String(it.g||""):""}
-function bpartIsBook(code){var g=bpartCat(code);if(!g)return false;if(/ادوات|أدوات|مكتبي/.test(g))return false;if(/تصوير|خدم/.test(g))return false;return true}
+function bpartIsBook(code){var g=bpartCat(code);if(!g)return true;if(/ادوات|أدوات|مكتبي/.test(g))return false;if(/تصوير|خدم/.test(g))return false;return true}
 function bpartPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=8)return 12;return 14}
 function bpartOpen(no){
   var bk=null,all=BKS||[];
@@ -3088,7 +3088,7 @@ function bpartOpen(no){
   var items=bk.items||[];
   if(!items.length){note('مفيش بنود في الحجز');return}
   var cnt=0;
-  for(var c0=0;c0<items.length;c0++){var L0=items[c0];if(L0.c&&bpartIsBook(L0.c))cnt+=Number(L0.q||0)}
+  for(var c0=0;c0<items.length;c0++){var L0=items[c0];if(bpartIsBook(L0.c))cnt+=Number(L0.q||0)}
   var pct=bpartPct(cnt);
   var rows='';
   for(var j=0;j<items.length;j++){
@@ -3120,7 +3120,7 @@ function bpartOpen(no){
       if(q>items[k].q)q=items[k].q;
       var lt=q*Number(items[k].s||0);
       sub+=lt;nq+=q;
-      if(items[k].c&&bpartIsBook(items[k].c))disc+=lt*pct/100;
+      if(bpartIsBook(items[k].c))disc+=lt*pct/100;
     }
     var tot=Math.round((sub-disc)*100)/100;
     var el=document.getElementById('bpSum');
@@ -3171,7 +3171,7 @@ document.addEventListener('click',function(e){
   if(dlv){
     var no=dlv.getAttribute("data-bdlv"),card=dlv.closest(".supc"),sel=card.querySelector("[data-bpay]");
     var _t=Number(card.getAttribute("data-tot")||0),_p=Number(card.getAttribute("data-paid")||0);
-    if(!confirm("تسليم الحجز رقم "+no+"؟\nالإجمالي: "+m(_t)+" ج.م\nالعربون المحصّل: "+m(_p)+" ج.م\nالمطلوب عند التسليم: "+m(Math.max(0,_t-_p))+" ج.م\n\nالكمية هتنزل من المخزون وتتطبع فاتورة."))return;
+    if(!confirm("تسليم الحجز رقم "+no+"؟\nالإجمالي: "+m(_t)+" ج.م\nالعربون المحصّل: "+m(_p)+" ج.م\nالمطلوب عند التسليم: "+m(Math.max(0,_t-_p))+" ج.م\n\nالكمية هتنزل من المخزون وتتطبع فاتورة، وهيتطبق خصم عدد كتب الحجز."))return;
     dlv.disabled=true;dlv.textContent="…";
     api({kind:"bdeliver",no:no,pay:sel?sel.value:"كاش"}).then(function(r){
       dlv.disabled=false;dlv.textContent="تم التسليم";
