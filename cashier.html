@@ -7171,6 +7171,7 @@ function cmpLoad(){
   });
   var t=document.getElementById('t-cust');
   if(t)t.addEventListener('click',function(){setTimeout(cmpLoad,700)});
+  setTimeout(cmpLoad,2500);
  }
  if(document.readyState!=='loading')setTimeout(hk,1600);else document.addEventListener('DOMContentLoaded',function(){setTimeout(hk,1600)});
 })();
