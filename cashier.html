@@ -2855,7 +2855,7 @@ function loadBooks(){
       h+='<div class="supc" data-bno="'+esc(b.no)+'" data-tot="'+Number(b.total||0)+'" data-paid="'+paid+'">'
         +'<div class="shead"><div class="snm">حجز #'+esc(b.no)+' — '+esc(b.customer)+((b.unpriced>0)?(' <span style="background:#ffe8ee;color:#c2265a;border:1px solid #f3c3cd;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800">'+b.unpriced+' بند محتاج ربط</span>'):(hasManual?' <span style="background:#fff3d6;color:#8a5a00;border:1px solid #f0d9a8;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800">بند يدوي</span>':''))+'</div>'
         +(b.phone?'<a class="sph" href="tel:'+esc(b.phone)+'" dir="ltr">'+esc(b.phone)+'</a>':'')+'</div>'
-        +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+((b.unpriced>0)?(' <span style="color:#c2265a;font-weight:800;font-size:11px">(ناقص '+b.unpriced+' بند)</span>'):'')+'</b></div><div><span>العربون المتفق</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(rest)+((b.unpriced>0)?(' <span style="color:#c2265a;font-weight:800;font-size:11px">(ناقص)</span>'):'')+'</b></div></div>'
+        +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+((b.unpriced>0)?(' <span style="color:#c2265a;font-weight:800;font-size:11px">(ناقص '+b.unpriced+' بند)</span>'):'')+'</b></div><div><span>العربون المتفق</span><b>'+m(Math.max(Number(b.deposit||0),paid))+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(rest)+((b.unpriced>0)?(' <span style="color:#c2265a;font-weight:800;font-size:11px">(ناقص)</span>'):'')+'</b></div></div>'
         +'<p class="snote" style="font-weight:800;border-radius:8px;padding:5px 8px;'+(paid>0?'color:#0f7a3d;background:#e8f7ee;border:1px solid #bfe6cf':'color:#8a5a00;background:#fff7e6;border:1px solid #f0d9a8')+'">'+(paid>0?('العربون: محصّل '+m(paid)+' ج.م — '+payM+(payT?' ('+payT+')':'')):'العربون: لسه متحصّلش')+'</p>'
         +'<p class="snote">'+items+'</p>'
         +((b.unpriced>0)?('<div style="margin-top:6px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px"><div style="font-weight:800;font-size:12.5px;color:#8a5a00;margin-bottom:4px">'+b.unpriced+' بند محتاج ربط بصنف في المخزون</div>'+(b.items||[]).map(function(x,i2){return x.c?'':('<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;padding:3px 0;font-size:12.5px;border-bottom:1px dashed #f0d9a8"><span>'+esc(x.n)+' × '+x.q+'</span><button class="btn gh sm" data-blnkd="'+esc(b.no)+'" data-blnki="'+i2+'" data-blnkn="'+esc(x.n)+'" style="width:auto;margin:0;padding:4px 10px;font-size:11.5px">اربطه بصنف ▾</button><div data-blnkmenu="'+i2+'" hidden style="flex:1 1 100%;width:100%;margin-top:4px"></div></div>')}).join('')+'</div>'):'')
@@ -5714,7 +5714,7 @@ $("blist").addEventListener("click",function(e){
   var no=pb.getAttribute("data-brcpt"),bk=null;
   for(var i=0;i<BKS.length;i++)if(String(BKS[i].no)===String(no))bk=BKS[i];
   if(!bk){alert("مش قادر ألاقي الحجز — حدّث القايمة وجرّب");return}
-  bookReceipt({isNew:false,no:bk.no,day:bk.day,time:bk.time,customer:bk.customer,phone:bk.phone,items:bk.items||[],dep:Number(bk.deposit||0),total:Number(bk.total||0),unpriced:Number(bk.unpriced||0)});
+  bookReceipt({isNew:false,no:bk.no,day:bk.day,time:bk.time,customer:bk.customer,phone:bk.phone,items:bk.items||[],dep:Number(bk.paid||0)>0?Number(bk.paid||0):Number(bk.deposit||0),total:Number(bk.total||0),unpriced:Number(bk.unpriced||0)});
 });
 /* ===== ربط البند اليدوي بصنف ===== */
 /* ===== اقتراح مطابقة أسماء بنود الحجوزات ===== */
