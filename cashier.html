@@ -677,6 +677,11 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         </div>
       </div>
       <div id="repBody"></div>
+      <div class="card" id="repExtraCard">
+        <h2>تحليل الفترة</h2>
+        <p class="hint">مبيعات كل موظف، أوقات الذروة، ومقارنة بالفترة اللي قبلها بنفس الطول.</p>
+        <div id="repExtra"><div class="empty">…</div></div>
+      </div>
       <div class="card" style="padding:10px">
         <button class="btn nv sm" id="rprint">طباعة التقرير</button>
         <button class="btn gh sm" id="rcsv">تصدير Excel</button>
@@ -6952,6 +6957,56 @@ document.addEventListener("click",function(e){
  if(document.readyState!=='loading'){setTimeout(function(){navBuild();navTogInit()},900)}else document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){navBuild();navTogInit()},900)});
  window.navBuild=navBuild;
 })();
+</script>
+<script>
+function repExtra(){
+  var box=document.getElementById('repExtra');if(!box)return;
+  var from=(document.getElementById('rfrom')||{}).value||'';
+  var to=(document.getElementById('rto')||{}).value||'';
+  api({kind:'list'}).then(function(d){
+    if(!d||!d.ok){box.innerHTML='';return}
+    var all=d.invoices||[];
+    var inv=all.filter(function(x){return (!from||x.day>=from)&&(!to||x.day<=to)});
+    var byU={},byH={},sum=0;
+    for(var i=0;i<inv.length;i++){
+      var x=inv[i],t=Number(x.total)||0;sum+=t;
+      var u=x.user||'غير محدد';if(!byU[u])byU[u]={n:0,s:0};byU[u].n++;byU[u].s+=t;
+      var hh=String(x.time||'').slice(0,2);if(hh){if(!byH[hh])byH[hh]={n:0,s:0};byH[hh].n++;byH[hh].s+=t;}
+    }
+    var h='';
+    var uk=Object.keys(byU).sort(function(a,b){return byU[b].s-byU[a].s});
+    if(uk.length){
+      h+='<h3 style="font-size:13px;margin:8px 0 4px">مبيعات كل موظف</h3><table class="rt"><thead><tr><th>الموظف</th><th>فواتير</th><th>الإجمالي</th></tr></thead><tbody>';
+      for(var a=0;a<uk.length;a++)h+='<tr><td>'+esc(uk[a])+'</td><td>'+byU[uk[a]].n+'</td><td>'+m(byU[uk[a]].s)+' ج.م</td></tr>';
+      h+='</tbody></table>';
+    }
+    var hk=Object.keys(byH).sort(function(a,b){return byH[b].n-byH[a].n}).slice(0,6);
+    if(hk.length){
+      h+='<h3 style="font-size:13px;margin:12px 0 4px">أوقات الذروة (أكتر 6 ساعات)</h3><table class="rt"><thead><tr><th>الساعة</th><th>فواتير</th><th>الإجمالي</th></tr></thead><tbody>';
+      for(var b=0;b<hk.length;b++)h+='<tr><td>'+esc(hk[b])+':00</td><td>'+byH[hk[b]].n+'</td><td>'+m(byH[hk[b]].s)+' ج.م</td></tr>';
+      h+='</tbody></table>';
+    }
+    if(from&&to){
+      var d1=new Date(from+'T00:00:00'),d2=new Date(to+'T00:00:00');
+      var days=Math.round((d2-d1)/86400000)+1;
+      if(days>0&&isFinite(days)){
+        var p2=new Date(d2.getTime()-days*86400000),p1=new Date(p2.getTime()-(days-1)*86400000);
+        function fd(dt){return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2)}
+        var pf=fd(p1),pt=fd(p2),psum=0,pn=0;
+        for(var c=0;c<all.length;c++){var y=all[c];if(y.day>=pf&&y.day<=pt){psum+=Number(y.total)||0;pn++;}}
+        var diff=sum-psum,pct=psum?Math.round(diff/psum*1000)/10:null;
+        h+='<h3 style="font-size:13px;margin:12px 0 4px">مقارنة بالفترة اللي قبلها</h3><table class="rt"><thead><tr><th>الفترة</th><th>فواتير</th><th>الإجمالي</th></tr></thead><tbody>'
+          +'<tr><td>الفترة الحالية</td><td>'+inv.length+'</td><td>'+m(sum)+' ج.م</td></tr>'
+          +'<tr><td>'+esc(pf)+' → '+esc(pt)+'</td><td>'+pn+'</td><td>'+m(psum)+' ج.م</td></tr>'
+          +'<tr><td><b>الفرق</b></td><td><b>'+(inv.length-pn)+'</b></td><td><b>'+m(diff)+' ج.م'+(pct!=null?(' ('+(pct>0?'+':'')+pct+'%)'):'')+'</b></td></tr>'
+          +'</tbody></table>';
+      }
+    }
+    box.innerHTML=h||'<div class="empty">مفيش فواتير في الفترة دي.</div>';
+  }).catch(function(){box.innerHTML='<div class="empty">مش قادر أجيب البيانات.</div>'});
+}
+var _drawRepOld=drawRep;
+drawRep=function(){_drawRepOld();try{repExtra()}catch(e){}};
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
