@@ -1621,7 +1621,7 @@ document.addEventListener("click",function(e){
   }
   if(!hit) return;
   var vid=hit.id.slice(2);
-  try{var md=document.querySelectorAll(".mdl");for(var k=0;k<md.length;k++){if(md[k].parentNode)md[k].parentNode.removeChild(md[k])}}catch(x1){}
+  try{var md=document.querySelectorAll(".mdl");for(var k=0;k<md.length;k++){if(md[k].id==="mdl"){md[k].hidden=true}else if(md[k].parentNode){md[k].parentNode.removeChild(md[k])}}}catch(x1){}
   try{document.body.classList.remove("hasRcptH");document.body.classList.remove("drawmode")}catch(x2){}
   try{if(S.view!==vid)show(vid)}catch(x3){}
 },true);
