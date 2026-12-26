@@ -1202,15 +1202,36 @@ function cSave(force){if(force){clearTimeout(CSAVET);cWrite();return}clearTimeou
 window.addEventListener("pagehide",function(){cSave(true)});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")cSave(true)});
 function ckOf(b){var o={};for(var k in b){if(k==="k")continue;o[k]=b[k]}var s=JSON.stringify(o),h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return b.kind+"#"+s.length+"#"+h}
+/* تنبيه شبكة غير معطّل بدل alert */
+function netToast(){
+  try{
+    var b=document.getElementById('netToast');
+    if(!b){b=document.createElement('div');b.id='netToast';
+      b.style.cssText='position:fixed;bottom:74px;inset-inline-end:14px;z-index:99997;background:#7a1f2b;color:#fff;border-radius:12px;padding:10px 14px;font:800 12.5px Tahoma,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:78vw;text-align:center';
+      document.body.appendChild(b);}
+    b.textContent='مفيش اتصال بالسيرفر — بجرّب تاني. اللي على الشاشة زي ما هو.';
+    b.hidden=false;
+    clearTimeout(window._ntT);
+    window._ntT=setTimeout(function(){try{b.hidden=true}catch(e2){}},5000);
+  }catch(e1){}
+}
 function api(body){
   body.k=key();
   var ck=ckOf(body);
   if(CACHE_ONLY){var c=cLoad()[ck];return Promise.resolve(c&&c.d?c.d:{ok:false,error:"nocache"})}
-  return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),credentials:"omit"}).then(function(r){return r.json()}).then(function(d){
-    if(d&&d.ok&&READKINDS[body.kind]){var c=cLoad();c[ck]={t:Date.now(),d:d};APICACHE=c;cSave()}
-    spinOff();
-    return d;
-  });
+  function once(){
+    return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),credentials:"omit"})
+      .then(function(r){return r.text()})
+      .then(function(t){var d=null;try{d=JSON.parse(t)}catch(eJ){throw new Error('badjson')}return d});
+  }
+  return once()
+    .catch(function(){return new Promise(function(r){setTimeout(r,700)}).then(once)})
+    .catch(function(){return new Promise(function(r){setTimeout(r,1600)}).then(once)})
+    .then(function(d){
+      if(d&&d.ok&&READKINDS[body.kind]){var c=cLoad();c[ck]={t:Date.now(),d:d};APICACHE=c;cSave()}
+      spinOff();
+      return d;
+    },function(eF){spinOff();throw eF});
 }
 function spinOn(){
   var b=document.getElementById("spinChip");
@@ -2605,7 +2626,7 @@ document.addEventListener("click",function(e){
     }
     p.innerHTML='<div class="ok">اتسجل المرتجع ('+esc(r.mode)+') — '+m(r.amount)+' ج.م، والكمية رجعت للمخزون.</div>'+det;
     loadArch();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني");t.disabled=false});
+  }).catch(function(){netToast();t.disabled=false});
 });
 $("mdlBody").addEventListener("click",function(e){
   var cf=e.target.closest?e.target.closest("[data-cfile]"):null;
@@ -2638,7 +2659,7 @@ $("archList").addEventListener("click",function(e){
       if(!r2||!r2.ok){alert("مش قادر أمسح الفاتورة — جرّب تاني");dl.disabled=false;dl.textContent="حذف";return}
       if(r2.stock)applyStock(r2.stock);
       loadArch();
-    }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني");dl.disabled=false;dl.textContent="حذف"});
+    }).catch(function(){netToast();dl.disabled=false;dl.textContent="حذف"});
     return;
   }
   var r=e.target.closest?e.target.closest(".arch"):null;if(!r)return;
@@ -2845,7 +2866,7 @@ $("peditPanel").addEventListener("click",function(e){
       PEDIT.total=r.total;PEDIT.disc=r.disc;PEDIT.net=r.net;
       note("اتحفظ تعديل الفاتورة #"+r.no+" — الصافي "+m(r.net)+" ج.م");
       loadPurList();loadSup();
-    }).catch(function(){t.disabled=false;t.textContent="حفظ التعديل";alert("مش قادر أوصل للسيرفر")});
+    }).catch(function(){t.disabled=false;t.textContent="حفظ التعديل";netToast()});
     return;
   }
 });
@@ -3209,14 +3230,14 @@ document.addEventListener('click',function(e){
           if(!x||!x.ok){alert("مش قادر أسجل السعر");return}
           note("سعر البند: "+m(pn)+" ج.م");
           dlv.click();
-        }).catch(function(){dlv.disabled=false;alert("مش قادر أوصل للسيرفر")});
+        }).catch(function(){dlv.disabled=false;netToast()});
         return;
       }
       if(!r||!r.ok){alert("مش قادر أسلم الحجز — جرّب تاني");return}
       if(r.stock)applyStock(r.stock);
       loadBooks();loadBookCache();
       if(r.inv)openInvoice(r.inv,true);
-    }).catch(function(){dlv.disabled=false;dlv.textContent="تم التسليم";alert("مش قادر أوصل للسيرفر — جرّب تاني")});
+    }).catch(function(){dlv.disabled=false;dlv.textContent="تم التسليم";netToast()});
     return;
   }
   var can=e.target.closest?e.target.closest("[data-bcan]"):null;
@@ -3227,7 +3248,7 @@ document.addEventListener('click',function(e){
     api({kind:"bdel",no:no2}).then(function(r){
       if(!r||!r.ok){alert("مش قادر ألغي الحجز");can.disabled=false;return}
       loadBooks();
-    }).catch(function(){can.disabled=false;alert("مش قادر أوصل للسيرفر")});
+    }).catch(function(){can.disabled=false;netToast()});
     return;
   }
 });
@@ -3285,7 +3306,7 @@ $("dadd").addEventListener("click",function(){
     b.disabled=false;
     if(!r||!r.ok){alert("مش قادر أسجل الحركة");return}
     $("damt").value="";$("dnote").value="";loadDraw();
-  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){b.disabled=false;netToast()});
 });
 $("dmoves").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-dropdel]"):null;if(!b)return;
@@ -3294,7 +3315,7 @@ $("dmoves").addEventListener("click",function(e){
   api({kind:"dropdel",id:b.getAttribute("data-dropdel")}).then(function(r){
     if(!r||!r.ok){alert("مش قادر أحذف الحركة");b.disabled=false;return}
     loadDraw();
-  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){b.disabled=false;netToast()});
 });
 /* ===== فواتير المشتريات ===== */
 var PC={lines:[],sup:[],disc:0};
@@ -3578,7 +3599,7 @@ $("paddsup").addEventListener("click",function(){
     if(!d||!d.ok){alert("مش قادر أضيف المورد");return}
     loadPur();
     setTimeout(function(){for(var i=0;i<$("psup").options.length;i++)if($("psup").options[i].value===n)$("psup").selectedIndex=i},400);
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 });
 $("psave").addEventListener("click",function(){
   var b=this;if(!PC.lines.length)return;
@@ -3608,7 +3629,7 @@ $("plist").addEventListener("click",function(e){
     if(r.stock){for(var c in r.stock){for(var i=0;i<S.items.length;i++){if(String(S.items[i].c)===String(c)){S.items[i].q=r.stock[c];break}}}
       try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}renderItems()}
     loadPurList();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر");d.disabled=false;d.textContent="حذف"});
+  }).catch(function(){netToast();d.disabled=false;d.textContent="حذف"});
 });
 
 /* ===== الدخول والخروج ===== */
@@ -3739,7 +3760,7 @@ $("bakBtn").addEventListener("click",function(){
     if(!d||!d.ok){alert("مش قادر أعمل النسخة — جرّب تاني");return}
     note("اتعملت نسخة: "+d.name+" ("+d.tabs+" تبويب)");
     loadBaks();
-  }).catch(function(){b.disabled=false;b.textContent="نسخة احتياطية دلوقتي";alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){b.disabled=false;b.textContent="نسخة احتياطية دلوقتي";netToast()});
 });
 $("uperms").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-p]"):null;if(!b)return;
@@ -3952,7 +3973,7 @@ function saveUnits(){
     $("unMdl").hidden=true;
     if(LM.t&&String(LM.t.c)===String(UN.c)){LM.t.f=1;LM.t.u=rows[0].u;drawLine()}
     renderItems();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 }
 
 
@@ -5655,15 +5676,15 @@ function trRecv(no){
       if(!r||!r.ok)return alert("مش قادر أسجل الاستلام");
       note("اتستلم التحويل "+no+" — الحالة: "+r.status);
       loadItems();trHist();
-    }).catch(function(){alert("مش قادر أوصل للسيرفر")});
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+    }).catch(function(){netToast()});
+  }).catch(function(){netToast()});
 }
 function trDel(no){
   if(!confirm("حذف التحويل "+no+"؟ الكميات هترجع للمصدر."))return;
   api({kind:"trdel",no:no}).then(function(r){
     if(r&&r.ok){note("اتمسح التحويل "+no+" والكميات رجعت للمصدر");loadItems();trHist()}
     else alert("مش قادر أمسح التحويل");
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 }
 $("t-tr").addEventListener("click",function(){show("tr")});
 $("trq").addEventListener("input",trFind);
@@ -5741,7 +5762,7 @@ function wLink(no){
   api({kind:"wslink",no:no,code:String(hit.c)}).then(function(d){
     if(!d||!d.ok){alert("مش قادر أربط الصنف");return}
     note("الطلب "+no+" اتربط بـ "+hit.n);wLoad();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 }
 function wToBooking(no){
   var x=null;for(var i=0;i<WANT.length;i++)if(String(WANT[i].no)===String(no)){x=WANT[i];break}
@@ -5797,7 +5818,7 @@ function bDepCall(no,body,btn){
     note("عربون حجز "+no+": "+m(r.paid)+" ج.م — "+r.state);
     loadBooks();loadBookCache();
     return r;
-  }).catch(function(){if(btn){btn.disabled=false;btn.textContent=t0}alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){if(btn){btn.disabled=false;btn.textContent=t0}netToast()});
 }
 $("blist").addEventListener("click",function(e){
   var g=function(a){return e.target.closest?e.target.closest("["+a+"]"):null};
@@ -5861,7 +5882,7 @@ $("blist").addEventListener("click",function(e){
     if(!r||!r.ok){alert("مش قادر أسجل السعر");return}
     note("سعر «"+nm+"»: "+m(pn)+" ج.م — إجمالي الحجز "+m(r.total)+" ج.م");
     loadBooks();loadBookCache();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 });
 /* ===== فواتير ودفعات ===== */
 var BILLS=[];
@@ -5924,7 +5945,7 @@ $("blList").addEventListener("click",function(e){
       if(!r||!r.ok){alert(r&&r.error==="over"?"المبلغ أكبر من المتبقي":"مش قادر أسجل الدفعة");return}
       note("دفعة "+m(amt)+" على الفاتورة "+no+" — المتبقي "+m(r.remain));
       loadBills();
-    }).catch(function(){p.disabled=false;alert("مش قادر أوصل للسيرفر")});
+    }).catch(function(){p.disabled=false;netToast()});
     return;
   }
   var dl=e.target.closest?e.target.closest("[data-bdelbill]"):null;
@@ -5932,7 +5953,7 @@ $("blList").addEventListener("click",function(e){
     var no2=dl.getAttribute("data-bdelbill");
     if(!confirm("حذف الفاتورة "+no2+" وكل دفعاتها؟"))return;
     dl.disabled=true;
-    api({kind:"billdel",no:no2}).then(function(r){if(!r||!r.ok){alert("مش قادر أحذف");dl.disabled=false;return}loadBills()}).catch(function(){dl.disabled=false;alert("مش قادر أوصل للسيرفر")});
+    api({kind:"billdel",no:no2}).then(function(r){if(!r||!r.ok){alert("مش قادر أحذف");dl.disabled=false;return}loadBills()}).catch(function(){dl.disabled=false;netToast()});
     return;
   }
 });
@@ -6019,7 +6040,7 @@ $("blist").addEventListener("click",function(e){
     if(!r||!r.ok){alert("مش قادر أربط الصنف");return}
     note("اتربط: "+r.name+" — إجمالي الحجز "+m(r.total)+" ج.م");
     loadBooks();loadBookCache();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 });
 
 $("blist").addEventListener("click",function(e){
@@ -6036,7 +6057,7 @@ $("blist").addEventListener("click",function(e){
     if(!r||!r.ok){alert(r&&r.error==="item"?"الصنف مش موجود":"مش قادر أربط الصنف");return}
     note("اتربط: "+r.name+" — إجمالي الحجز "+m(r.total)+" ج.م");
     loadBooks();loadBookCache();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 });
 $("custBody").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-cwa2]"):null;if(!b)return;
@@ -6089,7 +6110,7 @@ $("ofSave").addEventListener("click",function(){
 $("ofList").addEventListener("click",function(e){
   var d=e.target.closest?e.target.closest("[data-ofdel]"):null;if(!d)return;
   if(!confirm("حذف العرض؟"))return;
-  api({kind:"offerdel",no:d.getAttribute("data-ofdel")}).then(function(r){if(r&&r.ok){loadOffers();loadItems()}else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  api({kind:"offerdel",no:d.getAttribute("data-ofdel")}).then(function(r){if(r&&r.ok){loadOffers();loadItems()}else alert("مش قادر أحذف")}).catch(function(){netToast()});
 });
 /* ===== الباندل ===== */
 function bnErr(t){var e=$("bnErr");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t}
@@ -6169,7 +6190,7 @@ $("bnList").addEventListener("click",function(e){
   var dl=e.target.closest?e.target.closest("[data-bndelb]"):null;
   if(dl){
     if(!confirm("حذف الباندل؟"))return;
-    api({kind:"bundledel",no:dl.getAttribute("data-bndelb")}).then(function(r){if(r&&r.ok)loadBundles();else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+    api({kind:"bundledel",no:dl.getAttribute("data-bndelb")}).then(function(r){if(r&&r.ok)loadBundles();else alert("مش قادر أحذف")}).catch(function(){netToast()});
     return;
   }
 });
@@ -6205,7 +6226,7 @@ $("exSave").addEventListener("click",function(){
 $("exList").addEventListener("click",function(e){
   var d=e.target.closest?e.target.closest("[data-exdel]"):null;if(!d)return;
   if(!confirm("حذف المصروف؟ هيتشال من الدرج كمان."))return;
-  api({kind:"expdel",no:d.getAttribute("data-exdel")}).then(function(r){if(r&&r.ok){loadExp();loadDraw()}else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  api({kind:"expdel",no:d.getAttribute("data-exdel")}).then(function(r){if(r&&r.ok){loadExp();loadDraw()}else alert("مش قادر أحذف")}).catch(function(){netToast()});
 });
 /* ===== خدمات بدون مخزون ===== */
 var SERVS=[];
@@ -6275,7 +6296,7 @@ $("svSave").addEventListener("click",function(){
 $("svList").addEventListener("click",function(e){
   var d=e.target.closest?e.target.closest("[data-svdel]"):null;if(!d)return;
   if(!confirm("حذف الخدمة؟"))return;
-  api({kind:"servdel",no:d.getAttribute("data-svdel")}).then(function(r){if(r&&r.ok)loadServices();else alert("مش قادر أحذف")}).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  api({kind:"servdel",no:d.getAttribute("data-svdel")}).then(function(r){if(r&&r.ok)loadServices();else alert("مش قادر أحذف")}).catch(function(){netToast()});
 });
 /* ===== استيراد أسعار من إكسل + تعديل صنف ===== */
 var IMP=[];
@@ -6520,7 +6541,7 @@ document.addEventListener("click",function(e){
     if(d.stock)applyStock(d.stock);
     note("اتمسح سطر مرتجع"+(d.deleted?(" — "+m(d.deleted.t)+" ج.م"):""));
     loadSup();
-  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){b.disabled=false;netToast()});
 });
 /* ===== ISBN ===== */
 function isbnClean(v){return String(v||"").replace(/[^0-9Xx]/g,"").toUpperCase()}
@@ -6593,7 +6614,7 @@ document.addEventListener("click",function(e){
     note((d.dup?"الطلب كان محوّل قبل كده — فاتورة #":"اتحول لفاتورة #")+d.no+" — "+m(d.total)+" ج.م");
     if(d.unmatched&&d.unmatched.length)alert("أصناف مش متطابقة وماتخصمتش: "+d.unmatched.join(" · "));
     loadOrders();
-  }).catch(function(){b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";netToast()});
 });
 /* ===== حذف طلب موقع ===== */
 document.addEventListener("click",function(e){
@@ -6604,7 +6625,7 @@ document.addEventListener("click",function(e){
     if(!d||!d.ok){alert("مش قادر أمسح الطلب — جرّب تاني");b.disabled=false;return}
     note("اتمسح الطلب"+(d.no?(" رقم "+d.no):""));
     loadOrders();
-  }).catch(function(){b.disabled=false;alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){b.disabled=false;netToast()});
 });
 /* ===== اختصار حجز جديد ===== */
 function newBooking(){
@@ -6687,7 +6708,7 @@ function addPhoto(kind){
       if(!d||!d.ok){alert("مش قادر أحفظ الإعدادات");return}
       if(d.photo)for(var k in d.photo)if(d.photo.hasOwnProperty(k))PHOTO[k]=Number(d.photo[k])||0;
       photoBar();note("إعدادات التصوير اتحفظت");
-    }).catch(function(){b.disabled=false;b.textContent="حفظ إعدادات التصوير";alert("مش قادر أوصل للسيرفر")});
+    }).catch(function(){b.disabled=false;b.textContent="حفظ إعدادات التصوير";netToast()});
   });
   var pb=$("photoBar");
   if(pb)pb.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-photo]"):null;if(t)addPhoto(t.getAttribute("data-photo"))});
@@ -6745,7 +6766,7 @@ function recIssue(row){
     if(!d||!d.ok){alert(d&&d.error==="discmax"?"الخصم أكبر من حد دورك — نادي المدير":"مش قادر أصدر الفاتورة");return}
     note("اتصدرت فاتورة #"+d.no+" — "+m(d.total)+" ج.م");
     loadRecs();loadArch();initNo();
-  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+  }).catch(function(){netToast()});
 }
 (function(){
   var b=$("recSave");
@@ -6759,7 +6780,7 @@ function recIssue(row){
       $("recFrom").value="";$("recName").value="";
       note("اتحفظت كفاتورة متكررة ("+d.items+" بند)");
       loadRecs();
-    }).catch(function(){b.disabled=false;b.textContent="حفظ كفاتورة متكررة";alert("مش قادر أوصل للسيرفر")});
+    }).catch(function(){b.disabled=false;b.textContent="حفظ كفاتورة متكررة";netToast()});
   });
   var box=$("recList");
   if(box)box.addEventListener("click",function(e){
@@ -6767,7 +6788,7 @@ function recIssue(row){
     if(g){recIssue(g.getAttribute("data-recgo"));return}
     var dl=e.target.closest?e.target.closest("[data-recdel]"):null;
     if(dl){if(!confirm("حذف الفاتورة المتكررة؟"))return;
-      api({kind:"recdel",r:dl.getAttribute("data-recdel")}).then(function(){loadRecs()}).catch(function(){alert("مش قادر أوصل للسيرفر")})}
+      api({kind:"recdel",r:dl.getAttribute("data-recdel")}).then(function(){loadRecs()}).catch(function(){netToast()})}
   });
 })();
 /* ===== شبكة أمان للتابات + إصدار ===== */
