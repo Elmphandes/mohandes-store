@@ -6855,7 +6855,19 @@ document.addEventListener("click",function(e){
 })();
 })();
 </script>
-<style>@media print{body.hasRcptH #rcpt,body.hasRcptH #rcpt2{display:none!important}body.drawmode #rcptH{display:none!important}}</style>
+<style>@media print{body.hasRcptH #rcpt,body.hasRcptH #rcpt2{display:none!important}body.drawmode #rcptH{display:none!important}}
+@media (min-width:900px){
+  .tabs{position:fixed;inset-inline-end:0;top:var(--hdh,54px);bottom:0;width:198px;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:10px 8px 24px;overflow-y:auto;background:#fff;border-inline-start:1px solid #e2e9f7;box-shadow:-3px 0 12px rgba(11,31,77,.08);z-index:16;align-items:stretch}
+  .tabs button{flex:0 0 auto;width:100%;text-align:right;padding:9px 11px;font-size:13px;border-radius:10px;border:0;background:transparent;display:flex;align-items:center;justify-content:flex-start;gap:6px}
+  .tabs button.on{background:#0b1f4d;color:#fff}
+  .tabs button:not(.on):hover{background:#eef4ff}
+  .tabs .navgrp{font-size:11px;font-weight:800;color:#7b8aa8;padding:9px 11px 3px;letter-spacing:.2px;border-top:1px solid #eef2fa;margin-top:4px}
+  .tabs .navgrp:first-child{border-top:0;margin-top:0}
+  body{padding-inline-end:198px}
+  .wrap{max-width:none;margin:0;padding:12px 14px 48px}
+  .hd{padding-inline-end:204px}
+}
+</style>
 <script>
 (function(){
  var KEY='mh-pr';
@@ -6898,6 +6910,27 @@ document.addEventListener("click",function(e){
  };
  if(document.readyState!=='loading'){setTimeout(function(){try{prInit()}catch(e){}},700)}
  else document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{prInit()}catch(e){}},700)});
+})();
+</script>
+<script>
+(function(){
+ function navBuild(){
+  var bar=document.querySelector('.tabs');
+  if(!bar||bar.getAttribute('data-nav')==='1')return;
+  var groups=[['البيع',['t-sell','t-cart','t-arch']],['المخزون',['t-stock','t-cnt','t-lbl','t-pur','t-sup','t-po','t-tr']],['المالية',['t-draw','t-bill','t-close']],['التقارير',['t-rep']],['العملاء',['t-cust','t-ord','t-quo','t-book']],['الإدارة',['t-users','t-att']]];
+  var frag=document.createDocumentFragment();
+  for(var g=0;g<groups.length;g++){
+    var d=document.createElement('div');d.className='navgrp';d.textContent=groups[g][0];frag.appendChild(d);
+    for(var i=0;i<groups[g][1].length;i++){var b=document.getElementById(groups[g][1][i]);if(b)frag.appendChild(b)}
+  }
+  var rest=[].slice.call(bar.querySelectorAll('button'));
+  for(var r=0;r<rest.length;r++)frag.appendChild(rest[r]);
+  while(bar.firstChild)bar.removeChild(bar.firstChild);
+  bar.appendChild(frag);
+  bar.setAttribute('data-nav','1');
+ }
+ if(document.readyState!=='loading'){setTimeout(navBuild,900)}else document.addEventListener('DOMContentLoaded',function(){setTimeout(navBuild,900)});
+ window.navBuild=navBuild;
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
