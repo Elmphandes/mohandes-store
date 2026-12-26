@@ -2693,7 +2693,7 @@ function repHTML(LIM){
     h+='</tbody></table></div>'}
   h+='<div class="card"><h2>أكثر الأصناف مبيعًا</h2>';
   if(!d.top.length)h+='<div class="empty">مفيش مبيعات في الفترة دي.</div>';
-  else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th>+(canDo("profit")?"<th>المكسب</th>":"")+</tr></thead><tbody>';
+  else{h+='<table class="rt"><thead><tr><th>الصنف</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th>'+(canDo("profit")?"<th>المكسب</th>":"")+'</tr></thead><tbody>';
     for(var i=0;i<d.top.length;i++){var t=d.top[i];h+='<tr><td>'+esc(t.n)+'<div class="sm">'+esc(t.c)+'</div></td><td>'+m(t.q)+'</td><td>'+m(t.rev)+'</td><td>'+m(t.cost||0)+'</td>'+(canDo("profit")?'<td>'+m((t.rev||0)-(t.cost||0))+'</td>':'')+'</tr>'}
     h+='</tbody></table>'}
   if(d.slow&&d.slow.length){h+='<div class="card"><h2>أقل الأصناف حركة</h2><p class="hint">'+m(d.slowZero||0)+' صنف مبيعش ولا قطعة في الفترة (من إجمالي '+m(d.slowTotal||0)+').</p><table class="rt"><thead><tr><th>الصنف</th><th>اتبيع</th><th>الرصيد</th><th>السعر</th></tr></thead><tbody>';
