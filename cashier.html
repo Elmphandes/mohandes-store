@@ -2283,9 +2283,18 @@ function bookReceipt(bk){
   $("mdl").hidden=false;
   var pv=$("rcprev2");if(pv)pv.innerHTML='<div style="width:72mm;max-width:100%;margin:0 auto;background:#fff;border:1px solid #dfe6f6;border-radius:8px;padding:2mm 0">'+rcptBKHTML(v,"نسخة العميل")+'</div>';
   $("bkPrint").addEventListener("click",function(){
-    document.body.classList.add("twocopy");
-    setTimeout(function(){window.print()},60);
-    setTimeout(function(){document.body.classList.remove("twocopy")},2500);
+    var done=false;
+    var job2=function(){
+      if(done)return; done=true;
+      window.onafterprint=null;
+      setTimeout(function(){
+        try{fillRcptH(v,"نسخة المكتبة",false)}catch(eJ){}
+        setTimeout(function(){window.print()},80);
+      },1600);
+    };
+    try{fillRcptH(v,"نسخة العميل",false)}catch(eJ1){}
+    window.onafterprint=job2;
+    setTimeout(function(){window.print()},80);
   });
 }
 /* ===== واتساب للعميل ===== */
