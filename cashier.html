@@ -1853,6 +1853,7 @@ function bword(n){return n===1?"كتاب":"كتب"}
 function abrarPct(n){return tierPct(n)}
 function tierPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=8)return 12;return 14}
 function lineNotes(){var a=[];for(var i=0;i<S.cart.length;i++){var L=S.cart[i];if(L.note)a.push(L.n+": "+L.note)}return a.join(" — ")}
+try{window.__rcptHTML=function(v,l){return rcptHTML(v,l)}}catch(e0){}
 function drawCart(){
   var h="",sub=0,n=0,newT=0,retT=0,ld=0;
   for(var i=0;i<S.cart.length;i++){
@@ -1864,6 +1865,7 @@ function drawCart(){
       +'<div class="nm" data-a="ed">'+esc(L.n)+(L.gift?' <span style="background:#fff8e6;border:1px solid #f6ba28;border-radius:6px;padding:1px 6px;font-size:11px;color:#7a4a00">هدية</span>':'')+'<small>'+esc(L.c)+esc(un)+(L.note?' • '+esc(L.note):'')+'</small>'
       +(d>0?'<span class="dv">خصم '+m(d)+' ج.م</span>':'')+'</div>'
       +'<div class="q"><button data-a="mn">−</button><span class="n">'+L.q+'</span><button data-a="pl">+</button></div>'
+      +'<input class="lp" type="number" min="0" step="0.5" inputmode="decimal" value="'+(Number(L.s)>0?Number(L.s):'')+'" placeholder="السعر" data-a="pr" title="سعر الوحدة — عدّله بإيدك">'
       +'<div class="lt">'+m(net)+'</div><button class="dl" data-a="dl">×</button></div>';
   }
   $("lines").innerHTML=h;
