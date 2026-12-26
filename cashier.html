@@ -4326,7 +4326,7 @@ function drawOpen(){
     for(var j=0;j<(o.cart||[]).length;j++)tot+=ltot(o.cart[j]);
     h+='<button class="obtn'+(act?' on':'')+'" data-op="'+esc(o.id)+'" style="border:1.5px solid '+(act?'#0b1f4d':'#d9e4fb')+';background:'+(act?'#0b1f4d':'#f7f9ff')+';color:'+(act?'#fff':'#0b1f4d')+';border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer">'
       +esc(o.label||"فاتورة")+(cnt?(' · '+cnt+' صنف · '+m(tot)+' ج.م'):' · فاضية')
-      +'<span data-ox="'+esc(o.id)+'" style="margin-inline-start:8px;opacity:.8">×</span></button>';
+      +'<span data-ox="'+esc(o.id)+'" title="اقفل الفاتورة" style="margin-inline-start:10px;opacity:.85;font-size:16px;font-weight:800;line-height:1;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.18)">×</span></button>';
   }
   h+='<button id="openNew" style="border:1.5px dashed #0b1f4d;background:#fff;color:#0b1f4d;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer">+ فاتورة جديدة</button>';
   bar.innerHTML=h;
@@ -4360,12 +4360,18 @@ function openClose(id){
   var i=0;for(i=0;i<OPEN.length;i++)if(OPEN[i].id===id)break;
   if(i>=OPEN.length)return;
   var o=OPEN[i],has=(o.cart||[]).length;
-  if(has&&!confirm("تقفل «"+(o.label||"فاتورة")+"»؟ اللي فيها هيتشال ومش هيتسجل في الأرشيف."))return;
+  if(has&&!confirm("تقفل \u00ab"+(o.label||"فاتورة")+"\u00bb؟ اللي فيها هيتشال ومش هيتسجل في الأرشيف."))return;
+  if(OPEN.length===1){
+    o.cart=[];o.cn="";o.cp="";o.ccard="";o.cnote="";o.discVal=0;o.discType="amount";o.custCard="";o.custPts=0;o.ptsUse=0;o.pay="كاش";o.t=Date.now();
+    openStore();loadOpen(o);
+    note("الفاتورة اتفضّت — نفس الفاتورة، مفيش فاتورة جديدة");
+    return;
+  }
   OPEN.splice(i,1);
-  if(!OPEN.length){OPENID="o"+Date.now();OPEN=[{id:OPENID,label:"فاتورة "+(OPENN++),cart:[]}]}
-  else if(OPENID===id)OPENID=OPEN[Math.max(0,i-1)].id;
+  if(OPENID===id)OPENID=OPEN[Math.max(0,i-1)].id;
   openStore();
-  var c=openCur();if(c)loadOpen(c);else drawOpen();
+  var c=openCur();if(c)loadOpen(c);
+  drawOpen();
 }
 function openReset(){
   var o=openCur();if(!o)return;
@@ -5954,13 +5960,19 @@ function addPhoto(kind){
   var label=(isCl?"تصوير ألوان":"تصوير أبيض")+(two?" وجهين":" وجه");
   var qv=prompt("عدد الأوراق؟","1");if(qv===null)return;
   var q=parseFloat(qv);if(!(q>0))q=1;
-  var unit=price,minAmt=Number(PHOTO.min)||0;
-  if(minAmt>0&&r2n(q*price)<minAmt){unit=r2n(minAmt/q);note("أقل طلب تصوير "+m(minAmt)+" ج.م")}
+  var unit=price,minAmt=Number(PHOTO.min)||0,diff=0;
+  if(minAmt>0&&r2n(q*price)<minAmt){diff=r2n(minAmt-r2n(q*price));note("أقل طلب تصوير "+m(minAmt)+" ج.م")}
   var ln=null;
   for(var j=0;j<S.cart.length;j++){if(S.cart[j].c===""&&S.cart[j].n===label&&Math.abs(Number(S.cart[j].s)-unit)<0.001){ln=S.cart[j];break}}
   if(ln){ln.q=ln.q+q;ln.cost=r2n((Number(ln.cost)||0)+q*cpp)}
   else S.cart.push({c:"",n:label,g:"تصوير",s:unit,q:q,free:1,cost:r2n(q*cpp)});
-  note(label+" × "+q+" — "+m(r2n(unit*q))+" ج.م");
+  if(diff>0){
+    var dl=null;
+    for(var k2=0;k2<S.cart.length;k2++){if(S.cart[k2].c===""&&S.cart[k2].n==="أقل طلب تصوير"){dl=S.cart[k2];break}}
+    if(dl){dl.s=diff}
+    else S.cart.push({c:"",n:"أقل طلب تصوير",g:"",s:diff,q:1,free:1,cost:0});
+  }
+  note(label+" × "+q+" — "+m(r2n(unit*q+(diff>0?diff:0)))+" ج.م");
   drawCart();
 }
 (function(){
