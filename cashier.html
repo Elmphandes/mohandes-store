@@ -4498,13 +4498,12 @@ function sendCard(c){
   var cv=cardImage(c);
   var txt='كارت مكتبة المهندس — رقم الكارت: '+c.card+'\nاحتفظ بالصورة وامسح الباركود عند الشراء. الكارت مربوط برقم تليفونك كمان.';
   var ph=cardPhone(c);
-  var win=null;
-  try{win=window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(txt),'_blank')}catch(e){win=null}
+  try{waOpen(c.phone||ph,txt)}catch(e){}
   try{
     cv.toBlob(function(b){
       var f=null;try{f=new File([b],'card-'+c.card+'.png',{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-        navigator.share({files:[f],title:'كارت العميل',text:txt}).then(function(){if(win)try{win.close()}catch(e){}}).catch(function(){dlCardFile(cv,c)});
+        navigator.share({files:[f],title:'كارت العميل',text:txt}).catch(function(){dlCardFile(cv,c)});
       } else dlCardFile(cv,c);
     },'image/png');
   }catch(e){dlCardFile(cv,c)}
