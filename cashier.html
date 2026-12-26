@@ -2144,7 +2144,7 @@ function rcptCanvas(v){
   }
   dash();
   if(!v.priceTBD)pair('الإجمالي قبل الخصم',m(v.subtotal),21,700);
-  if(v.disc>0)pair(v.discLbl||'الخصم','- '+m(v.disc),21,700);
+  if(v.disc>0)pair('الخصم','- '+m(v.disc),21,700);
   solid();
   pair('الإجمالي',v.priceTBD?'يتحدد لاحقًا':m(v.total)+' ج.م',31,800);
   if(v.disc>0){setf(23,800);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';x.fillText('وفّرت '+m(v.disc)+' جنيه',W/2,y);y+=33;x.fillStyle='#000'}
@@ -2295,7 +2295,7 @@ function rcptHTML(v,label){
   }
   h+='</tbody></table><div class="rc-dash"></div>';
   if(!v.priceTBD)h+='<div class="rc-row"><span>الإجمالي قبل الخصم</span><span>'+m(v.subtotal)+'</span></div>';
-  if(v.disc>0)h+='<div class="rc-row"><span>'+esc(v.discLbl||'الخصم')+'</span><span>- '+m(v.disc)+'</span></div>';
+  if(v.disc>0)h+='<div class="rc-row"><span>الخصم</span><span>- '+m(v.disc)+'</span></div>';
   h+='<div class="rc-big"><span>الإجمالي</span><span>'+((v.priceTBD&&!(v.total>0))?'يتحدد لاحقًا':(m(v.total)+' ج.م'+((v.priceTBD&&v.unpriced>0)?(' + '+v.unpriced+' بند'):'')))+'</span></div>';
   if(v.ptsAfter!=null){h+='<div class="rc-row"><span>نقط الفاتورة دي</span><span>+'+m(v.ptsEarned)+'</span></div>';h+='<div class="rc-row"><span>إجمالي نقطك بعد الفاتورة</span><span>'+m(v.ptsAfter)+'</span></div>'}
   h+='<div class="rc-row"><span>طريقة الدفع</span><span>'+esc(v.pay||'كاش')+'</span></div>';
@@ -2408,7 +2408,7 @@ function waBody(inv){
   if(inv.disc>0){
     var before=(inv.subtotal!=null?inv.subtotal:(Math.round((inv.total+inv.disc)*100)/100));
     t+="الإجمالي قبل الخصم: "+m(before)+" ج.م\n";
-    t+=(inv.discLbl?inv.discLbl:"الخصم")+": -"+m(inv.disc)+" ج.م\n";
+    t+="الخصم: -"+m(inv.disc)+" ج.م\n";
     t+="الإجمالي بعد الخصم: "+m(inv.total)+" ج.م\n";
     t+="وفّرت "+m(inv.disc)+" جنيه\n";
   } else {
