@@ -28,7 +28,7 @@ body{background:#e7ebf1 !important}
   html,body{width:72mm !important;max-width:72mm !important;margin:0 !important;padding:0 !important;background:#fff !important}
   #rcptH{display:block !important;width:72mm !important;max-width:72mm !important;margin:0 !important;padding:0 !important;transform:none !important;zoom:1 !important;filter:none !important;box-shadow:none !important;color:#000 !important}
   #rcptH *{color:#000 !important;text-shadow:none !important;box-shadow:none !important;-webkit-font-smoothing:none !important;text-rendering:optimizeSpeed !important;transform:none !important}
-  #rcptH .rc80{width:72mm !important;max-width:72mm !important;margin:0 !important;padding:0 !important;background:#fff !important;font-family:Tahoma,Arial,sans-serif !important;font-size:13px !important;line-height:17px !important;font-weight:700 !important;color:#000 !important}
+  #rcptH .rc80{width:72mm !important;max-width:72mm !important;margin:0 !important;padding:0 2mm !important;box-sizing:border-box !important;overflow-wrap:anywhere !important;background:#fff !important;font-family:Tahoma,Arial,sans-serif !important;font-size:13px !important;line-height:17px !important;font-weight:700 !important;color:#000 !important}
   #rcptH .rc80 .rc-h1{font-size:22px !important;line-height:26px !important;font-weight:800 !important;letter-spacing:0 !important}
   #rcptH .rc80 .rc-h2{font-size:17px !important;line-height:21px !important;font-weight:800 !important}
   #rcptH .rc80 .rc-c{font-size:13px !important;line-height:17px !important}
@@ -42,6 +42,10 @@ body{background:#e7ebf1 !important}
   #rcptH .rc80 .rc-note{font-size:12px !important;line-height:15px !important}
   #rcptH .rc80 .rc-dash,#rcptH .rc80 .rc-solid{border-color:#000 !important}
   #rcptH .rc80{page-break-after:auto !important;break-after:auto !important}
+  #rcptH .rc80 img,#rcptH .rc80 svg{max-width:100% !important;display:block !important;margin-left:auto !important;margin-right:auto !important}
+  #rcptH .rc80 table.rc-t{width:100% !important;table-layout:fixed !important}
+  #rcptH .rc80 table.rc-t td,#rcptH .rc80 table.rc-t th{overflow-wrap:anywhere !important}
+  #rcptH .rc80 .rc-c.sm{font-size:10.5px !important;line-height:13px !important}
   #rcptH::after{content:"";display:block;height:12mm}
 }
 </style>
@@ -2220,7 +2224,7 @@ function rcptBKHTML(v,label){
   }
   h+='</tbody></table><div class="rc-dash"></div>';
   h+='<div class="rc-r" style="font-size:11.5px;font-weight:800">عدد الكتب: '+qt+' — عدد الأصناف: '+n+'</div>';
-  if(internal&&un>0)h+='<div class="rc-r" style="font-size:11px">'+un+' منهم مش مربوطة</div>';
+  /* printed unlinked-count line removed */
   if(v.dep>0){
     h+='<div class="rc-row"><span>عربون محصّل</span><span>'+m(v.dep)+' ج.م</span></div>';
     if(Number(v.depAgreed||0)>Number(v.dep))h+='<div class="rc-row"><span>الباقي من العربون المتفق</span><span>'+m(Number(v.depAgreed)-Number(v.dep))+' ج.م</span></div>';
@@ -2230,7 +2234,7 @@ function rcptBKHTML(v,label){
   h+='<div class="rc-dash"></div>';
   var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:18mm;height:18mm;display:block;margin:1mm auto 0">';
   h+=barSVG_(v.no);
-  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='<div class="rc-c sm" style="font-size:11px;line-height:14px;word-break:break-all">elmphandes.github.io/mohandes-store</div>';
   h+='</div>';
   return h;
 }
@@ -2267,7 +2271,7 @@ function rcptHTML(v,label){
   }
   if(v.bk){
     h+='<div class="rc-dash"></div><div class="rc-c" style="font-weight:800">الحجز متاح من خلال الموقع</div>';
-    h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/reserve.html</div>';
+    h+='<div class="rc-c sm" style="font-size:10px;line-height:13px;word-break:break-all">elmphandes.github.io/mohandes-store/reserve.html</div>';
     h+='<div class="rc-c sm">جرّب عجلة الحظ على الموقع واكسب خصم</div>';
   }
   if(v.note)h+='<div class="rc-r" style="font-size:10.5px">ملاحظات: '+esc(v.note)+'</div>';
@@ -2275,7 +2279,7 @@ function rcptHTML(v,label){
   h+='<div class="rc-dash"></div>';
   var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:18mm;height:18mm;display:block;margin:1mm auto 0">';
   h+=barSVG_(v.no);
-  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='<div class="rc-c sm" style="font-size:11px;line-height:14px;word-break:break-all">elmphandes.github.io/mohandes-store</div>';
   h+='</div>';
   return h;
 }
@@ -2987,7 +2991,7 @@ function dnHTML(n,bk){
   h+='<div class="rc-dash"></div><div class="rc-c sm">توقيع العميل: ..............................</div>';
   var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:22mm;height:22mm;display:block;margin:1mm auto">';
   h+=barSVG_(n.no);
-  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='<div class="rc-c sm" style="font-size:11px;line-height:14px;word-break:break-all">elmphandes.github.io/mohandes-store</div>';
   h+='</div>';
   return h;
 }
