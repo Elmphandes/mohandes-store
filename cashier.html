@@ -1685,7 +1685,7 @@ function commitSale(printIt){
 }
 function finishSale(inv2,printIt){
   S.cart=[];S.discVal=0;S.discType="amount";S.payCash=0;S.payCard=0;S.ptsUse=0;S.custCard="";S.custPts=0;
-  $("ccard").value="";$("custNote").hidden=true;CBAL_CUR=0;CBAL_PH="";PM.useCb=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";
+  $("ccard").value="";$("custNote").hidden=true;CBAL_CUR=0;CBAL_PH="";PM.useCb=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";CBAL_CUR=0;CBAL_PH="";PM.useCb=0;var _cbb=$("cbalBox");if(_cbb)_cbb.style.display="none";
   $("dv").value="";$("cn").value="";$("cp").value="";$("cnote").value="";$("dt-a").className="on";$("dt-p").className="";
   drawCart();show("sell");updateHold();refreshDash();
   if(printIt===false)S.printedFor=inv2.no;
