@@ -5751,6 +5751,14 @@ function dnCand(name,items){
     seen[it.c]=1;
     out.push({c:String(it.c),n:it.n,s:Number(it.s||0),q:Number(it.q||0),score:score});
   }
+  var _j2=/ج\s*2/.test(normAr(name));
+  for(var m=0;m<out.length;m++){
+    var _n=normAr(out[m].n), _in2=/ج\s*2/.test(_n), _in1=/ج\s*1/.test(_n);
+    if(_j2&&_in2)out[m].score+=3;
+    else if(_j2&&_in1&&!_in2)out[m].score-=3;
+    else if(!_j2&&_in1&&!_in2)out[m].score+=3;
+    else if(!_j2&&_in2&&!_in1)out[m].score-=3;
+  }
   out.sort(function(a,b){return b.score-a.score||a.n.length-b.n.length});
   return out.slice(0,3);
 }
