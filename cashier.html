@@ -140,6 +140,34 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
   body[data-view="stock"] #v-sell,body[data-view="stock"] #v-cart{display:none!important}
   #bar{display:none!important}
 }
+
+/* ===== إيصال 80مم نص HTML (واضح في الطباعة) ===== */
+#rcptH{display:none}
+.rc80{width:80mm;font-family:Tahoma,Arial,"Segoe UI",sans-serif;color:#000;font-size:11.5px;line-height:1.45;direction:rtl}
+.rc80 .rc-h1{font-size:20px;font-weight:800;text-align:center;letter-spacing:.2px}
+.rc80 .rc-h2{font-size:16px;font-weight:800;text-align:center;margin:2px 0}
+.rc80 .rc-c{text-align:center;font-size:12.5px}
+.rc80 .rc-c.sm{font-size:10.5px}
+.rc80 .rc-r{text-align:right}
+.rc80 .rc-dash{border-top:1px dashed #000;margin:3px 0}
+.rc80 .rc-solid{border-top:1.5px solid #000;margin:3px 0}
+.rc80 table.rc-t{width:100%;border-collapse:collapse;table-layout:fixed}
+.rc80 table.rc-t th{font-size:11px;font-weight:800;text-align:right;border-bottom:1px dashed #000;padding:1px 2px}
+.rc80 table.rc-t th:nth-child(2),.rc80 table.rc-t td:nth-child(2){text-align:center;width:11mm}
+.rc80 table.rc-t th:nth-child(3),.rc80 table.rc-t td:nth-child(3){text-align:left;width:18mm}
+.rc80 table.rc-t td{font-size:11.5px;padding:1.5px 2px;vertical-align:top;word-wrap:break-word}
+.rc80 .rc-code{font-size:9px}
+.rc80 .rc-row{display:flex;justify-content:space-between;gap:4px;font-size:12px;font-weight:700;padding:1px 0}
+.rc80 .rc-big{display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:2px 0;margin:3px 0}
+.rc80 .rc-note{font-size:10px;text-align:center}
+.rc80 .rc-copy2{display:none;margin-top:6mm;border-top:2px dashed #000;padding-top:3mm}
+@media print{
+  #rcptH{display:block!important;width:80mm;margin:0}
+  #rcpt,#rcpt2{display:none!important}
+  .rc80{width:80mm}
+  body.twocopy .rc80 .rc-copy2{display:block}
+  .rc80 table.rc-t td,.rc80 table.rc-t th{page-break-inside:avoid}
+}
 @media print{
   body{background:#fff}
   body>*{display:none!important}
@@ -1079,6 +1107,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
 <div class="mdl" id="unMdl" hidden><div class="in" id="unBody"></div></div>
     <div class="mdl" id="itMdl" hidden><div class="in" id="itBody"></div></div>
 
+<div id="rcptH"></div>
 <div id="rcpt"></div>
 <div id="rcpt2" style="display:none"></div>
 <div id="drawSlip" style="display:none"></div>
@@ -2107,9 +2136,85 @@ function rcptCanvas(v){
   return out;
 }
 function rcptURL(v){return rcptCanvas(v).toDataURL('image/png')}
+
+/* ===== إيصال HTML 80مم ===== */
+function qrImg_(){
+  try{
+    if(!QROBJ)return '';
+    if(QROBJ.toDataURL)return QROBJ.toDataURL('image/png');
+    var c=document.createElement('canvas');
+    c.width=QROBJ.width||QROBJ.naturalWidth||200;c.height=QROBJ.height||QROBJ.naturalHeight||200;
+    c.getContext('2d').drawImage(QROBJ,0,0);
+    return c.toDataURL('image/png');
+  }catch(e){return ''}
+}
+function barSVG_(no){
+  var bits='';try{bits=c128(String(no||''))}catch(e){return ''}
+  if(!bits)return '';
+  var rects='',x=0,i=0;
+  while(i<bits.length){
+    var ch=bits.charAt(i),w=1;
+    while(i+w<bits.length&&bits.charAt(i+w)===ch)w++;
+    if(ch==='1')rects+='<rect x="'+x+'" y="0" width="'+w+'" height="40"/>';
+    x+=w;i+=w;
+  }
+  return '<svg viewBox="0 0 '+x+' 40" preserveAspectRatio="none" style="width:62mm;height:11mm;display:block;margin:1mm auto 0" xmlns="http://www.w3.org/2000/svg" fill="#000">'+rects+'</svg>';
+}
+function rcptHTML(v,label){
+  var h='<div class="rc80">';
+  h+='<div class="rc-h1">'+esc(SHOP)+'</div>';
+  h+='<div class="rc-c">العبور — ت: 01154322664</div>';
+  h+='<div class="rc-c">واتساب: 01122273609</div>';
+  h+='<div class="rc-dash"></div>';
+  if(v.bk){h+='<div class="rc-h2">إيصال حجز</div>';if(label)h+='<div class="rc-c sm">'+esc(label)+'</div>';h+='<div class="rc-dash"></div>'}
+  if(v.quote){h+='<div class="rc-h2">عرض سعر</div><div class="rc-dash"></div>'}
+  h+='<div class="rc-r"><b>'+(v.quote?'عرض رقم: ':'فاتورة رقم: ')+esc(v.no)+'</b></div>';
+  h+='<div class="rc-r">'+esc(v.day)+' &nbsp; '+esc(v.time)+'</div>';
+  if(v.quote&&v.until)h+='<div class="rc-r">صالح حتى: '+esc(v.until)+'</div>';
+  if(v.customer)h+='<div class="rc-r">العميل: '+esc(v.customer)+(v.phone?' — '+esc(v.phone):'')+'</div>';
+  h+='<div class="rc-dash"></div>';
+  h+='<table class="rc-t"><thead><tr><th>الصنف</th><th>كمية</th><th>إجمالي</th></tr></thead><tbody>';
+  for(var i=0;i<v.items.length;i++){
+    var it=v.items[i],lt=(it.t!=null?it.t:Math.round(it.q*it.s*100)/100);
+    h+='<tr><td>'+esc(it.n)+'<div class="rc-code">'+esc(it.c||'—')+(it.s>0?' × '+m(it.s):' × غير محدد')+'</div></td>'
+     +'<td>'+it.q+'</td><td>'+(it.s>0?m(lt):'—')+'</td></tr>';
+  }
+  h+='</tbody></table><div class="rc-dash"></div>';
+  if(!v.priceTBD)h+='<div class="rc-row"><span>الإجمالي قبل الخصم</span><span>'+m(v.subtotal)+'</span></div>';
+  if(v.disc>0)h+='<div class="rc-row"><span>'+esc(v.discLbl||'الخصم')+'</span><span>- '+m(v.disc)+'</span></div>';
+  h+='<div class="rc-big"><span>الإجمالي</span><span>'+(v.priceTBD?'يتحدد لاحقًا':m(v.total)+' ج.م')+'</span></div>';
+  if(v.ptsAfter!=null){h+='<div class="rc-row"><span>نقط الفاتورة دي</span><span>+'+m(v.ptsEarned)+'</span></div>';h+='<div class="rc-row"><span>إجمالي نقطك بعد الفاتورة</span><span>'+m(v.ptsAfter)+'</span></div>'}
+  h+='<div class="rc-row"><span>طريقة الدفع</span><span>'+esc(v.pay||'كاش')+'</span></div>';
+  if(v.cash>0&&v.card>0){h+='<div class="rc-row"><span>كاش</span><span>'+m(v.cash)+' ج.م</span></div><div class="rc-row"><span>فيزا</span><span>'+m(v.card)+' ج.م</span></div>'}
+  if(v.dep>0){
+    h+='<div class="rc-row"><span>عربون مدفوع يوم '+esc(v.depDate||'')+'</span><span>- '+m(v.dep)+' ج.م</span></div>';
+    h+='<div class="rc-big"><span>المطلوب</span><span>'+(v.priceTBD?'يتحدد عند الاستلام':m(Math.round((v.total-v.dep)*100)/100)+' ج.م')+'</span></div>';
+  }
+  if(v.bk){
+    h+='<div class="rc-dash"></div><div class="rc-c" style="font-weight:800">الحجز متاح من خلال الموقع</div>';
+    h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store/reserve.html</div>';
+    h+='<div class="rc-c sm">جرّب عجلة الحظ على الموقع واكسب خصم</div>';
+  }
+  if(v.note)h+='<div class="rc-r" style="font-size:10.5px">ملاحظات: '+esc(v.note)+'</div>';
+  if(!v.bk&&!v.quote)h+='<div class="rc-note">الاستبدال خلال 3 أيام بشرط سلامة الكتاب ومعاه الفاتورة</div>';
+  h+='<div class="rc-dash"></div>';
+  var q=qrImg_();if(q)h+='<img src="'+q+'" alt="" style="width:22mm;height:22mm;display:block;margin:0 auto 1mm">';
+  h+=barSVG_(v.no);
+  h+='<div class="rc-c sm">elmphandes.github.io/mohandes-store</div>';
+  h+='</div>';
+  return h;
+}
+function fillRcptH(v,label,two){
+  var box=$("rcptH");if(!box)return;
+  if(!v){box.innerHTML='';return}
+  var h=rcptHTML(v,label);
+  if(two){h+='<div class="rc-copy2">'+rcptHTML(v,label||"نسخة المكتبة")+'</div>'}
+  box.innerHTML=h;
+}
 function drawRcpt(v){
   if(!QROK){setTimeout(function(){drawRcpt(v)},100);return}
   var u=rcptURL(v);S.rcu=u;
+  try{fillRcptH(v,"",false)}catch(eH){}
   $("rcpt").innerHTML='<img src="'+u+'" alt="">';
   var p=$("rcprev");if(p)p.innerHTML='<img src="'+u+'" alt="" style="width:100%;display:block;border:1px solid #dfe6f6;border-radius:8px">';
 }
@@ -2125,6 +2230,7 @@ function bookReceipt(bk){
   var v2={};for(var k in v)v2[k]=v[k];v2.bkLabel="نسخة المكتبة";
   var u2=rcptURL(v2);
   S.rcu=u1;
+  try{fillRcptH(v,"",true)}catch(eH2){}
   $("rcpt").innerHTML='<img src="'+u1+'" alt="">';
   $("rcpt2").innerHTML='<img src="'+u2+'" alt="">';
   $("m-hint").hidden=true;
