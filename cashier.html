@@ -1637,9 +1637,17 @@ function renderItems(){
       if(String(list[k].bc||"")===q||String(list[k].c)===q){if(k>0){var t=list.splice(k,1)[0];list.unshift(t)}break}
     }
   }
-  for(var n=0;n<list.length;n++){c++;h+=card_(list[n])}
-  if(!c)h='<div class="empty">مفيش صنف بالاسم أو الكود ده.</div>';
-  $("items").innerHTML=h;
+  if(!list.length){$("items").innerHTML='<div class="empty">مفيش صنف بالاسم أو الكود ده.</div>';return}
+  var box=$("items"),CH=60,i0=0;
+  function chunk(){
+    var h="",end=Math.min(list.length,i0+CH);
+    for(;i0<end;i0++)h+=card_(list[i0]);
+    if(i0===CH)box.innerHTML=h;
+    else box.insertAdjacentHTML("beforeend",h);
+    if(i0<list.length)setTimeout(chunk,0);
+  }
+  box.innerHTML="";
+  chunk();
 }
 /* ===== الفاتورة ===== */
 function applyStock(map){
