@@ -911,6 +911,10 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <div><label for="prZ">حجم الخط</label><select id="prZ"><option value="100">عادي</option><option value="110">أكبر 10%</option><option value="120">أكبر 20%</option></select></div>
         </div>
         <div class="prow"><div><label for="prFoot">نص تحت الإيصال</label><input id="prFoot" type="text" maxlength="60" placeholder="مثال: شكرًا لتعاملكم معنا"></div></div>
+        <div id="prPrevWrap" style="margin-top:8px;background:#f3f7ff;border:1px solid #d9e4fb;border-radius:10px;padding:8px;display:flex;justify-content:center">
+          <div id="prPrev" style="background:#fff;color:#000;border:1px dashed #b9c8e6;padding:6px 4px;font-family:Tahoma,Arial,sans-serif;text-align:center;overflow:hidden"></div>
+        </div>
+        <p class="hint" id="prPrevHint" style="margin:4px 0 0"></p>
         <button class="btn gh sm" id="prTest">تجربة طباعة</button>
         <p class="hint">التغيير بيتطبق على كل الإيصالات بعد كده، ومحفوظ على الجهاز.</p>
       </div>
@@ -6867,6 +6871,22 @@ document.addEventListener("click",function(e){
    if(f)f.textContent=c.foot||'';
    var s1=document.getElementById('prW'),s2=document.getElementById('prZ'),i1=document.getElementById('prFoot');
    if(s1)s1.value=String(w);if(s2)s2.value=String(z);if(i1)i1.value=c.foot||'';
+   var pv=document.getElementById('prPrev');
+   if(pv){
+     var px=Math.round(w*3.7795*0.62);
+     pv.style.width=px+'px';
+     pv.style.fontSize=Math.round(9*(z/100))+'px';
+     var hn=(document.getElementById('shopName')&&document.getElementById('shopName').textContent)||'مكتبة المهندس';
+     pv.innerHTML='<div style="font-weight:800;font-size:'+Math.round(11*(z/100))+'px">'+hn+'</div>'
+       +'<div style="font-size:'+Math.round(8*(z/100))+'px;margin:2px 0">فاتورة بيع — تجربة</div>'
+       +'<div style="border-top:1px dashed #999;margin:3px 0"></div>'
+       +'<div style="text-align:right;font-size:'+Math.round(8*(z/100))+'px">1/ب معاصر انجليزي ج2 × 1 — 175.00</div>'
+       +'<div style="border-top:1px dashed #999;margin:3px 0"></div>'
+       +'<div style="font-weight:800;font-size:'+Math.round(9*(z/100))+'px">الإجمالي: 175 ج.م</div>'
+       +((c.foot)?('<div style="margin-top:4px;font-size:'+Math.round(8*(z/100))+'px">'+c.foot+'</div>'):'');
+     var hh=document.getElementById('prPrevHint');
+     if(hh)hh.textContent='معاينة تقريبية بعرض '+w+' مم — الحجم الحقيقي على الطابعة.';
+   }
  }
  window.prInit=function(){
    var s1=document.getElementById('prW');if(!s1){return}
