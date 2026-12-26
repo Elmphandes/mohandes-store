@@ -1462,10 +1462,10 @@ function drawPay(){
   }
   var _paidNow = (PM.mode==="cash") ? ((Number(PM.paid)||0)>0 ? Math.min(Number(PM.paid)||0,P.due) : P.due) : (PM.mode==="credit" ? 0 : (Number(PM.paid)||0));
   var _leftNow = Math.max(0, Math.round((P.due - _paidNow)*100)/100);
-  h+='<div class="pay-change"><span>المدفوع</span><b>'+m(_paidNow)+' ج.م</b></div>';
-  h+='<div class="pay-change"><span>الباقي على العميل</span><b>'+m(_leftNow)+' ج.م</b></div>';
+  h+='<div class="pay-change"><span>المدفوع</span><b id="paySumPaid">'+m(_paidNow)+' ج.م</b></div>';
+  h+='<div class="pay-change"><span>الباقي على العميل</span><b id="paySumLeft">'+m(_leftNow)+' ج.م</b></div>';
   if(PM.mode!=="credit"){
-    h+='<div class="pay-change"><span>الباقي للعميل (فكة)</span><b>'+m(P.change)+' ج.م</b></div>';
+    h+='<div class="pay-change"><span>الباقي للعميل (فكة)</span><b id="paySumChg">'+m(P.change)+' ج.م</b></div>';
   }else{
     h+='<div class="pay-change"><span>هيتسجل آجل على العميل</span><b>'+m(P.due)+' ج.م</b></div>';
   }
@@ -1480,7 +1480,7 @@ function drawPay(){
   var pm=document.querySelectorAll("#payBody [data-pm]");
   for(var i2=0;i2<pm.length;i2++)pm[i2].addEventListener("click",function(){PM.mode=this.getAttribute("data-pm");PM.paid=0;drawPay()});
   var pi=$("payPaid");
-  if(pi)pi.addEventListener("input",function(){var v=parseFloat(this.value);PM.paid=isFinite(v)&&v>0?v:0;var P2=payCalc();var b=$("payBody").querySelector(".pay-change b");if(b)b.textContent=m(P2.change)+" ج.م";if(PM.mode==="split"){var sp=$("payBody").querySelector(".pay-split");if(sp)sp.innerHTML='<span>كاش</span><b>'+m(P2.cash)+' ج.م</b><span>فيزا</span><b>'+m(P2.card)+' ج.م</b>'}});
+  if(pi)pi.addEventListener("input",function(){var v=parseFloat(this.value);PM.paid=isFinite(v)&&v>0?v:0;var P2=payCalc();var pn=(PM.mode==="cash")?((PM.paid>0)?Math.min(PM.paid,P2.due):P2.due):(PM.mode==="credit"?0:PM.paid);var lf=Math.max(0,Math.round((P2.due-pn)*100)/100);var e1=$("paySumPaid");if(e1)e1.textContent=m(pn)+" ج.م";var e2=$("paySumLeft");if(e2)e2.textContent=m(lf)+" ج.م";var e3=$("paySumChg");if(e3)e3.textContent=m(P2.change)+" ج.م";if(PM.mode==="split"){var sp=$("payBody").querySelector(".pay-split");if(sp)sp.innerHTML='<span>كاش</span><b>'+m(P2.cash)+' ج.م</b><span>فيزا</span><b>'+m(P2.card)+' ج.م</b>'}});
   var qb=document.querySelectorAll("#payBody [data-qv]");
   for(var i3=0;i3<qb.length;i3++)qb[i3].addEventListener("click",function(){var v=this.getAttribute("data-qv");PM.paid=(v==="exact")?payDue():Number(v);drawPay()});
   var kb=document.querySelectorAll("#payBody [data-k]");
