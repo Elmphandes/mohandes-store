@@ -2189,7 +2189,7 @@ function waOpen(ph,text){
   var enc=encodeURIComponent(String(text||""));
   var app="whatsapp://send?phone="+n+"&text="+enc;
   var web="https://wa.me/"+n+"?text="+enc;
-  var CHILD = "<!doctype html><html dir=\"rtl\"><head><meta charset=\"utf-8\"><title>واتساب</title></head><body style=\"font:800 16px Tahoma,Arial;padding:28px;text-align:center;background:#f7f9ff;color:#0b1f4d\"><div id=\"st\">بيفتح واتساب…</div><div style=\"font-weight:600;font-size:13px;color:#5b6b86;margin-top:10px\">لو مافتحش لوحده، اضغط الرابط اللي تحت</div><div style=\"margin-top:14px\"><a id=\"lnk\" href=\"#\">افتح واتساب</a></div><script>(function(){var A=window.__WA_APP,W=window.__WA_WEB;var hid=false;document.addEventListener(\"visibilitychange\",function(){if(document.hidden)hid=true});window.addEventListener(\"blur\",function(){hid=true});var l=document.getElementById(\"lnk\");if(l)l.href=W;setTimeout(function(){if(!hid&&!document.hidden){try{location.href=W}catch(e){}}},1600);try{location.href=A}catch(e){try{location.href=W}catch(e2){}}})();<\\/script></body></html>";
+  var CHILD = "<!doctype html><html dir=\"rtl\"><head><meta charset=\"utf-8\"><title>واتساب</title></head><body style=\"font:800 16px Tahoma,Arial;padding:28px;text-align:center;background:#f7f9ff;color:#0b1f4d\"><div id=\"st\">بيفتح واتساب…</div><div style=\"font-weight:600;font-size:13px;color:#5b6b86;margin-top:10px\">لو مافتحش لوحده، اضغط الرابط اللي تحت</div><div style=\"margin-top:14px\"><a id=\"lnk\" href=\"#\">افتح واتساب</a></div><script>(function(){var A=window.__WA_APP,W=window.__WA_WEB;var hid=false;document.addEventListener(\"visibilitychange\",function(){if(document.hidden)hid=true});window.addEventListener(\"blur\",function(){hid=true});var l=document.getElementById(\"lnk\");if(l)l.href=W;var n=0;function fb(){if(document.hidden)return;if(!document.getElementById('st'))return;if(n++>=3)return;try{location.replace(W)}catch(e){}setTimeout(fb,1400)}setTimeout(fb,1800);try{location.href=A}catch(e){}})();<\\/script></body></html>";
   var w=null;
   try{ w=window.open("about:blank","_blank") }catch(e){ w=null }
   if(w){
@@ -2202,13 +2202,20 @@ function waOpen(ph,text){
   }
   return true;
 }
+function waToast(msg){
+  var b=document.getElementById("waToast");
+  if(!b){b=document.createElement("div");b.id="waToast";
+    b.style.cssText="position:fixed;top:12px;inset-inline:0;margin:0 auto;max-width:520px;z-index:100000;background:#0f7a3d;color:#fff;border-radius:14px;padding:11px 16px;font:800 13.5px Tahoma,Arial;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center";
+    document.body.appendChild(b)}
+  b.textContent=msg;b.hidden=false;
+  clearTimeout(window.__waT);window.__waT=setTimeout(function(){b.hidden=true},9000);
+}
 function waSend(phone,inv){
   var n=waNum(phone);
   if(!n){alert("مفيش رقم تليفون للعميل — اكتبه الأول");return}
   if(!inv||!inv.no){alert("الفاتورة لسه مااتحفظتش — استنى ثانية وجرّب تاني");return}
   waOpen(n,waBody(inv));
-  var h=$("m-hint");
-  if(h){h.hidden=false;h.style.color="#0f7a3d";h.textContent="الوصل اتفتح في واتساب في تاب جديد — ارجع للتاب ده. الفاتورة #"+inv.no+" محفوظة."}
+  waToast("الوصل اتفتح في واتساب في تاب جديد — ارجع للتاب ده. الفاتورة #"+inv.no+" محفوظة.");
   note("الوصل اتفتح في واتساب — ارجع للتاب ده (فاتورة #"+inv.no+" محفوظة)");
 }
 
@@ -3763,7 +3770,7 @@ function poWa(o){
   var ph=String(o.phone||"").replace(/[^0-9]/g,"");
   if(ph.indexOf("0")===0)ph="20"+ph.slice(1);
   if(!waOpen(ph,lines.join("\n"))){alert("مفيش رقم تليفون للمورد");return}
-  note("أمر الشراء اتفتح في واتساب في تاب جديد — ارجع للتاب ده");
+  waToast("أمر الشراء اتفتح في واتساب في تاب جديد — ارجع للتاب ده. الأمر محفوظ.");
 }
 function poRecvForm(no){
   api({kind:"poget",no:no}).then(function(d){
@@ -5504,7 +5511,7 @@ $("custBody").addEventListener("click",function(e){
   txt+="كل "+m(CUR)+" ج.م = نقطة، والنقطة بجنية خصم على الفاتورة.\n";
   txt+="مكتبة المهندس";
   waOpen(ph,txt);
-  note("الرسالة اتفتحت في واتساب في تاب جديد — ارجع للتاب ده");
+  waToast("الرسالة اتفتحت في واتساب في تاب جديد — ارجع للتاب ده.");
 });
 /* ===== عروض مؤقتة ===== */
 var OFFS=[],BNL=[],BNS=[];
