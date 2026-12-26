@@ -1941,10 +1941,23 @@ function drawCart(){
   if(typeof openSync==="function")openSync();
 }
 
+/* فتح فاتورة من الأرشيف: محاولة تانية + رجوع للطابور المحلي لو السيرفر ما ردّش */
+function getInv(no){
+  function once(){return api({kind:"get",no:no}).catch(function(){return null})}
+  return once().then(function(r){
+    if(r&&r.ok&&r.invoice)return r.invoice;
+    return new Promise(function(res){setTimeout(res,1200)}).then(once).then(function(r2){
+      if(r2&&r2.ok&&r2.invoice)return r2.invoice;
+      var q=qGet();
+      for(var i=0;i<q.length;i++){if(q[i]&&String(q[i].no)===String(no)&&q[i].inv)return q[i].inv}
+      return null;
+    });
+  });
+}
 function openInvEdit(no){
-  api({kind:"get",no:no}).then(function(r){
-    if(!r||!r.ok||!r.invoice){alert("مش قادر أجيب الفاتورة");return}
-    var iv=r.invoice, h='<div style="font-weight:800;font-size:15px;margin-bottom:6px">تعديل سعر بنود فاتورة #'+esc(iv.no)+'</div>';
+  getInv(no).then(function(iv){
+    if(!iv){alert("مش قادر أفتح الفاتورة #"+no+" — جرّب تحديث الأرشيف أو اتأكد من النت");return}
+    var h='<div style="font-weight:800;font-size:15px;margin-bottom:6px">تعديل سعر بنود فاتورة #'+esc(iv.no)+'</div>';
     h+='<div style="font-size:12.5px;color:#41506b;margin-bottom:8px">'+esc(iv.day)+' — '+esc(iv.time)+'</div>';
     h+='<div id="ieList" style="max-height:40vh;overflow:auto">';
     for(var i=0;i<iv.items.length;i++){var L=iv.items[i];
@@ -2609,9 +2622,9 @@ $("archList").addEventListener("click",function(e){
   var wb=e.target.closest?e.target.closest("[data-wano]"):null;
   if(wb){
     var wn=wb.getAttribute("data-wano");
-    api({kind:"get",no:wn}).then(function(r3){
-      if(!r3||!r3.ok||!r3.invoice){alert("مش قادر أجيب الفاتورة");return}
-      var iv=r3.invoice;if(!iv.phone)iv.phone=wb.getAttribute("data-wa");
+    getInv(wn).then(function(iv){
+      if(!iv){alert("مش قادر أفتح الفاتورة #"+wn+" — جرّب تحديث الأرشيف أو اتأكد من النت");return}
+      if(!iv.phone)iv.phone=wb.getAttribute("data-wa");
       waSend(iv.phone,iv);
     });
     return;
@@ -2630,10 +2643,10 @@ $("archList").addEventListener("click",function(e){
   }
   var r=e.target.closest?e.target.closest(".arch"):null;if(!r)return;
   var no=r.getAttribute("data-no");
-  api({kind:"get",no:no}).then(function(d){
-    if(!d||!d.ok){alert("مش قادر أفتح الفاتورة دي دلوقتي");return}
-    openInvoice(d.invoice,false);
-  }).catch(function(){alert("مش قادر أوصل للسيرفر — جرّب تاني")});
+  getInv(no).then(function(iv){
+    if(!iv){alert("مش قادر أفتح الفاتورة #"+no+" — جرّب تحديث الأرشيف أو اتأكد من النت");return}
+    openInvoice(iv,false);
+  });
 });
 /* ===== التقارير ===== */
 var REP=null;
