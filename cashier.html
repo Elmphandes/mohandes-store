@@ -1572,6 +1572,24 @@ function finishSale(inv2,printIt){
 }
 function barFix(){var b=$("bar");if(b)b.hidden=(S.view!=="sell"&&S.view!=="cart")||window.innerWidth>=980}
 window.addEventListener("resize",barFix);
+/* ===== إصلاح: أي دوسة جوّه مساحة تاب تفتح التاب (حتى لو حصل سحب أو فيه طبقة فوقها) ===== */
+window.__show=show;
+document.addEventListener("click",function(e){
+  var bar=document.querySelector(".tabs"); if(!bar) return;
+  var br=bar.getBoundingClientRect();
+  if(e.clientX<br.left||e.clientX>br.right||e.clientY<br.top||e.clientY>br.bottom) return;
+  var bs=[].slice.call(bar.querySelectorAll('button[id^="t-"]')),hit=null;
+  for(var i=0;i<bs.length;i++){
+    var q=bs[i].getBoundingClientRect();
+    if(q.width<4||q.height<4) continue;
+    if(e.clientX>=q.left-2&&e.clientX<=q.right+2&&e.clientY>=q.top-2&&e.clientY<=q.bottom+2){hit=bs[i];break}
+  }
+  if(!hit) return;
+  var vid=hit.id.slice(2);
+  try{var md=document.querySelectorAll(".mdl");for(var k=0;k<md.length;k++){if(md[k].parentNode)md[k].parentNode.removeChild(md[k])}}catch(x1){}
+  try{document.body.classList.remove("hasRcptH");document.body.classList.remove("drawmode")}catch(x2){}
+  try{if(S.view!==vid)show(vid)}catch(x3){}
+},true);
 function show(v){
   S.view=v;
   document.body.setAttribute("data-view",v);
@@ -5274,23 +5292,25 @@ window.addEventListener("online",function(){setTimeout(flushQ,400)});
   prev.addEventListener('click',function(){sc.scrollBy({left:220,behavior:'smooth'})});
   next.addEventListener('click',function(){sc.scrollBy({left:-220,behavior:'smooth'})});
 
-  var down=false,sx=0,sl=0,moved=0;
+  var down=false,sx=0,sy=0,sl=0,moved=0;
   sc.addEventListener('pointerdown',function(e){
     if(e.button!==0)return;
-    down=true;moved=0;sx=e.clientX;sl=sc.scrollLeft;
-    try{sc.setPointerCapture(e.pointerId)}catch(err){}
-    sc.classList.add('drag');
+    down=true;moved=0;sx=e.clientX;sy=e.clientY;sl=sc.scrollLeft;
   });
   sc.addEventListener('pointermove',function(e){
     if(!down)return;
-    var dx=e.clientX-sx;
-    if(Math.abs(dx)>4)moved=1;
+    var dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)<12)return;
+    if(Math.abs(dx)<Math.abs(dy))return;
+    moved=1;
+    try{sc.setPointerCapture(e.pointerId)}catch(err){}
+    sc.classList.add('drag');
     sc.scrollLeft=sl+dx;
   });
-  function endDrag(){if(!down)return;down=false;sc.classList.remove('drag');setTimeout(function(){moved=0},60);upd();}
+  function endDrag(){down=false;sc.classList.remove('drag');setTimeout(function(){moved=0},80);try{upd()}catch(eU){}}
   sc.addEventListener('pointerup',endDrag);
   sc.addEventListener('pointercancel',endDrag);
-  sc.addEventListener('pointerleave',function(){if(down)endDrag()});
+  sc.addEventListener('pointerleave',endDrag);
   sc.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=0}},true);
   sc.addEventListener('wheel',function(e){
     if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){
