@@ -4414,6 +4414,7 @@ function custOpen(card){
      +'<div style="display:flex;gap:6px;margin:6px 0"><input id="cpayAmt" type="number" min="0" step="0.5" placeholder="مبلغ دفعة" style="flex:1"><button class="btn sm" id="cpayGo" style="flex:0 0 110px;margin:0">تسجيل دفعة</button></div>'
      +'<div style="display:flex;gap:6px"><button class="btn sm gh" id="cprint" style="flex:1;margin:0">طباعة الكشف</button>'
      +'<button class="btn sm gh" id="ccardBtn" style="flex:1;margin:0">طباعة الكارت</button>'
+     +'<button class="btn sm gh" id="cwaBtn" style="flex:1;margin:0">ابعته واتساب</button>'
      +'<button class="btn sm gh" id="cclose" style="flex:0 0 80px;margin:0">إغلاق</button></div>'
      +'<div style="overflow:auto;margin-top:8px"><table class="rt"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>';
     if(!rows.length)h+='<tr><td colspan="4" style="text-align:center;color:#8b98b0;padding:14px">مفيش حركات.</td></tr>';
@@ -4424,6 +4425,7 @@ function custOpen(card){
     $("cclose").addEventListener("click",function(){$("custDetail").innerHTML=""});
     $("cprint").addEventListener("click",function(){custPrint(d)});
     $("ccardBtn").addEventListener("click",function(){printCard(c)});
+    $("cwaBtn").addEventListener("click",function(){sendCard(c)});
     $("cpayGo").addEventListener("click",function(){
       var v=parseFloat($("cpayAmt").value);
       if(!isFinite(v)||v<=0){alert("اكتب مبلغ الدفعة");return}
@@ -4466,6 +4468,46 @@ function draw39(cv,txt){
     }
     x+=mod;
   }
+}
+function cardImage(c){
+  var cv=document.createElement('canvas');
+  var W=720,H=400;cv.width=W;cv.height=H;
+  var g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.strokeStyle='#0b1f4d';g.lineWidth=6;g.strokeRect(10,10,W-20,H-20);
+  g.fillStyle='#0b1f4d';g.textAlign='center';g.font='bold 34px Tahoma,Arial';
+  g.fillText('مكتبة المهندس',W/2,66);
+  g.fillStyle='#111';g.font='bold 26px Tahoma,Arial';
+  g.fillText(String(c.name||''),W/2,112);
+  g.fillStyle='#334155';g.font='bold 20px Tahoma,Arial';
+  g.fillText(String(c.phone||''),W/2,146);
+  var bc=document.createElement('canvas');draw39(bc,String(c.card||''));
+  var bw=Math.min(W-140,bc.width*1.5),bh=Math.round(bc.height*bw/bc.width);
+  g.drawImage(bc,(W-bw)/2,168,bw,bh);
+  g.fillStyle='#000';g.font='bold 26px monospace';
+  g.fillText(String(c.card||''),W/2,168+bh+34);
+  g.fillStyle='#334155';g.font='bold 17px Tahoma,Arial';
+  g.fillText('امسح الباركود عند الشراء — أو قل رقم تليفونك',W/2,H-26);
+  return cv;
+}
+function dlCard(cv,c,txt){
+  try{var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='card-'+c.card+'.png';document.body.appendChild(a);a.click();a.remove();}catch(e){}
+  var ph=String(c.phone||'').replace(/[^0-9]/g,'');
+  if(ph.charAt(0)==='0')ph='2'+ph;
+  window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(txt),'_blank');
+  note('اتنزّلت صورة الكارت — ابعتها للعميل على واتساب');
+}
+function sendCard(c){
+  var cv=cardImage(c);
+  var txt='كارت مكتبة المهندس — رقم الكارت: '+c.card+'\nاحتفظ بالصورة وامسح الباركود عند الشراء. الكارت مربوط برقم تليفونك كمان.';
+  try{
+    cv.toBlob(function(b){
+      var f=null;try{f=new File([b],'card-'+c.card+'.png',{type:'image/png'})}catch(e){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:'كارت العميل',text:txt}).catch(function(){dlCard(cv,c,txt)});
+      } else dlCard(cv,c,txt);
+    },'image/png');
+  }catch(e){dlCard(cv,c,txt)}
 }
 function printCard(c){
   var cv=document.createElement('canvas');draw39(cv,c.card);
