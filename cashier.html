@@ -401,6 +401,10 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <label for="cnote">ملاحظات (اختياري)</label>
         <input id="cnote" type="text" maxlength="80" placeholder="ملاحظة على الفاتورة">
         <button class="btn" id="save">إتمام البيع وحفظ الفاتورة</button>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="btn gh sm" id="f9btn" style="flex:1;margin:0">ترحيل (F9)</button>
+          <button class="btn gh sm" id="f8btn" style="flex:1;margin:0">طباعة (F8)</button>
+        </div>
         <button class="btn gh sm" id="clear">تفريغ الفاتورة</button>
         <button class="btn gh sm" id="giftBtn">+ هدية</button>
         <p class="err" id="cerr" hidden></p>
@@ -4377,11 +4381,14 @@ function kbShow(on){var b=$("kbar");if(b)b.style.display=on?"flex":"none"}
   $("kbHelp").addEventListener("click",function(){var b=$("kbar");kbShow(b.style.display==="none")});
   document.addEventListener("keydown",function(e){
     var k=e.key;
+    var _kc=Number(e.keyCode||e.which||0);
+    if(!/^F([1-9]|10)$/.test(k)&&_kc>=112&&_kc<=121)k='F'+(_kc-111);
     if(!/^F([1-9]|10)$/.test(k))return;
     var t=e.target,tag=(t&&t.tagName||"").toUpperCase();
     var inField=(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable));
     if(inField&&k!=="F9")return;
     e.preventDefault();
+    e.stopPropagation();
     if(k==="F1"){show("sell");setTimeout(function(){var q=$("q");if(q){q.focus();q.select()}},60)}
     else if(k==="F2"){show("cart");setTimeout(function(){$("cn").focus()},60)}
     else if(k==="F3"){show("cart");setTimeout(function(){$("dv").focus()},60)}
@@ -5854,6 +5861,19 @@ function newBooking(){
 (function(){
   var b=$("kbBook");
   if(b)b.addEventListener("click",function(){newBooking()});
+})();
+/* ===== أزرار الترحيل والطباعة (بديل الاختصارات) ===== */
+(function(){
+  var a=$("f9btn"),b=$("f8btn");
+  if(a)a.addEventListener("click",function(){
+    if(S.cart.length){$("save").click();}
+    else note("مفيش فاتورة في السلة — ضيف أصناف الأول");
+  });
+  if(b)b.addEventListener("click",function(){
+    if(S.inv){doPrint(false);return}
+    if(S.cart.length){$("save").click();return}
+    note("مفيش فاتورة للطباعة");
+  });
 })();
 /* ===== بدء ===== */
 
