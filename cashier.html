@@ -2858,7 +2858,7 @@ function loadBooks(){
         +'<div class="srows"><div><span>الإجمالي</span><b>'+m(b.total)+((b.unpriced>0)?(' <span style="color:#c2265a;font-weight:800;font-size:11px">(ناقص '+b.unpriced+' بند)</span>'):'')+'</b></div><div><span>العربون المتفق</span><b>'+m(b.deposit)+'</b></div><div class="rest"><span>المتبقي</span><b>'+m(rest)+((b.unpriced>0)?(' <span style="color:#c2265a;font-weight:800;font-size:11px">(ناقص)</span>'):'')+'</b></div></div>'
         +'<p class="snote" style="font-weight:800;border-radius:8px;padding:5px 8px;'+(paid>0?'color:#0f7a3d;background:#e8f7ee;border:1px solid #bfe6cf':'color:#8a5a00;background:#fff7e6;border:1px solid #f0d9a8')+'">'+(paid>0?('العربون: محصّل '+m(paid)+' ج.م — '+payM+(payT?' ('+payT+')':'')):'العربون: لسه متحصّلش')+'</p>'
         +'<p class="snote">'+items+'</p>'
-        +((b.unpriced>0)?('<div style="margin-top:6px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px"><div style="font-weight:800;font-size:12.5px;color:#8a5a00;margin-bottom:4px">'+b.unpriced+' بند محتاج ربط بصنف في المخزون</div>'+(b.items||[]).map(function(x,i2){return x.c?'':('<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;padding:3px 0;font-size:12.5px;border-bottom:1px dashed #f0d9a8"><span>'+esc(x.n)+' × '+x.q+'</span><button class="btn sm gh" data-blnk="'+esc(b.no)+'" data-blnki="'+i2+'" data-blnkn="'+esc(x.n)+'" style="width:auto;margin:0;padding:5px 9px">اربطه بصنف</button></div>')}).join('')+'</div>'):'')
+        +((b.unpriced>0)?('<div style="margin-top:6px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px"><div style="font-weight:800;font-size:12.5px;color:#8a5a00;margin-bottom:4px">'+b.unpriced+' بند محتاج ربط بصنف في المخزون</div>'+(b.items||[]).map(function(x,i2){return x.c?'':('<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;padding:3px 0;font-size:12.5px;border-bottom:1px dashed #f0d9a8"><span>'+esc(x.n)+' × '+x.q+'</span><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+dnCand(x.n,S.items).map(function(cd){return '<button class="btn sm" data-blnkc="'+esc(b.no)+'" data-blnki="'+i2+'" data-blnkn="'+esc(x.n)+'" data-blnkcode="'+esc(cd.c)+'" style="width:auto;margin:0;padding:5px 8px;font-size:11.5px">'+esc(cd.n)+(cd.s>0?' — '+m(cd.s):'')+'</button>'}).join('')+'<button class="btn sm gh" data-blnk="'+esc(b.no)+'" data-blnki="'+i2+'" data-blnkn="'+esc(x.n)+'" style="width:auto;margin:0;padding:5px 9px">كود</button></div>')}).join('')+'</div>'):'')
         +((b.unpriced>0)?('<div class="sbtns" style="margin-top:4px">'+(b.items||[]).map(function(x,i2){return (x.c&&!(x.s>0))?'<button class="btn sm" data-bpr="'+esc(b.no)+'" data-bpri="'+i2+'" data-bprn="'+esc(x.n)+'">تحديد سعر: '+esc(x.n)+'</button>':''}).join("")+'</div>'):'')
         +(b.note?'<p class="snote">'+esc(b.note)+'</p>':'')
         +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+'</p>'
@@ -5717,6 +5717,55 @@ $("blist").addEventListener("click",function(e){
   bookReceipt({isNew:false,no:bk.no,day:bk.day,time:bk.time,customer:bk.customer,phone:bk.phone,items:bk.items||[],dep:Number(bk.deposit||0),total:Number(bk.total||0),unpriced:Number(bk.unpriced||0)});
 });
 /* ===== ربط البند اليدوي بصنف ===== */
+/* ===== اقتراح مطابقة أسماء بنود الحجوزات ===== */
+function dnKey(s){
+  s=normAr(s);
+  s=s.replace(/[\/\\\-_]/g,' ');
+  s=s.replace(/ج\s*[12]/g,' ');
+  s=s.replace(/(^|\s)(جايد|كتاب|بوكلت|منهج|ترم|الفصل الدراسي)(\s|$)/g,' ');
+  s=s.replace(/[^\w\u0600-\u06FF ]/g,' ');
+  return s.replace(/\s+/g,' ').trim();
+}
+function dnCand(name,items){
+  var toks=dnKey(name).split(' ').filter(function(t){return t});
+  var digits=[],letters=[];
+  for(var i=0;i<toks.length;i++){
+    if(/^\d+$/.test(toks[i]))digits.push(toks[i]);
+    else if(toks[i].length>1)letters.push(toks[i]);
+  }
+  var out=[],seen={};
+  items=items||[];
+  for(var j=0;j<items.length;j++){
+    var it=items[j];
+    var hay=dnKey((it.n||'')+' '+(it.pub||'')+' '+(it.trm||'')+' '+(it.ed||''));
+    var ok=true;
+    for(var d=0;d<digits.length;d++){if(hay.indexOf(digits[d])<0){ok=false;break}}
+    if(!ok)continue;
+    var score=0;
+    for(var l=0;l<letters.length;l++){
+      if(hay.indexOf(letters[l])<0){ok=false;break}
+      score+=letters[l].length;
+    }
+    if(!ok)continue;
+    if(seen[it.c])continue;
+    seen[it.c]=1;
+    out.push({c:String(it.c),n:it.n,s:Number(it.s||0),q:Number(it.q||0),score:score});
+  }
+  out.sort(function(a,b){return b.score-a.score||a.n.length-b.n.length});
+  return out.slice(0,3);
+}
+$("blist").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-blnkcode]"):null;if(!b)return;
+  var no=b.getAttribute("data-blnkc"),i2=Number(b.getAttribute("data-blnki")),nm=b.getAttribute("data-blnkn"),code=b.getAttribute("data-blnkcode");
+  var it=null;for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code)){it=S.items[i];break}
+  if(!confirm("ربط «"+nm+"» بالصنف «"+(it?it.n:code)+"»"+(it&&it.s>0?" بسعره "+m(it.s)+" ج.م":"")+"؟"))return;
+  api({kind:"blink",no:no,i:i2,c:String(code)}).then(function(r){
+    if(!r||!r.ok){alert("مش قادر أربط الصنف");return}
+    note("اتربط: "+r.name+" — إجمالي الحجز "+m(r.total)+" ج.م");
+    loadBooks();loadBookCache();
+  }).catch(function(){alert("مش قادر أوصل للسيرفر")});
+});
+
 $("blist").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-blnk]"):null;if(!b)return;
   var no=b.getAttribute("data-blnk"),i2=Number(b.getAttribute("data-blnki")),nm=b.getAttribute("data-blnkn");
