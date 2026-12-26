@@ -2975,6 +2975,7 @@ function loadBooks(){
         +'<p class="hint">'+esc(b.day)+' — '+esc(b.time)+'</p>'
         +'<div class="sbtns"><select data-bpay="'+esc(b.no)+'" style="max-width:150px"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
         +'<button class="btn nv sm" data-bdlv="'+esc(b.no)+'">تم التسليم</button>'
+        +'<button class="btn gh sm" data-bpart="'+esc(b.no)+'">تسليم جزء</button>'
         +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button>'
         +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'" data-paym="'+payM+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')+'<button class="btn gh sm" data-bsetdep="'+esc(b.no)+'" data-def="'+Number(b.deposit||0)+'">تعديل قيمة العربون</button>'+'<button class="btn gh sm" data-brcpt="'+esc(b.no)+'">طباعة إيصال الحجز</button>'+'<button class="btn sm" data-bdn="'+esc(b.no)+'">إذن تسليم</button>' 
         +'</div>'
@@ -3076,6 +3077,96 @@ $("blist").addEventListener("click",function(e){
   dnOpen(b.getAttribute("data-bdn"));
 });
 $("blist").addEventListener("click",function(e){
+/* ===== تسليم جزء من الحجز ===== */
+function bpartCat(code){var it=null;for(var i=0;i<S.items.length;i++){if(String(S.items[i].c)===String(code)){it=S.items[i];break}}return it?String(it.g||""):""}
+function bpartIsBook(code){var g=bpartCat(code);if(!g)return false;if(/ادوات|أدوات|مكتبي/.test(g))return false;if(/تصوير|خدم/.test(g))return false;return true}
+function bpartPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n<=8)return 12;return 14}
+function bpartOpen(no){
+  var bk=null,all=BKS||[];
+  for(var i=0;i<all.length;i++)if(String(all[i].no)===String(no)){bk=all[i];break}
+  if(!bk){note('مش لاقي الحجز');return}
+  var items=bk.items||[];
+  if(!items.length){note('مفيش بنود في الحجز');return}
+  var cnt=0;
+  for(var c0=0;c0<items.length;c0++){var L0=items[c0];if(L0.c&&bpartIsBook(L0.c))cnt+=Number(L0.q||0)}
+  var pct=bpartPct(cnt);
+  var rows='';
+  for(var j=0;j<items.length;j++){
+    var it=items[j];
+    rows+='<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed #cfdaf1">'
+      +'<div style="flex:1;font-size:12.5px;font-weight:700">'+esc(it.n)
+      +'<div class="hint" style="margin:0">'+esc(it.c||'يدوي')+(it.s>0?' × '+m(it.s):' — السعر مش محدد')+'</div></div>'
+      +'<input data-bpq="'+j+'" type="number" min="0" max="'+it.q+'" step="1" value="0" style="max-width:80px">'
+      +'<span class="hint" style="margin:0">من '+it.q+'</span></div>';
+  }
+  var old=document.getElementById('bpMdl');if(old)old.remove();
+  var box=document.createElement('div');box.className='mdl';box.id='bpMdl';
+  box.innerHTML='<div class="in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>تسليم جزء — حجز #'+esc(no)+'</b><button class="btn gh sm" id="bpX" style="width:auto;margin:0">إغلاق</button></div>'
+    +'<div class="hint">حدد الكميات اللي العميل بياخدها دلوقتي. الباقي هيفضل محجوز على نفس الحجز.</div>'
+    +'<div style="max-height:40vh;overflow:auto;margin:8px 0">'+rows+'</div>'
+    +'<div id="bpSum" class="hint" style="font-weight:800;font-size:13px"></div>'
+    +'<div class="hint">العربون مش بيتخصم هنا — هيتخصم لما يستلم آخر كتاب ويتقفل الحجز.</div>'
+    +'<label for="bpPay">طريقة الدفع</label><select id="bpPay"><option>كاش</option><option>إنستاباي</option><option>فودافون كاش</option><option>فيزا</option><option>آجل</option></select>'
+    +'<div class="sbtns"><button class="btn nv sm" id="bpGo">تسليم وطباعة الفاتورة</button></div></div>';
+  document.body.appendChild(box);
+  box.onclick=function(e){if(e.target===box)box.remove()};
+  document.getElementById('bpX').onclick=function(){box.remove()};
+  function calc(){
+    var sub=0,disc=0,nq=0;
+    for(var k=0;k<items.length;k++){
+      var inp=box.querySelector('[data-bpq="'+k+'"]');
+      var q=Number((inp&&inp.value)||0);
+      if(!(q>0))continue;
+      if(q>items[k].q)q=items[k].q;
+      var lt=q*Number(items[k].s||0);
+      sub+=lt;nq+=q;
+      if(items[k].c&&bpartIsBook(items[k].c))disc+=lt*pct/100;
+    }
+    var tot=Math.round((sub-disc)*100)/100;
+    var el=document.getElementById('bpSum');
+    if(el)el.innerHTML=nq?('المستلم: '+nq+' — الإجمالي '+m(sub)+' ج.م — خصم '+pct+'% ('+m(Math.round(disc*100)/100)+' ج.م) — <b>المطلوب '+m(tot)+' ج.م</b>'):'اختار كمية واحدة على الأقل';
+    return nq;
+  }
+  box.addEventListener('input',calc);
+  calc();
+  document.getElementById('bpGo').onclick=function(){
+    var btn=this,its=[];
+    for(var k2=0;k2<items.length;k2++){
+      var inp2=box.querySelector('[data-bpq="'+k2+'"]');
+      var q2=Number((inp2&&inp2.value)||0);
+      if(q2>0)its.push({i:k2,c:items[k2].c||'',n:items[k2].n,q:Math.min(q2,items[k2].q)});
+    }
+    if(!its.length){note('اختار كمية واحدة على الأقل');return}
+    btn.disabled=true;btn.textContent='بيسلّم…';
+    var payEl=document.getElementById('bpPay');
+    var send=function(){
+      api({kind:'bpartial',no:String(no),items:its,pay:(payEl?payEl.value:'كاش')}).then(function(r){
+        btn.disabled=false;btn.textContent='تسليم وطباعة الفاتورة';
+        if(r&&!r.ok&&r.error==='unpriced'){
+          var pv=prompt('سعر البند «'+(r.name||'')+'» لسه مش محدد. اكتب السعر:');
+          var pn=parseFloat(pv);
+          if(!(pn>0)){alert('لازم تحدد السعر الأول');return}
+          api({kind:'bprice',no:String(no),i:r.i,price:pn,name:r.name}).then(function(x){
+            if(!x||!x.ok){alert('مش قادر أسجل السعر');return}
+            note('سعر البند: '+m(pn)+' ج.م');send();
+          }).catch(function(){alert('مش قادر أوصل للسيرفر')});
+          return;
+        }
+        if(!r||!r.ok){alert(r&&r.error==='over'?'الكمية أكبر من المحجوز':(r&&r.error==='status'?'الحجز مش مفتوح':'مش قادر أسلم — جرّب تاني'));return}
+        box.remove();
+        if(r.stock)applyStock(r.stock);
+        loadBooks();loadBookCache();
+        note(r.final?('تم تسليم باقي الحجز #'+no+' — عربون اتخصم '+m(r.deposit.used)+' ج.م'):('اتسلم جزء من الحجز #'+no+' — فاتورة #'+r.inv.no+' — الباقي '+r.remaining.count+' صنف'));
+        if(r.inv)openInvoice(r.inv,true);
+      }).catch(function(){btn.disabled=false;btn.textContent='تسليم وطباعة الفاتورة';alert('مش قادر أوصل للسيرفر')});
+    };
+    send();
+  };
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-bpart]'):null;if(!b)return;
+  bpartOpen(b.getAttribute('data-bpart'));
+});
   var dlv=e.target.closest?e.target.closest("[data-bdlv]"):null;
   if(dlv){
     var no=dlv.getAttribute("data-bdlv"),card=dlv.closest(".supc"),sel=card.querySelector("[data-bpay]");
