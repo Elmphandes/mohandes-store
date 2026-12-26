@@ -23,6 +23,25 @@ body{background:#e7ebf1 !important}
 .zbtn:hover{background:rgba(246,186,40,.25);border-color:#f6ba28;color:#fff}
 .zbtn.sq{padding:3px 8px;font-size:14px}
 .postop button{flex:1 1 calc(33.33% - 6px) !important;min-width:0 !important;max-width:100% !important;white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,1.05vw,12.5px) !important;padding:8px 6px !important;box-sizing:border-box}
+@media print{
+  html{zoom:1 !important}
+  html,body{width:576px !important;max-width:576px !important;margin:0 !important;padding:0 !important;background:#fff !important}
+  #rcptH{display:block !important;width:576px !important;max-width:576px !important;margin:0 !important;padding:0 !important;transform:none !important;zoom:1 !important;filter:none !important;box-shadow:none !important;color:#000 !important}
+  #rcptH *{color:#000 !important;text-shadow:none !important;box-shadow:none !important;-webkit-font-smoothing:none !important;text-rendering:optimizeSpeed !important;transform:none !important}
+  #rcptH .rc80{width:576px !important;max-width:576px !important;margin:0 !important;padding:0 !important;background:#fff !important;font-family:Tahoma,Arial,sans-serif !important;font-size:13px !important;line-height:17px !important;font-weight:700 !important;color:#000 !important}
+  #rcptH .rc80 .rc-h1{font-size:22px !important;line-height:26px !important;font-weight:800 !important;letter-spacing:0 !important}
+  #rcptH .rc80 .rc-h2{font-size:17px !important;line-height:21px !important;font-weight:800 !important}
+  #rcptH .rc80 .rc-c{font-size:13px !important;line-height:17px !important}
+  #rcptH .rc80 .rc-c.sm{font-size:12px !important;line-height:15px !important}
+  #rcptH .rc80 .rc-r{font-size:13px !important;line-height:17px !important}
+  #rcptH .rc80 table.rc-t th{font-size:12px !important;line-height:15px !important;padding:2px 2px !important;font-weight:800 !important}
+  #rcptH .rc80 table.rc-t td{font-size:13px !important;line-height:16px !important;padding:2px 2px !important;font-weight:700 !important}
+  #rcptH .rc80 .rc-code{font-size:11px !important;line-height:14px !important}
+  #rcptH .rc80 .rc-row{font-size:13px !important;line-height:17px !important}
+  #rcptH .rc80 .rc-big{font-size:16px !important;line-height:20px !important;font-weight:800 !important}
+  #rcptH .rc80 .rc-note{font-size:12px !important;line-height:15px !important}
+  #rcptH .rc80 .rc-dash,#rcptH .rc80 .rc-solid{border-color:#000 !important}
+}
 </style>
 <script>document.addEventListener("DOMContentLoaded",function(){try{var d=document.getElementById("pgmDate");if(d){d.textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}}catch(e){}try{(function(){var K="mh_zoom";function cur(){var z=parseFloat(document.documentElement.style.zoom);return (z>0?z:1)}function apply(z){z=Math.max(0.6,Math.min(1.4,Math.round(z*100)/100));document.documentElement.style.zoom=z;try{localStorage.setItem(K,String(z))}catch(e){}var l=document.getElementById("zLbl");if(l)l.textContent=Math.round(z*100)+"%"}var saved=null;try{saved=parseFloat(localStorage.getItem(K))}catch(e){}if(!(saved>0)){saved=(((window.screen&&window.screen.width<=1440)||window.innerWidth<=1440)?0.9:1)}apply(saved);var o=document.getElementById("zOut"),i=document.getElementById("zIn"),f=document.getElementById("zFs");if(o)o.onclick=function(){apply(cur()-0.1)};if(i)i.onclick=function(){apply(cur()+0.1)};if(f)f.onclick=function(){try{if(!document.fullscreenElement){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()}else{document.exitFullscreen()}}catch(e){}};})()}catch(e){}});</script>
 <style>
