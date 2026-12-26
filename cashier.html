@@ -1520,6 +1520,8 @@ function show(v){
     if(v==="draw")return function(){loadDraw();loadLedger();loadShift();loadExp()};
     if(v==="book")return function(){loadBooks()};
     if(v==="bill")return function(){loadBills()};
+    if(v==="close")return function(){loadClose()};
+    if(v==="lbl")return function(){loadLabels&&loadLabels()};
     return null;
   })();
   if(_f){
