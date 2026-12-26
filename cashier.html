@@ -446,9 +446,16 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <div><label for="bcp">تليفون العميل</label><input id="bcp" type="tel" dir="ltr" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
         </div>
         <div class="prow">
-          <div><label for="bdep">عربون (اختياري)</label><input id="bdep" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
-          <div><label for="bnote">ملاحظات (اختياري)</label><input id="bnote" type="text" maxlength="60" placeholder="مثال: يستلم الأسبوع الجاي"></div>
+          <div style="flex:2 1 170px"><label for="bdep" style="font-weight:800;color:#0b1f4d">العربون المدفوع (ج.م)</label><input id="bdep" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" style="font-size:18px;font-weight:800;text-align:center;border-color:#f6ba28"></div>
+          <div style="flex:3 1 200px"><label for="bnote">ملاحظات (اختياري)</label><input id="bnote" type="text" maxlength="60" placeholder="مثال: يستلم الأسبوع الجاي"></div>
         </div>
+        <div class="quick" style="margin:0 0 6px">
+          <button type="button" data-depq="100">١٠٠</button>
+          <button type="button" data-depq="200">٢٠٠</button>
+          <button type="button" data-depq="500">٥٠٠</button>
+          <button type="button" data-depq="0">بدون عربون</button>
+        </div>
+        <p class="hint" id="bdepHint" style="margin:0 0 8px">العربون بيظهر في إيصال الحجز وكشف الحجز، وبتحصّله من كارت الحجز تحت في «حجوزات مفتوحة».</p>
         <label for="bq">ابحث عن الصنف</label>
         <input id="bq" type="search" placeholder="اسم الصنف أو الكود…" autocomplete="off">
         <button class="btn gh sm" id="bfree" style="width:auto;padding:7px 12px;margin-top:6px">+ صنف مش في المخزون</button>
@@ -2189,7 +2196,7 @@ function waOpen(ph,text){
   var enc=encodeURIComponent(String(text||""));
   var app="whatsapp://send?phone="+n+"&text="+enc;
   var web="https://wa.me/"+n+"?text="+enc;
-  var CHILD = "<!doctype html><html dir=\"rtl\"><head><meta charset=\"utf-8\"><title>واتساب</title></head><body style=\"font:800 16px Tahoma,Arial;padding:28px;text-align:center;background:#f7f9ff;color:#0b1f4d\"><div id=\"st\">بيفتح واتساب…</div><div style=\"font-weight:600;font-size:13px;color:#5b6b86;margin-top:10px\">لو مافتحش لوحده، اضغط الرابط اللي تحت</div><div style=\"margin-top:14px\"><a id=\"lnk\" href=\"#\">افتح واتساب</a></div><script>(function(){var A=window.__WA_APP,W=window.__WA_WEB;var hid=false;document.addEventListener(\"visibilitychange\",function(){if(document.hidden)hid=true});window.addEventListener(\"blur\",function(){hid=true});var l=document.getElementById(\"lnk\");if(l)l.href=W;var n=0;function fb(){if(document.hidden)return;if(!document.getElementById('st'))return;if(n++>=4)return;try{location.replace(W)}catch(e){}setTimeout(fb,1500)}setTimeout(fb,1600);try{var fr=document.createElement('iframe');fr.style.cssText='display:none;width:0;height:0;border:0';fr.src=A;document.body.appendChild(fr)}catch(e){}})();<\\/script></body></html>";
+  var CHILD = "<!doctype html><html dir=\"rtl\"><head><meta charset=\"utf-8\"><title>واتساب</title></head><body style=\"font:800 16px Tahoma,Arial;padding:28px;text-align:center;background:#f7f9ff;color:#0b1f4d\"><div id=\"st\">بيفتح واتساب…</div><div style=\"font-weight:600;font-size:13px;color:#5b6b86;margin-top:10px\">لو مافتحش لوحده، اضغط الرابط اللي تحت</div><div style=\"margin-top:14px\"><a id=\"lnk\" href=\"#\">افتح واتساب</a></div><script>(function(){var A=window.__WA_APP,W=window.__WA_WEB;var hid=false;document.addEventListener(\"visibilitychange\",function(){if(document.hidden)hid=true});window.addEventListener(\"blur\",function(){hid=true});var l=document.getElementById(\"lnk\");if(l)l.href=W;var n=0;function fb(){if(hid||document.hidden)return;if(!document.getElementById('st'))return;if(n++>=4)return;try{location.replace(W)}catch(e){}setTimeout(fb,1500)}setTimeout(fb,1600);try{var fr=document.createElement('iframe');fr.style.cssText='display:none;width:0;height:0;border:0';fr.src=A;document.body.appendChild(fr)}catch(e){}})();<\\/script></body></html>";
   var w=null;
   try{ w=window.open("about:blank","_blank") }catch(e){ w=null }
   if(w){
@@ -5339,6 +5346,20 @@ $("wlist").addEventListener("click",function(e){
   if(d1){if(!confirm("حذف الطلب "+d1+"؟"))return;api({kind:"wsdel",no:d1}).then(function(r){if(r&&r.ok)wLoad();else alert("مش قادر أمسح الطلب")});return}
 });
 
+/* ===== أزرار العربون السريعة ===== */
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-depq]"):null;
+  if(!b)return;
+  var v=b.getAttribute("data-depq"),el=$("bdep");
+  if(!el)return;
+  el.value=(v==="0")?"":v;
+  var h=$("bdepHint");
+  if(h){
+    h.style.color=(v==="0")?"#5b6b86":"#0f7a3d";
+    h.textContent=(v==="0")?"اتحدد بدون عربون — الحجز هيتحفظ من غير عربون.":("العربون: "+v+" ج.م — بيظهر في إيصال الحجز وكشف الحجز.");
+  }
+  try{el.focus()}catch(e2){}
+});
 /* ===== تحصيل العربون ===== */
 function bDepCall(no,body,btn){
   var t0=btn?btn.textContent:'';
