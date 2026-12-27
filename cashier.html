@@ -7078,7 +7078,12 @@ document.addEventListener("click",function(e){
     if(_c){try{S.items=JSON.parse(_c)||[]}catch(e){S.items=[]}
     mergeImgs();}
     if(S.items.length){buildChips();renderItems()}
-    (function _rt(n){setTimeout(function(){try{if(!document.querySelectorAll("#items .ic").length&&S.items.length)renderItems()}catch(e){}if(n<6)_rt(n+1)},900)})(0);
+    (function _rt(n){setTimeout(function(){try{
+      if(!document.querySelectorAll("#items .ic").length&&S.items.length){
+        var _b=document.querySelector('#chips button[data-g="all"]');
+        if(_b)_b.click(); else {var _s=document.getElementById("t-sell");if(_s)_s.click()}
+      }
+    }catch(e){}if(n<8)_rt(n+1)},800)})(0);
     openLoad();drawCart();show("sell");
     loadItems();setTimeout(initNo,9000);
     whoLogin();
