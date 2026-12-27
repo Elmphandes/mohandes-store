@@ -925,6 +925,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
           <div><label for="prZ">حجم الخط</label><select id="prZ"><option value="100">عادي</option><option value="110">أكبر 10%</option><option value="120">أكبر 20%</option></select></div>
         </div>
         <div class="prow"><div><label for="prFoot">نص تحت الإيصال</label><input id="prFoot" type="text" maxlength="60" placeholder="مثال: شكرًا لتعاملكم معنا"></div></div>
+        <div class="prow"><div><label for="prCR">السجل التجاري</label><input id="prCR" type="text" maxlength="30" dir="ltr" placeholder="رقم السجل التجاري"></div><div><label for="prTax">البطاقة الضريبية</label><input id="prTax" type="text" maxlength="30" dir="ltr" placeholder="الرقم الضريبي"></div></div>
         <div id="prPrevWrap" style="margin-top:8px;background:#f3f7ff;border:1px solid #d9e4fb;border-radius:10px;padding:8px;display:flex;justify-content:center">
           <div id="prPrev" style="background:#fff;color:#000;border:1px dashed #b9c8e6;padding:6px 4px;font-family:Tahoma,Arial,sans-serif;text-align:center;overflow:hidden"></div>
         </div>
@@ -2392,6 +2393,8 @@ function rcptCanvas(v){
   ctr(SHOP,33,800,44);
   ctr('العبور — ت: 01154322664',21,700,26);
   ctr('واتساب: 01122273609',21,700,28);
+  var _pc={};try{_pc=JSON.parse(localStorage.getItem('mh-pr')||'{}')||{}}catch(e){}
+  if(_pc.cr||_pc.tax){var _pt=[];if(_pc.cr)_pt.push('س.ت: '+_pc.cr);if(_pc.tax)_pt.push('ب.ض: '+_pc.tax);ctr(_pt.join('   —   '),18,700,24)}
   dash();
   if(v.bk){ctr('إيصال حجز',26,800,36);if(v.bkLabel)ctr(v.bkLabel,16,700,22);dash();}
   if(v.quote){ctr('عرض سعر',26,800,36);dash();}
@@ -7229,6 +7232,8 @@ document.addEventListener("click",function(e){
    if(f)f.textContent=c.foot||'';
    var s1=document.getElementById('prW'),s2=document.getElementById('prZ'),i1=document.getElementById('prFoot');
    if(s1)s1.value=String(w);if(s2)s2.value=String(z);if(i1)i1.value=c.foot||'';
+   var i3=document.getElementById('prCR'),i4=document.getElementById('prTax');
+   if(i3)i3.value=c.cr||'';if(i4)i4.value=c.tax||'';
    var pv=document.getElementById('prPrev');
    if(pv){
      var px=Math.round(w*3.7795*0.62);
@@ -7251,6 +7256,8 @@ document.addEventListener("click",function(e){
    s1.onchange=function(){var c=cfg();c.w=Number(this.value)||80;save(c);apply()};
    var s2=document.getElementById('prZ');if(s2)s2.onchange=function(){var c=cfg();c.z=Number(this.value)||100;save(c);apply()};
    var i1=document.getElementById('prFoot');if(i1)i1.onchange=function(){var c=cfg();c.foot=this.value.trim();save(c);apply()};
+   var i3=document.getElementById('prCR');if(i3)i3.onchange=function(){var c=cfg();c.cr=this.value.trim();save(c);apply()};
+   var i4=document.getElementById('prTax');if(i4)i4.onchange=function(){var c=cfg();c.tax=this.value.trim();save(c);apply()};
    var t=document.getElementById('prTest');if(t)t.onclick=function(){try{window.print()}catch(e){}};
    apply();
  };
