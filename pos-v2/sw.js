@@ -1,9 +1,11 @@
-/* خدمة العمل من غير نت لبرنامج الكاشير */
-var CACHE='mh-pos-v1';
+/* خدمة العمل من غير نت لبرنامج الكاشير — الإصدار 2 */
+var CACHE='mh-pos-v2';
 var CORE=['./latest.html','./version.json','./manifest.json','./icon-192.png','./icon-512.png'];
+/* الملفات دي لازم تتجاب من الشبكة كل مرة عشان التحديث يوصل لوحده */
+function fresh(u){return /\/version\.json$/.test(u.pathname)||/\/latest\.html$/.test(u.pathname)}
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){})}));
+    return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:'no-store'})).catch(function(){})}));
   }).then(function(){return self.skipWaiting()}));
 });
 self.addEventListener('activate',function(e){
@@ -17,8 +19,9 @@ self.addEventListener('fetch',function(e){
   var u;
   try{u=new URL(req.url)}catch(err){return}
   if(u.origin!==self.location.origin)return;
+  var go=fresh(u)?fetch(req,{cache:'no-store'}):fetch(req);
   e.respondWith(
-    fetch(req).then(function(r){
+    go.then(function(r){
       if(r&&r.status===200&&r.type!=='opaque'){
         var cp=r.clone();
         caches.open(CACHE).then(function(c){c.put(req,cp)}).catch(function(){});
