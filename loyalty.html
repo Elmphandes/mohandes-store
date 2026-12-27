@@ -238,9 +238,10 @@
     x.fillText("الاسم",W-M,250);
     x.fillStyle="#fff";fitFont(x,String(name),470,54,"800");x.fillText(String(name),W-M,342);
     /* left column: card number */
-    x.direction="ltr";x.textAlign="left";
+    x.direction="rtl";x.textAlign="left";
     x.fillStyle="rgba(255,255,255,.62)";x.font="700 25px system-ui,Tahoma,Arial";
-    x.fillText("CARD NO.",M,250);
+    x.fillText("رقم الكارت",M,250);
+    x.direction="ltr";
     x.fillStyle="#f6ba28";fitFont(x,String(card),330,96,"800");x.fillText(String(card),M,350);
     /* barcode strip */
     x.fillStyle="#fff";roundRect(x,M,404,W-2*M,208,26);x.fill();
@@ -251,11 +252,11 @@
     while(i<b.length){
       var ch2=b.charAt(i),w2=1;
       while(i+w2<b.length&&b.charAt(i+w2)===ch2)w2++;
-      if(ch2==="1")x.fillRect(left+pos*mw,436,w2*mw,124);
+      if(ch2==="1")x.fillRect(left+pos*mw,436,w2*mw,112);
       pos+=w2;i+=w2;
     }
     x.fillStyle="#0a1c40";x.font="800 34px system-ui,Tahoma,Arial";x.textAlign="center";x.direction="ltr";
-    x.fillText(String(card),W/2,588);
+    x.fillText(String(card),W/2,594);
     /* footer */
     x.direction="rtl";x.textAlign="center";x.fillStyle="rgba(255,255,255,.60)";x.font="700 23px system-ui,Tahoma,Arial";
     x.fillText("اعرض الكارت عند الكاشير أو عند الشراء",W/2,652);
