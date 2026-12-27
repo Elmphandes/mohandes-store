@@ -1894,17 +1894,15 @@ function match(it,q){
   return (it.n||"").toLowerCase().indexOf(q)>-1||String(it.c).toLowerCase().indexOf(q)>-1||String(it.bc||"").toLowerCase().indexOf(q)>-1||(it.g||"").toLowerCase().indexOf(q)>-1;
 }
 function card_(it){
-  var VN=(VPAR[String(it.c)]||[]).length;
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
   var im=sp_(u,"im",L);
   var soon=it.st==="قريبًا";
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
   return '<div class="ic'+((out||soon||zero)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
-    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":(it.off>0?('<s style="opacity:.55;font-size:11px">'+m(pp)+'</s> '+m(Math.round(pp*(1-it.off/100)*100)/100)):m(pp))+" ج.م")+'</span>'+(it.off>0?'<span class="av" style="color:#c2265a;font-weight:800">خصم '+m(it.off)+'%</span>':((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av))+(VN?('<span class="av" style="color:#0b1f4d;font-weight:800">'+VN+' خيار</span>'):'')+'</div></div>';
+    +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":(it.off>0?('<s style="opacity:.55;font-size:11px">'+m(pp)+'</s> '+m(Math.round(pp*(1-it.off/100)*100)/100)):m(pp))+" ج.م")+'</span>'+(it.off>0?'<span class="av" style="color:#c2265a;font-weight:800">خصم '+m(it.off)+'%</span>':((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av))+'</div></div>';
 }
 function renderItems(){
-  if(!VLOADED){loadVars(function(){renderItems()});}
   var q=($("q").value||"").trim(),h="",c=0,list=[];
   var f=FILTER;
   if(f==="top"&&!(TOP&&TOP.length))f="all";
