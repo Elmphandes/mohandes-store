@@ -8961,10 +8961,10 @@ body.lay-grid .gtabwrap{max-height:min(300px,calc(100vh - 620px))!important}
 </script>
 <style>
 /* --- الشريط الثابت تحت: الصفحة بتخلص فوقه ومفيش حاجة بتتخبى وراه --- */
-html{--barh:52px}
+html{--barh:52px;--carttop:24px}
 @media (min-width:900px){
-  body:not(.lay-grid) #v-cart{max-height:calc(100vh - 24px - var(--barh))!important}
-  .poscats{max-height:calc(100vh - 16px - var(--barh))!important}
+  body:not(.lay-grid) #v-cart{max-height:calc(var(--vh,100vh) - var(--carttop) - var(--barh) - 12px)!important}
+  body:not(.lay-grid) .poscats{max-height:calc(var(--vh,100vh) - var(--carttop) - var(--barh) - 8px)!important}
   .tabs{padding-bottom:calc(24px + var(--barh))!important}
 }
 body:not(.lay-grid){padding-bottom:calc(var(--barh) + 6px)!important}
@@ -8975,6 +8975,7 @@ body:not(.lay-grid) #v-cart{padding-bottom:calc(var(--barh) + 16px)!important}
 </style>
 <script>
 (function(){
+  var root=document.documentElement;
   function barH(){
     var h=0,i,els=document.querySelectorAll("#actbar,.bar");
     for(i=0;i<els.length;i++){
@@ -8983,12 +8984,27 @@ body:not(.lay-grid) #v-cart{padding-bottom:calc(var(--barh) + 16px)!important}
       var hh=e.offsetHeight||0;
       if(hh>h)h=hh;
     }
-    if(h>0)document.documentElement.style.setProperty("--barh",h+"px");
+    return h;
   }
-  function go(){barH();setTimeout(barH,400);setTimeout(barH,1400)}
+  function docTop(el){var t=0,n=el;while(n){t+=n.offsetTop||0;n=n.offsetParent}return Math.round(t)}
+  function fit(){
+    var z=parseFloat(getComputedStyle(root).zoom)||1;
+    if(!(z>0))z=1;
+    root.style.setProperty("--vh",Math.round(window.innerHeight/z)+"px");
+    var h=barH();
+    if(h>0)root.style.setProperty("--barh",h+"px");
+    var cart=document.getElementById("v-cart");
+    if(!cart||document.body.classList.contains("lay-grid"))return;
+    if(!cart.getBoundingClientRect().height)return;
+    var top=docTop(cart);
+    if(top<0||top>window.innerHeight)top=24;
+    root.style.setProperty("--carttop",top+"px");
+  }
+  function go(){fit();setTimeout(fit,400);setTimeout(fit,1400)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
-  window.addEventListener("resize",barH);
-  window.addEventListener("orientationchange",barH);
+  window.addEventListener("resize",go);
+  window.addEventListener("orientationchange",go);
+  document.addEventListener("click",function(){setTimeout(fit,250)},true);
 })();
 </script>
 </body>
