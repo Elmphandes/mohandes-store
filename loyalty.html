@@ -208,38 +208,57 @@
     x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);
     x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();
   }
+  function fitFont(x,text,maxW,startPx,weight){
+    var px=startPx;
+    x.font=weight+" "+px+"px system-ui,Tahoma,Arial";
+    while(px>16&&x.measureText(text).width>maxW){px-=2;x.font=weight+" "+px+"px system-ui,Tahoma,Arial"}
+    return px;
+  }
   function cardCanvas(name,card){
-    var W=1080,H=660,c=document.createElement("canvas");c.width=W;c.height=H;
+    var W=1080,H=680,M=70,c=document.createElement("canvas");c.width=W;c.height=H;
     var x=c.getContext("2d");
-    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b1f4d");g.addColorStop(1,"#12306b");
+    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0a1c40");g.addColorStop(.55,"#0e2a58");g.addColorStop(1,"#173a72");
     x.fillStyle=g;x.fillRect(0,0,W,H);
-    x.fillStyle="#f6ba28";roundRect(x,58,52,190,52,26);x.fill();
-    x.fillStyle="#3a2600";x.font="800 26px system-ui,Tahoma,Arial";x.textAlign="center";x.textBaseline="middle";
-    x.fillText("كارت ولاء",153,79);
-    x.textBaseline="top";x.textAlign="right";x.direction="rtl";
-    x.fillStyle="#fff";x.font="800 46px system-ui,Tahoma,Arial";x.fillText("مكتبة المهندس",W-58,56);
-    x.fillStyle="rgba(255,255,255,.72)";x.font="700 26px system-ui,Tahoma,Arial";x.fillText("الاسم",W-58,168);
-    x.fillStyle="#fff";x.font="800 50px system-ui,Tahoma,Arial";x.fillText(String(name),W-58,204);
-    x.fillStyle="rgba(255,255,255,.72)";x.font="700 26px system-ui,Tahoma,Arial";x.fillText("رقم الكارت",W-58,296);
-    x.direction="ltr";x.textAlign="right";x.fillStyle="#f6ba28";x.font="800 74px system-ui,Tahoma,Arial";
-    x.fillText(String(card),W-58,334);
-    x.direction="rtl";
-    x.fillStyle="#fff";roundRect(x,58,436,W-116,176,22);x.fill();
+    var rg=x.createRadialGradient(W-120,60,40,W-120,60,760);
+    rg.addColorStop(0,"rgba(246,186,40,.20)");rg.addColorStop(1,"rgba(246,186,40,0)");
+    x.fillStyle=rg;x.fillRect(0,0,W,H);
+    x.save();x.globalAlpha=.10;x.strokeStyle="#f6ba28";x.lineWidth=30;
+    x.beginPath();x.arc(150,H-40,300,Math.PI*1.15,Math.PI*1.95);x.stroke();x.restore();
+    /* top row */
+    x.fillStyle="#f6ba28";roundRect(x,M,54,206,56,28);x.fill();
+    x.fillStyle="#33230a";x.font="800 26px system-ui,Tahoma,Arial";x.textAlign="center";x.textBaseline="middle";
+    x.direction="rtl";x.fillText("كارت ولاء",M+103,83);
+    x.textBaseline="alphabetic";x.textAlign="right";x.direction="rtl";
+    x.fillStyle="#fff";fitFont(x,"مكتبة المهندس",540,48,"800");x.fillText("مكتبة المهندس",W-M,106);
+    x.fillStyle="rgba(246,186,40,.95)";x.font="700 24px system-ui,Tahoma,Arial";x.fillText("العُبور",W-M,146);
+    x.strokeStyle="rgba(246,186,40,.38)";x.lineWidth=2;
+    x.beginPath();x.moveTo(M,196);x.lineTo(W-M,196);x.stroke();
+    /* right column: name */
+    x.fillStyle="rgba(255,255,255,.62)";x.font="700 25px system-ui,Tahoma,Arial";x.textAlign="right";x.direction="rtl";
+    x.fillText("الاسم",W-M,250);
+    x.fillStyle="#fff";fitFont(x,String(name),470,54,"800");x.fillText(String(name),W-M,342);
+    /* left column: card number */
+    x.direction="ltr";x.textAlign="left";
+    x.fillStyle="rgba(255,255,255,.62)";x.font="700 25px system-ui,Tahoma,Arial";
+    x.fillText("CARD NO.",M,250);
+    x.fillStyle="#f6ba28";fitFont(x,String(card),330,96,"800");x.fillText(String(card),M,350);
+    /* barcode strip */
+    x.fillStyle="#fff";roundRect(x,M,404,W-2*M,208,26);x.fill();
     var b=bits(String(card)),i=0,pos=0,total=0;
     while(i<b.length){var ch0=b.charAt(i),w0=1;while(i+w0<b.length&&b.charAt(i+w0)===ch0)w0++;total+=w0;i+=w0}
-    var bw=total*2.4,left=80+(W-160-bw)/2;
-    x.fillStyle="#fff";x.fillRect(78,452,W-156,118);
-    x.fillStyle="#000";i=0;pos=0;
+    var usable=W-2*M-80,mw=Math.min(11,usable/total),bw=total*mw,left=M+40+((W-2*M-80)-bw)/2;
+    x.fillStyle="#0a1c40";i=0;pos=0;
     while(i<b.length){
       var ch2=b.charAt(i),w2=1;
       while(i+w2<b.length&&b.charAt(i+w2)===ch2)w2++;
-      if(ch2==="1")x.fillRect(left+pos*2.4,456,w2*2.4,110);
+      if(ch2==="1")x.fillRect(left+pos*mw,436,w2*mw,124);
       pos+=w2;i+=w2;
     }
-    x.fillStyle="#12233f";x.font="700 30px system-ui,Tahoma,Arial";x.textAlign="center";x.direction="ltr";
-    x.fillText(String(card),W/2,580);
-    x.direction="rtl";x.textAlign="right";x.fillStyle="rgba(255,255,255,.6)";x.font="700 22px system-ui,Tahoma,Arial";
-    x.fillText("مكتبة المهندس — العبور",W-58,626);
+    x.fillStyle="#0a1c40";x.font="800 34px system-ui,Tahoma,Arial";x.textAlign="center";x.direction="ltr";
+    x.fillText(String(card),W/2,588);
+    /* footer */
+    x.direction="rtl";x.textAlign="center";x.fillStyle="rgba(255,255,255,.60)";x.font="700 23px system-ui,Tahoma,Arial";
+    x.fillText("اعرض الكارت عند الكاشير أو عند الشراء",W/2,652);
     return c;
   }
   function saveCard(){
