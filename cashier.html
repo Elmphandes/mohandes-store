@@ -1907,15 +1907,15 @@ function renderItems(){
   if(!VLOADED){loadVars(function(){renderItems()});}
   var q=($("q").value||"").trim(),h="",c=0,list=[];
   var f=FILTER;
-  if(f==="top"&&!TOP.length)f="all";
+  if(f==="top"&&!(TOP&&TOP.length))f="all";
   for(var i=0;i<S.items.length;i++){
     var it=S.items[i];
-    if(f==="top"){ if(TOPI[String(it.c)]==null)continue; if(q&&!match(it,q))continue; list.push(it); continue; }
+    if(f==="top"){ if(!TOPI||TOPI[String(it.c)]==null)continue; if(q&&!match(it,q))continue; list.push(it); continue; }
     if(f!=="all"&&(it.g||"أخرى")!==f)continue;
     if(!match(it,q))continue;
     list.push(it);
   }
-  if(f==="top")list.sort(function(a,b){return (TOPI[String(a.c)]||0)-(TOPI[String(b.c)]||0)});
+  if(f==="top")list.sort(function(a,b){return ((TOPI&&TOPI[String(a.c)])||0)-((TOPI&&TOPI[String(b.c)])||0)});
   if(q&&list.length>1){
     for(var k=0;k<list.length;k++){
       if(String(list[k].bc||"")===q||String(list[k].c)===q){if(k>0){var t=list.splice(k,1)[0];list.unshift(t)}break}
@@ -7078,7 +7078,7 @@ document.addEventListener("click",function(e){
     if(_c){try{S.items=JSON.parse(_c)||[]}catch(e){S.items=[]}
     mergeImgs();}
     if(S.items.length){buildChips();renderItems()}
-    setTimeout(function(){try{if(!document.querySelectorAll("#items .ic").length&&S.items.length)renderItems()}catch(e){}},1200);
+    (function _rt(n){setTimeout(function(){try{if(!document.querySelectorAll("#items .ic").length&&S.items.length)renderItems()}catch(e){}if(n<6)_rt(n+1)},900)})(0);
     openLoad();drawCart();show("sell");
     loadItems();setTimeout(initNo,9000);
     whoLogin();
