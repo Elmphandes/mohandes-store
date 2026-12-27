@@ -1925,13 +1925,13 @@ function renderItems(){
   var box=$("items"),CH=60,i0=0;
   function chunk(){
     var h="",end=Math.min(list.length,i0+CH);
-    for(;i0<end;i0++)h+=card_(list[i0]);
+    for(;i0<end;i0++){try{h+=card_(list[i0])}catch(e){}}
     if(i0===CH)box.innerHTML=h;
     else box.insertAdjacentHTML("beforeend",h);
     if(i0<list.length)setTimeout(chunk,0);
   }
   box.innerHTML="";
-  chunk();
+  try{chunk()}catch(e){box.innerHTML='<div class="empty">مش قادر أعرض الأصناف — دوس «الكل».</div>'}
 }
 /* ===== الفاتورة ===== */
 function applyStock(map){
@@ -7078,6 +7078,7 @@ document.addEventListener("click",function(e){
     if(_c){try{S.items=JSON.parse(_c)||[]}catch(e){S.items=[]}
     mergeImgs();}
     if(S.items.length){buildChips();renderItems()}
+    setTimeout(function(){try{if(!document.querySelectorAll("#items .ic").length&&S.items.length)renderItems()}catch(e){}},1200);
     openLoad();drawCart();show("sell");
     loadItems();setTimeout(initNo,9000);
     whoLogin();
