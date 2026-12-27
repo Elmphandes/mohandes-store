@@ -1839,7 +1839,7 @@ function loadItems(){
     S.items=d.items||[];mergeImgs();
     if(d.thr)THR=d.thr;
     try{localStorage.setItem("mh-cash-items",_j)}catch(e){}
-    if(_j&&_j===_old&&S.items.length){return}
+    if(_j&&_j===_old&&document.querySelectorAll("#items .ic").length){return}
     buildChips();renderItems();updateHold();
   }).catch(function(){
     var c="";try{c=localStorage.getItem("mh-cash-items")||""}catch(e){}
