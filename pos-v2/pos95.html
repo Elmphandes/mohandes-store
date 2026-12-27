@@ -4203,7 +4203,7 @@ function loadBooks(){
         +'<button class="btn nv sm" data-bdlv="'+esc(b.no)+'">تم التسليم</button>'
         +'<button class="btn gh sm" data-bpart="'+esc(b.no)+'">تسليم جزء</button>'
         +'<button class="btn gh sm" data-bcan="'+esc(b.no)+'">إلغاء الحجز</button>'
-        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'" data-paym="'+payM+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')+'<button class="btn gh sm" data-bsetdep="'+esc(b.no)+'" data-def="'+Number(b.deposit||0)+'">تعديل قيمة العربون</button>'+'<button class="btn gh sm" data-brcpt="'+esc(b.no)+'">طباعة إيصال الحجز</button>'+'<button class="btn sm" data-bdn="'+esc(b.no)+'">إذن تسليم</button>' 
+        +(paid>0?'<button class="btn sm" data-bdepadj="'+esc(b.no)+'" data-def="'+Math.min(rest,paid)+'" data-paym="'+payM+'">تعديل التحصيل</button>':'<button class="btn sm" data-bdep="'+esc(b.no)+'" data-def="'+(Math.min(rest,(Number(b.deposit||0)>paid?Number(b.deposit||0)-paid:rest)))+'">تحصيل العربون</button>')+'<button class="btn gh sm" data-bsetdep="'+esc(b.no)+'" data-def="'+Number(b.deposit||0)+'">تعديل قيمة العربون</button>'+'<button class="btn gh sm" data-brcpt="'+esc(b.no)+'">طباعة إيصال الحجز</button>'+'<button class="btn sm" data-bwa="'+esc(b.no)+'" style="background:#25d366;color:#fff;border-color:#25d366">واتساب تأكيد</button>'+'<button class="btn sm" data-bdn="'+esc(b.no)+'">إذن تسليم</button>' 
         +'</div>'
         +'<div data-depf="'+esc(b.no)+'" hidden style="margin-top:8px;border:1.5px dashed #cfdaf1;border-radius:10px;padding:8px;background:#f8fbff">'
         +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
@@ -4394,6 +4394,16 @@ document.addEventListener('click',function(e){
   bpartOpen(b.getAttribute('data-bpart'));
 });
 $("blist").addEventListener("click",function(e){
+  var bwa=e.target.closest?e.target.closest("[data-bwa]"):null;
+  if(bwa){
+    var _bno=bwa.getAttribute("data-bwa"),_bb=null;
+    for(var _z=0;_z<(BKS||[]).length;_z++)if(String(BKS[_z].no)===String(_bno)){_bb=BKS[_z];break}
+    if(!_bb){alert("مش لاقي الحجز — حدّث القايمة وجرب");return}
+    if(!_bb.phone){alert("مفيش رقم تليفون على الحجز ده — اكتبه في الحجز الأول");return}
+    waOpen(_bb.phone,waBody({bk:1,no:_bb.no,day:_bb.day,time:_bb.time,customer:_bb.customer,items:_bb.items||[],
+      total:_bb.total,dep:Math.max(Number(_bb.deposit||0),Number(_bb.paid||0)),priceTBD:!!_bb.unpriced}));
+    return;
+  }
   var dlv=e.target.closest?e.target.closest("[data-bdlv]"):null;
   if(dlv){
     var no=dlv.getAttribute("data-bdlv"),card=dlv.closest(".supc"),sel=card.querySelector("[data-bpay]");
