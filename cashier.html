@@ -1840,7 +1840,7 @@ function loadItems(){
     if(d.thr)THR=d.thr;
     try{localStorage.setItem("mh-cash-items",_j)}catch(e){}
     if(_j&&_j===_old&&document.querySelectorAll("#items .ic").length){return}
-    buildChips();renderItems();updateHold();
+    try{buildChips();renderItems();updateHold()}catch(e){setTimeout(function(){try{var _b2=document.querySelector('#chips button[data-g="all"]');if(_b2)_b2.click()}catch(e2){}},1200)}
   }).catch(function(){
     var c="";try{c=localStorage.getItem("mh-cash-items")||""}catch(e){}
     if(c){try{S.items=JSON.parse(c)}catch(e){S.items=[]}}
@@ -7083,7 +7083,7 @@ document.addEventListener("click",function(e){
         var _b=document.querySelector('#chips button[data-g="all"]');
         if(_b)_b.click(); else {var _s=document.getElementById("t-sell");if(_s)_s.click()}
       }
-    }catch(e){}if(n<8)_rt(n+1)},800)})(0);
+    }catch(e){}if(n<25)_rt(n+1)},700)})(0);
     openLoad();drawCart();show("sell");
     loadItems();setTimeout(initNo,9000);
     whoLogin();
