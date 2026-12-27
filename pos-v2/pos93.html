@@ -2099,10 +2099,15 @@ function flushQ(){
     if(d&&d.ok){
       qSet(qGet().filter(function(x){return x.cid!==it.cid}));
       if(d.no)bumpNextNo(Number(d.no)+1);
-      if(Number(d.no)&&Number(d.no)!==Number(it.no)){
-        var _b3=getBlock()||{};_b3.next=Number(d.no)+1;_b3.end=_b3.next+BLOCKN-1;setBlock(_b3);setNextNo(_b3.next);
-        try{var _n1=offNotes();_n1.push({t:Date.now(),msg:"فاتورة كانت مرقّمة "+it.no+" على الجهاز واتسجلت على السيرفر برقم "+d.no});offNotesSet(_n1)}catch(e){}
-      }else{skipNo(Number(d.no)||0)}
+      if(it.tmp&&Number(d.no)){
+        try{
+          var _mp=JSON.parse(localStorage.getItem("mh-cash-map")||"[]")||[];
+          _mp.push({tmp:it.tmp,no:Number(d.no),at:Date.now()});
+          if(_mp.length>300)_mp=_mp.slice(-300);
+          localStorage.setItem("mh-cash-map",JSON.stringify(_mp));
+          var _n1=offNotes();_n1.push({t:Date.now(),msg:"فاتورة "+it.tmp+" اتزامنت ورقمها الرسمي بقى "+d.no});offNotesSet(_n1);
+        }catch(e){}
+      }
       if(d.stock)applyStock(d.stock);
       offBar();
       refreshDashSoon();
@@ -2161,7 +2166,6 @@ function commitSale(printIt){
   }
   window.__PMROWS=null;
   if(!inv.cid)inv.cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  if(!(Number(inv.no)>0))inv.no=takeNo();
   if(!navigator.onLine){offFinish(inv,printIt);payGuardOff();return}
   var T=calcTotals();
   var cash=r2n(Math.max(0,Number(inv.cash)||0)),card=r2n(Math.max(0,Number(inv.card)||0));
@@ -6775,12 +6779,13 @@ function offFinish(inv,printIt){
   sub=Math.round(sub*100)/100;
   var disc=Number(inv.discVal)||0;
   var tot=Math.round((sub-disc)*100)/100;
-  var tmp=Number(inv.no)||takeNo();
-  inv.no=tmp;
+  var _ts=0;try{_ts=Number(localStorage.getItem("mh-cash-tseq")||0)}catch(e){}
+  _ts=_ts+1;try{localStorage.setItem("mh-cash-tseq",String(_ts))}catch(e){}
+  var tmp="T"+_ts;
   if(!inv.cid)inv.cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   var q=qGet();
   if(!q.some(function(x){return x.cid===inv.cid})){
-    q.push({cid:inv.cid,no:tmp,inv:inv,tries:0,at:Date.now()});
+    q.push({cid:inv.cid,tmp:tmp,no:0,inv:inv,tries:0,at:Date.now()});
     qSet(q);
   }
   var st={};
@@ -6798,7 +6803,7 @@ function offFinish(inv,printIt){
     dep:0,depDate:"",cash:inv.cash,card:inv.card,level:LEVEL,
     items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
   finishSale(inv2,printIt);
-  note("الفاتورة اتسجلت على الجهاز برقم "+tmp+" وهتترفع لوحدها أول ما النت يرجع");
+  note("النت واقف — الفاتورة اتحفظت على الجهاز برقم مؤقت "+tmp+" وهتاخد رقمها الرسمي أول ما النت يرجع");
   offBar();
   setTimeout(flushQ,60);
 }
