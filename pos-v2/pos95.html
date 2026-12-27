@@ -1600,11 +1600,6 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function m(x){var n=Math.round(Number(x)*100)/100;return (n%1===0)?String(n):n.toFixed(2)}
 /* النقاط اللي بتتحسب فعلاً: السيرفر بيرجّع الرصيد الصالح في points_usable (أو ptsUsable)؛ لو مش موجود بنستخدم points */
 function ptUsable(c){if(!c)return 0;var u=(c.points_usable!=null)?c.points_usable:((c.ptsUsable!=null)?c.ptsUsable:((c.usable!=null)?c.usable:c.points));return Number(u)||0}
-var CB_PCT=0.05;
-var CB_GROUPS=["تأسيس","تاسيس"];
-function isCbGroup(g){g=String(g||"");for(var i=0;i<CB_GROUPS.length;i++)if(g.indexOf(CB_GROUPS[i])>=0)return true;return false}
-function cbGroupOf(code){try{for(var i=0;i<S.items.length;i++)if(String(S.items[i].c)===String(code))return S.items[i].g||""}catch(e){}return ""}
-function cbEarnOf(lines){var base=0;for(var i=0;i<(lines||[]).length;i++){var L=lines[i];if(!L||L.gift)continue;if(!isCbGroup(cbGroupOf(L.c)))continue;base+=Number(lnet(L))||0}return Math.round(base*CB_PCT*100)/100}
 var DEVTAG=(function(){var t="";try{t=localStorage.getItem("mh-devtag")||""}catch(e){}
   if(!t){t=Math.random().toString(36).slice(2,4).toUpperCase();try{localStorage.setItem("mh-devtag",t)}catch(e){}}
   return t})();
@@ -2119,9 +2114,6 @@ function flushQ(){
         }catch(e){}
       }
       if(d.stock)applyStock(d.stock);
-      if(it.cb&&Number(it.cb.amt)>0){
-        try{capi({kind:"cbalsave",ty:"كاش باك",phone:it.cb.phone,name:it.cb.name,amt:Number(it.cb.amt),note:"كاش باك كتب التأسيس — فاتورة "+d.no,ref:String(d.no),user:(S.user&&S.user.name)||""}).catch(function(){})}catch(e){}
-      }
       try{
         var _bad=[];
         for(var _i=0;_i<it.inv.items.length;_i++){
@@ -2189,10 +2181,9 @@ function commitSale(printIt){
     inv.cash=r2n(_cw);
   }
   window.__PMROWS=null;
-  var _cbEarn=cbEarnOf(S.cart);
   var _cbUsed=Number((PEND_CB&&PEND_CB.amt)||0)||0;
-  inv2.cashback=_cbEarn;inv2.cbalUsed=_cbUsed;
-  inv2.cbalAfter=Math.max(0,Math.round((Number(CBAL_CUR||0)+_cbEarn-_cbUsed)*100)/100);
+  inv2.cashback=0;inv2.cbalUsed=_cbUsed;
+  inv2.cbalAfter=Math.max(0,Math.round((Number(CBAL_CUR||0)-_cbUsed)*100)/100);
   if(!inv.cid)inv.cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   if(!navigator.onLine){offFinish(inv,printIt);payGuardOff();return}
   var T=calcTotals();
@@ -2237,9 +2228,9 @@ function commitSale(printIt){
           if(Object.keys(st).length)applyStock(st);
         }
         if(b){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة"}
-        if(_cbEarn>0&&(inv.phone||S.custCard)){
-          try{capi({kind:"cbalsave",ty:"كاش باك",phone:inv.phone||"",name:inv.customer||"",amt:_cbEarn,note:"كاش باك كتب التأسيس — فاتورة "+inv2.no,ref:String(inv2.no),user:(S.user&&S.user.name)||""}).catch(function(){})}catch(e){}
-        }
+        /* الكاش باك بيتحسب في السيرفر جوه save — الصفحة بتقرا اللي راجع بس */
+        if(d&&d.cashback!=null){inv2.cashback=Number(d.cashback)||0}
+        if(d&&d.cbalAfter!=null){inv2.cbalAfter=Number(d.cbalAfter)||0}
         if(PEND_CB&&PEND_CB.amt>0){
           var _cbu=PEND_CB;PEND_CB=null;
           capi({kind:"cbalsave",ty:"استخدام",phone:_cbu.phone,name:_cbu.name,amt:_cbu.amt,note:"فاتورة رقم "+inv2.no,ref:String(inv2.no),user:(S.user&&S.user.name)||""}).then(function(){CBAL_CUR=0}).catch(function(){});
@@ -2448,6 +2439,9 @@ var GRD={"الأول الابتدائي":["r","١"],"الثاني الابتدا
 "الأول الإعدادي":["c","١"],"الثاني الإعدادي":["c","٢"],"الثالث الإعدادي":["c","٣"],
 "الأول الثانوي":["h","١"],"الثاني الثانوي":["h","٢"],"الثالث الثانوي":["h","٣"]};
 var SHP={r:'<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/>',c:'<circle cx="12" cy="12" r="8.6"/>',h:'<path d="M12 2.9l7.5 4.3v9.6L12 21.1 4.5 16.8V7.2z"/>'};
+function cbBadge(it){
+  try{if(!it||!it.cashback_ok)return '';return '<span style="position:absolute;top:6px;inset-inline-start:6px;background:#f6ba28;color:#3a2600;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:900">كاش باك</span>'}catch(e){return ''}
+}
 function th_(it){
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
   if(u)return sp_(u,"th");
@@ -2498,7 +2492,7 @@ function card_(it){
   var soon=it.st==="قريبًا";
   var pp=priceOf(it), zero=!(pp>0), out=it.q<=0;
   var av=out?'<span class="av" style="color:#c2265a;font-weight:800">نفذت الكمية</span>':(it.q<=THR?'<span class="av" style="color:#a85b00">آخر '+m(it.q)+'</span>':'<span class="av">متاح '+m(it.q)+'</span>');
-  return '<div class="ic'+((out||soon||zero)?" out":"")+'" data-c="'+esc(it.c)+'">'+im+'<div class="nm">'+esc(it.n)+'</div>'
+  return '<div class="ic'+((out||soon||zero)?" out":"")+'" data-c="'+esc(it.c)+'" style="position:relative">'+cbBadge(it)+im+'<div class="nm">'+esc(it.n)+'</div>'
     +'<div class="ft"><span class="pv'+((zero||soon)?" z":"")+'">'+((soon||zero)?"السعر قريبًا":(it.off>0?('<s style="opacity:.55;font-size:11px">'+m(pp)+'</s> '+m(Math.round(pp*(1-it.off/100)*100)/100)):m(pp))+" ج.م")+'</span>'+(it.off>0?'<span class="av" style="color:#c2265a;font-weight:800">خصم '+m(it.off)+'%</span>':((soon||zero)?'<span class="av" style="color:#1d4ed8;font-weight:800">السعر قريبًا</span>':av))+(VN?('<span class="av" style="color:#0b1f4d;font-weight:800">'+VN+' خيار</span>'):'')+'</div></div>';
 }
 function renderItems(){
@@ -6820,11 +6814,9 @@ function offFinish(inv,printIt){
   _ts=_ts+1;try{localStorage.setItem("mh-cash-tseq",String(_ts))}catch(e){}
   var tmp="T"+_ts+"-"+DEVTAG;
   if(!inv.cid)inv.cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  var _cb=cbEarnOf(S.cart);
   var q=qGet();
   if(!q.some(function(x){return x.cid===inv.cid})){
-    q.push({cid:inv.cid,tmp:tmp,no:0,inv:inv,tries:0,at:Date.now(),
-      cb:Number(_cb)>0?{amt:_cb,phone:inv.phone||"",name:inv.customer||""}:null});
+    q.push({cid:inv.cid,tmp:tmp,no:0,inv:inv,tries:0,at:Date.now()});
     qSet(q);
   }
   var st={};
@@ -6840,7 +6832,7 @@ function offFinish(inv,printIt){
   var inv2={no:tmp,day:new Date().toISOString().slice(0,10),time:new Date().toTimeString().slice(0,5),
     customer:inv.customer,phone:inv.phone,subtotal:sub,disc:disc,total:tot,pay:inv.pay,note:inv.note,
     dep:0,depDate:"",cash:inv.cash,card:inv.card,level:LEVEL,
-    cashback:Number(_cb)||0,cbalUsed:Number(S.ptsUse)===Number(S.ptsUse)?(Number((PEND_CB&&PEND_CB.amt)||0)||0):0,
+    cashback:0,cbalUsed:(Number((PEND_CB&&PEND_CB.amt)||0)||0),
     items:S.cart.map(function(L){return {c:L.c,n:L.n,q:lq(L),s:L.s,t:lnet(L)}})};
   finishSale(inv2,printIt);
   note("النت واقف — الفاتورة اتحفظت على الجهاز برقم مؤقت "+tmp+" وهتاخد رقمها الرسمي أول ما النت يرجع");
