@@ -2115,6 +2115,13 @@ function cdOpenWin(){
   try{w=window.open(u,"mh_cd","width=1000,height=760,menubar=no,toolbar=no")}catch(e){w=null}
   if(!w)alert("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة وجرّب تاني، أو افتح اللينك: "+u);
 }
+(function(){
+  function b(){
+    var x=document.getElementById("cdOpen");
+    if(x&&!x.__cd){x.__cd=1;x.addEventListener("click",cdOpenWin)}
+  }
+  if(document.readyState!=="loading")setTimeout(b,900);else document.addEventListener("DOMContentLoaded",function(){setTimeout(b,900)});
+})();
 function drawCart(){
   var h="",sub=0,n=0,newT=0,retT=0,ld=0;
   for(var i=0;i<S.cart.length;i++){
