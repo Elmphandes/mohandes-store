@@ -7641,48 +7641,59 @@ document.addEventListener("click",function(e){
   }).catch(function(){note("مش قادر أوصل للسيرفر");t.disabled=false});
 });
 /* ===== تأكيد طلب الموقع ===== */
+function ordShortPanel(no,items){
+  var box=$("ordShort-"+no); if(!box)return;
+  var h='<div style="margin-top:8px;background:#fdf1f5;border:1.5px solid #c2265a;border-radius:10px;padding:8px 10px">'
+    +'<div style="font-weight:800;color:#c2265a;font-size:12.5px;margin-bottom:4px">الكمية مش كفاية — كلّم العميل قبل ما تأكد</div>';
+  for(var i=0;i<items.length;i++){
+    var x=items[i];
+    h+='<div style="font-size:12.5px;color:#7a1330;font-weight:700">'+esc(x.name||"صنف")+' — مطلوب '+m(x.want)+' والمتاح '+m(x.have)+'</div>';
+  }
+  h+='<div class="sm" style="margin-top:6px;color:#7a1330">الطلب ماتحولش، والمخزون زي ما هو.</div></div>';
+  box.innerHTML=h;
+}
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-wc]"):null;if(!b)return;
   var row=b.getAttribute("data-wc"),no=b.getAttribute("data-wno")||"";
-  b.disabled=true;b.textContent="Ø¨ÙØ­ÙÙâ¦";
+  b.disabled=true;b.textContent="بيحول…";
   api({kind:"woconfirm",row:row}).then(function(d){
-    b.disabled=false;b.textContent="ØªØ£ÙÙØ¯ ÙØªØ­ÙÙÙ ÙÙØ§ØªÙØ±Ø©";
+    b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";
     if(!d||!d.ok){
       var er=d&&d.error;
-      if(er==="already"){var iv=d.invoice||{};note("Ø§ÙØ·ÙØ¨ "+no+" ÙØ§Ù Ø§ØªØ­ÙÙ ÙØ¨Ù ÙØ¯Ù â ÙØ§ØªÙØ±Ø© #"+(iv.no||"?"));loadOrders();return}
-      if(er==="stock"){ordShortPanel(no,[{name:d.n,want:d.want,have:d.have}]);note("Ø§ÙÙÙÙØ© ÙØ´ ÙÙØ§ÙØ© â Ø§ÙØ·ÙØ¨ ÙØ§ØªØ­ÙÙØ´");return}
-      if(er==="item"){alert("Ø§ÙØµÙÙ "+(d.n||"")+" (ÙÙØ¯ "+(d.c||"")+") ÙØ´ ÙÙØ¬ÙØ¯ ÙÙ Ø§ÙØ£ØµÙØ§Ù â Ø±Ø§Ø¬Ø¹ Ø§ÙØ·ÙØ¨ ÙØ¨Ù Ø§ÙØªØ­ÙÙÙ.");return}
-      alert("ÙØ´ ÙØ§Ø¯Ø± Ø£Ø­ÙÙÙ Ø§ÙØ·ÙØ¨ â Ø¬Ø±ÙØ¨ ØªØ§ÙÙ");return;
+      if(er==="already"){var iv=d.invoice||{};note("الطلب "+no+" كان اتحول قبل كده — فاتورة #"+(iv.no||"?"));loadOrders();return}
+      if(er==="stock"){ordShortPanel(no,[{name:d.n,want:d.want,have:d.have}]);note("الكمية مش كفاية — الطلب ماتحولش");return}
+      if(er==="item"){alert("الصنف "+(d.n||"")+" (كود "+(d.c||"")+") مش موجود في الأصناف — راجع الطلب قبل التحويل.");return}
+      alert("مش قادر أحوّل الطلب — جرّب تاني");return;
     }
     var inv=d.invoice||{};
-    note("Ø§ØªØ­ÙÙ ÙÙØ§ØªÙØ±Ø© #"+(inv.no||"?")+(inv.total!=null?(" â "+m(inv.total)+" Ø¬.Ù"):""));
+    note("اتحول لفاتورة #"+(inv.no||"?")+(inv.total!=null?(" — "+m(inv.total)+" ج.م"):""));
     try{loadItems()}catch(eL){}
     loadOrders();
-  }).catch(function(){b.disabled=false;b.textContent="ØªØ£ÙÙØ¯ ÙØªØ­ÙÙÙ ÙÙØ§ØªÙØ±Ø©";netToast()});
+  }).catch(function(){b.disabled=false;b.textContent="تأكيد وتحويل لفاتورة";netToast()});
 });
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-wcancel]"):null;if(!b)return;
-  if(!confirm("Ø£ÙØºÙ Ø§ÙØ·ÙØ¨ Ø¯ÙØ Ø§ÙÙØ®Ø²ÙÙ ÙØ´ ÙÙØªØºÙØ±."))return;
-  b.disabled=true;b.textContent="Ø¨ÙÙØºÙâ¦";
+  if(!confirm("ألغي الطلب ده؟ المخزون مش هيتغير."))return;
+  b.disabled=true;b.textContent="بيلغي…";
   api({kind:"wocancel",row:b.getAttribute("data-wcancel")}).then(function(d){
-    b.disabled=false;b.textContent="Ø¥ÙØºØ§Ø¡ Ø§ÙØ·ÙØ¨";
-    if(!d||!d.ok){alert("ÙØ´ ÙØ§Ø¯Ø± Ø£ÙØºÙ Ø§ÙØ·ÙØ¨ â Ø¬Ø±ÙØ¨ ØªØ§ÙÙ");return}
-    note("Ø§ØªÙØºÙ Ø§ÙØ·ÙØ¨");loadOrders();
-  }).catch(function(){b.disabled=false;b.textContent="Ø¥ÙØºØ§Ø¡ Ø§ÙØ·ÙØ¨";netToast()});
+    b.disabled=false;b.textContent="إلغاء الطلب";
+    if(!d||!d.ok){alert("مش قادر ألغي الطلب — جرّب تاني");return}
+    note("اتلغى الطلب");loadOrders();
+  }).catch(function(){b.disabled=false;b.textContent="إلغاء الطلب";netToast()});
 });
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-wdel]"):null;if(!b)return;
-  if(!confirm("Ø£Ø­Ø°Ù Ø§ÙØ·ÙØ¨ ÙÙØ§Ø¦ÙØ"))return;
+  if(!confirm("أحذف الطلب نهائي؟"))return;
   b.disabled=true;
   api({kind:"wordel",row:b.getAttribute("data-wdel")}).then(function(d){
     if(!d||!d.ok){
-      if(d&&d.error==="confirmed"){alert("Ø§ÙØ·ÙØ¨ Ø¯Ù Ø§ØªØ­ÙÙ ÙÙØ§ØªÙØ±Ø© â Ø§ÙØ³Ø­ Ø§ÙÙØ§ØªÙØ±Ø© Ø§ÙØ£ÙÙ ÙÙ Ø§ÙØ£Ø±Ø´ÙÙ ÙÙ ÙØ­ØªØ§Ø¬ ØªØ­Ø°ÙÙ.");b.disabled=false;return}
-      alert("ÙØ´ ÙØ§Ø¯Ø± Ø£ÙØ³Ø­ Ø§ÙØ·ÙØ¨ â Ø¬Ø±ÙØ¨ ØªØ§ÙÙ");b.disabled=false;return;
+      if(d&&d.error==="confirmed"){alert("الطلب ده اتحول لفاتورة — امسح الفاتورة الأول من الأرشيف لو محتاج تحذفه.");b.disabled=false;return}
+      alert("مش قادر أمسح الطلب — جرّب تاني");b.disabled=false;return;
     }
-    note("Ø§ØªÙØ³Ø­ Ø§ÙØ·ÙØ¨");loadOrders();
+    note("اتمسح الطلب");loadOrders();
   }).catch(function(){b.disabled=false;netToast()});
 });
-/* ===== Ø§Ø®ØªØµØ§Ø± Ø­Ø¬Ø² Ø¬Ø¯ÙØ¯ ===== */
+/* ===== اختصار حجز جديد ===== */
 function newBooking(){
   show("book");
   setTimeout(function(){
