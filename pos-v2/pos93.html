@@ -9104,7 +9104,10 @@ body:not(.lay-grid) #v-cart{padding-bottom:calc(var(--barh) + 16px)!important}
 /* تسجيل خدمة العمل من غير نت (PWA) */
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
+    try{
+      var _d=location.pathname.replace(/\/[^\/]*$/,"/");
+      navigator.serviceWorker.register(_d+"sw.js",{scope:_d}).catch(function(){});
+    }catch(e){}
   });
 }
 </script>
