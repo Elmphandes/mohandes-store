@@ -168,13 +168,34 @@
       btn.disabled=false;btn.textContent=old;
       if(d&&d.ok&&d.card){showCard(nm,String(d.card));return}
       var e=(d&&d.error)||"";
-      if(e==="dup"){say("err","رقم التليفون ده عنده كارت بالفعل. اسأل الكاشير على رقم كارتك.");return}
-      if(e==="bad"){say("err","اتأكد من الاسم ورقم التليفون وجرّب تاني.");return}
+      if(e==="dup"){dupShow(nm,ph);return}
+      if(e==="bad"){say("err","اتأكد من الاسم (٣ حروف على الأقل) ورقم التليفون (١١ رقم يبدأ بـ ٠١) وجرّب تاني.");return}
+      if(e==="rate"){say("err","فيه محاولات كتير دلوقتي. استنى دقيقة وجرّب تاني.");return}
       if(e==="unknown kind"){say("err","الخدمة لسه مش متفعّلة على السيرفر — كلّم صاحب المكتبة.");return}
       say("err","مش قادر أطلع الكارت دلوقتي. جرّب تاني بعد شوية.");
     }).catch(function(){
       btn.disabled=false;btn.textContent=old;
       say("err","النت مش واصل. جرّب تاني.");
+    });
+  }
+  function dupShow(nm,ph){
+    var m=$("msg");
+    m.className="msg err";
+    m.innerHTML='رقم التليفون ده عنده كارت بالفعل. '+
+      '<button id="showMine" style="margin-top:10px;padding:11px;font-size:15px">اعرض كارتك</button>';
+    var b=$("showMine");
+    if(!b)return;
+    b.addEventListener("click",function(){
+      b.disabled=true;b.textContent="بجيب كارتك…";
+      post({kind:"custget",key:ph}).then(function(d){
+        var c=d&&d.ok&&d.customer;
+        if(c&&c.card){showCard(c.name||nm,String(c.card));return}
+        b.disabled=false;b.textContent="اعرض كارتك";
+        say("err","مش قادر أعرض الكارت من هنا — اسأل الكاشير يعرضهولك برقم تليفونك.");
+      }).catch(function(){
+        b.disabled=false;b.textContent="اعرض كارتك";
+        say("err","النت مش واصل. جرّب تاني.");
+      });
     });
   }
   $("go").addEventListener("click",submit);
