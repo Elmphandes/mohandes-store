@@ -976,6 +976,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <div style="display:flex;gap:6px">
           <input id="cscan" type="search" inputmode="numeric" dir="ltr" placeholder="رقم الكارت" autocomplete="off" style="flex:1;text-align:center;font-size:16px;font-weight:800">
           <button class="btn sm" id="cscango" style="width:auto;margin:0;padding:8px 14px">افتح</button>
+          <button class="btn sm gh" id="camBtn" title="امسح باركود الكارت بكاميرا الموبايل" style="width:auto;margin:0;padding:8px 12px">كاميرا</button>
         </div>
         <p class="err" id="cscanErr" hidden></p>
         <div class="srch" style="margin-top:8px"><input id="cq" type="search" placeholder="أو ابحث بالاسم أو التليفون أو رقم الكارت…" autocomplete="off"></div>
@@ -4644,6 +4645,48 @@ function printCard(c){
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 /* ===== بحث العميل في شاشة البيع ===== */
+/* ===== سكان باركود بكاميرا الموبايل ===== */
+function camScan(){
+  if(!("BarcodeDetector" in window)){alert("المتصفح ده مش بيدعم قراءة الباركود بالكاميرا. استخدم جهاز السكان أو اكتب رقم الكارت.");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح مش سامح بالكاميرا.");return}
+  var box=document.getElementById("camMdl");
+  if(!box){
+    box=document.createElement("div");box.id="camMdl";box.className="mdl";
+    box.innerHTML='<div class="in" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>امسح باركود كارت العميل</b><button id="camX" style="border:0;background:#eef2fb;border-radius:9px;padding:5px 11px;font:inherit;font-weight:800;cursor:pointer">×</button></div><video id="camV" playsinline muted style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video><p class="hint" id="camMsg">قرّب الباركود من الكاميرا…</p></div>';
+    document.body.appendChild(box);
+  }
+  box.hidden=false;
+  var v=document.getElementById("camV"),msg=document.getElementById("camMsg");
+  msg.textContent="قرّب الباركود من الكاميرا…";
+  var stream=null,stop=false;
+  function end(){stop=true;try{if(stream)stream.getTracks().forEach(function(t){t.stop()})}catch(e){}box.hidden=true}
+  document.getElementById("camX").onclick=end;
+  var det=new window.BarcodeDetector({formats:["code_39","code_128","ean_13","qr_code","itf"]});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}}).then(function(s){
+    stream=s;v.srcObject=s;
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+    (function loop(){
+      if(stop)return;
+      det.detect(v).then(function(codes){
+        if(codes&&codes.length){
+          var val=codes[0].rawValue||"";
+          end();
+          var c=document.getElementById("cscan");if(c)c.value=val;
+          var g=document.getElementById("cscango");if(g)g.click();
+          return;
+        }
+      }).catch(function(){});
+      setTimeout(loop,350);
+    })();
+  }).catch(function(){msg.textContent="مش قادر أفتح الكاميرا — لازم تسمح للمتصفح باستخدام الكاميرا من الإعدادات."});
+}
+(function(){
+  function bind(){
+    var b=document.getElementById("camBtn");
+    if(b&&!b.__cb){b.__cb=1;b.addEventListener("click",camScan)}
+  }
+  if(document.readyState!=="loading")setTimeout(bind,1000);else document.addEventListener("DOMContentLoaded",function(){setTimeout(bind,1000)});
+})();
 function custLookup(){
   var v=($("ccard").value||"").trim();
   if(!v){$("custNote").hidden=true;S.custCard="";S.custPts=0;return}
