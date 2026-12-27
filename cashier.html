@@ -914,6 +914,7 @@ table.rt td .sm{font-size:11px;color:#8b98b0;font-family:ui-monospace,monospace;
         <h2>النسخة الاحتياطية</h2>
         <p class="hint">نسخة يومية جوه نفس الشيت باسم «نسخة YYYY-MM-DD»، وبيتمسك آخر 7 نسخ.</p>
         <button class="btn nv sm" id="bakBtn">نسخة احتياطية دلوقتي</button>
+        <button class="btn gh sm" id="bkDl" style="margin-top:8px">تنزيل نسخة على الجهاز (JSON)</button>
         <div id="bakList" style="margin-top:8px"></div>
       </div>
       <div class="card">
@@ -4280,6 +4281,41 @@ function loadUsers(){
     $("logBody").innerHTML=h;
   }).catch(function(){});
 }
+/* ===== تنزيل نسخة كاملة على الجهاز ===== */
+function bkDownload(){
+  var b=document.getElementById("bkDl");
+  if(b){b.disabled=true;b.textContent="بنجهّز النسخة…"}
+  var K=[["items","الأصناف"],["list","الفواتير"],["custlist","العملاء"],["blist","الحجوزات"],["polist","أوامر الشراء"],["suppliers","الموردين"],["explist","المصروفات"],["billlist","فواتير ودفعات"],["closelist","التقفيلات"],["shifts","الورديات"],["trlist","التحويلات"],["offerlist","العروض"],["bundlelist","الباندل"],["servlist","الخدمات"]];
+  var out={app:"mohandes-cashier",v:"v2026-12-26-1",at:new Date().toISOString(),user:(S.user&&S.user.name)||"",data:{}};
+  var i=0,fail=[];
+  function p2(n){return (n<10?"0":"")+n}
+  function step(){
+    if(i>=K.length){
+      try{
+        var blob=new Blob([JSON.stringify(out,null,1)],{type:"application/json"});
+        var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+        var d=new Date();
+        a.download="mohandes-backup-"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"-"+p2(d.getHours())+p2(d.getMinutes())+".json";
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}},4000);
+        note("النسخة نزلت على الجهاز"+(fail.length?(" — فشل: "+fail.join("، ")):""));
+      }catch(e){alert("مش قادر أنزّل الملف")}
+      if(b){b.disabled=false;b.textContent="تنزيل نسخة على الجهاز (JSON)"}
+      return;
+    }
+    var k=K[i][0],lbl=K[i][1];
+    if(b)b.textContent="بنجهّز: "+lbl+" ("+(i+1)+"/"+K.length+")";
+    api({kind:k}).then(function(d){out.data[k]=d}).catch(function(){fail.push(lbl)}).then(function(){i++;setTimeout(step,60)});
+  }
+  step();
+}
+(function(){
+  function bnd(){
+    var x=document.getElementById("bkDl");
+    if(x&&!x.__bk){x.__bk=1;x.addEventListener("click",bkDownload)}
+  }
+  if(document.readyState!=="loading")setTimeout(bnd,1200);else document.addEventListener("DOMContentLoaded",function(){setTimeout(bnd,1200)});
+})();
 function loadBaks(){
   api({kind:"baklist"}).then(function(d){
     if(!d||!d.ok){$("bakList").innerHTML='';return}
