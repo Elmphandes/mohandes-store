@@ -5473,6 +5473,7 @@ function custOpen(card){
      +'<div class="kpi"><div class="kl">عدد الفواتير</div><div class="kv">'+(c.invoices||0)+'</div></div>'
      +'<div class="kpi"><div class="kl">خصم العميل الدائم</div><div class="kv">'+m(c.tier||0)+'%</div></div>'
      +'</div>'
+     +(ptExpired(c)>0?('<div style="font-size:11.5px;font-weight:700;color:#7a4a00;margin:4px 2px 0">منها '+m(ptExpired(c))+' نقطة عدّت السنة ومش محسوبة — المتاح '+m(ptUsable(c))+' نقطة</div>'):'')
      +'<p class="hint" style="margin:4px 2px 0">'+(d.next?('فاضل '+m(d.next.remain)+' ج.م على شريحة '+d.next.pct+'% (بعد '+m(d.next.at)+' ج.م)'):('وصل لأعلى شريحة 5%'))+' — المشتريات بتتحسب من '+esc(d.resetFrom||"")+'</p>'
      +'<div style="display:flex;gap:6px;margin:6px 0"><input id="cpayAmt" type="number" min="0" step="0.5" placeholder="مبلغ دفعة" style="flex:1"><button class="btn sm" id="cpayGo" style="flex:0 0 110px;margin:0">تسجيل دفعة</button></div>'
      +'<div style="display:flex;gap:6px"><button class="btn sm gh" id="cprint" style="flex:1;margin:0">طباعة الكشف</button>'
