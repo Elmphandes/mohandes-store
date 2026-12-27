@@ -48,7 +48,10 @@
   .bc .under{text-align:center;font-size:12px;letter-spacing:2px;direction:ltr;color:#12233f;margin-top:2px}
   .tell{font-size:13px;color:var(--mut);text-align:center;margin:14px 0 0}
   .tell b{color:var(--ink)}
-  .again{background:transparent;color:#1d4ed8;font-size:14px;font-weight:700;border:1.5px solid #cfd9ea;margin-top:14px;padding:12px}
+  .again{background:transparent;color:#1d4ed8;font-size:14px;font-weight:700;border:1.5px solid #cfd9ea;margin-top:10px;padding:12px}
+  #save{margin-top:16px}
+  #saveHint{display:none;margin-top:10px;font-size:13px;color:#5b6b85;text-align:center}
+  #saveHint img{width:100%;border-radius:12px;border:1px solid #dde5f2;margin-top:8px;display:block}
   footer{text-align:center;font-size:11.5px;color:#8794a8;padding:6px 12px 18px}
   @media (max-width:360px){header .shop{font-size:18px}.lv .num{font-size:22px}}
 </style>
@@ -87,6 +90,8 @@
       </div>
     </div>
     <p class="tell">اعرض الكارت ده على الكاشير عند الشراء، أو <b>خد سكرين شوت</b> وخلّيه معاك.</p>
+    <button id="save">احفظ الكارت في صورك</button>
+    <div id="saveHint"></div>
     <button class="again" id="again">تسجيل كارت تاني</button>
   </div>
 </main>
@@ -198,6 +203,90 @@
       });
     });
   }
+  function roundRect(x,a,b,w,h,r){
+    x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);
+    x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);
+    x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();
+  }
+  function cardCanvas(name,card){
+    var W=1080,H=660,c=document.createElement("canvas");c.width=W;c.height=H;
+    var x=c.getContext("2d");
+    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b1f4d");g.addColorStop(1,"#12306b");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle="#f6ba28";roundRect(x,58,52,190,52,26);x.fill();
+    x.fillStyle="#3a2600";x.font="800 26px system-ui,Tahoma,Arial";x.textAlign="center";x.textBaseline="middle";
+    x.fillText("كارت ولاء",153,79);
+    x.textBaseline="top";x.textAlign="right";x.direction="rtl";
+    x.fillStyle="#fff";x.font="800 46px system-ui,Tahoma,Arial";x.fillText("مكتبة المهندس",W-58,56);
+    x.fillStyle="rgba(255,255,255,.72)";x.font="700 26px system-ui,Tahoma,Arial";x.fillText("الاسم",W-58,168);
+    x.fillStyle="#fff";x.font="800 50px system-ui,Tahoma,Arial";x.fillText(String(name),W-58,204);
+    x.fillStyle="rgba(255,255,255,.72)";x.font="700 26px system-ui,Tahoma,Arial";x.fillText("رقم الكارت",W-58,296);
+    x.direction="ltr";x.textAlign="right";x.fillStyle="#f6ba28";x.font="800 74px system-ui,Tahoma,Arial";
+    x.fillText(String(card),W-58,334);
+    x.direction="rtl";
+    x.fillStyle="#fff";roundRect(x,58,436,W-116,176,22);x.fill();
+    var b=bits(String(card)),i=0,pos=0,total=0;
+    while(i<b.length){var ch0=b.charAt(i),w0=1;while(i+w0<b.length&&b.charAt(i+w0)===ch0)w0++;total+=w0;i+=w0}
+    var bw=total*2.4,left=80+(W-160-bw)/2;
+    x.fillStyle="#fff";x.fillRect(78,452,W-156,118);
+    x.fillStyle="#000";i=0;pos=0;
+    while(i<b.length){
+      var ch2=b.charAt(i),w2=1;
+      while(i+w2<b.length&&b.charAt(i+w2)===ch2)w2++;
+      if(ch2==="1")x.fillRect(left+pos*2.4,456,w2*2.4,110);
+      pos+=w2;i+=w2;
+    }
+    x.fillStyle="#12233f";x.font="700 30px system-ui,Tahoma,Arial";x.textAlign="center";x.direction="ltr";
+    x.fillText(String(card),W/2,580);
+    x.direction="rtl";x.textAlign="right";x.fillStyle="rgba(255,255,255,.6)";x.font="700 22px system-ui,Tahoma,Arial";
+    x.fillText("مكتبة المهندس — العبور",W-58,626);
+    return c;
+  }
+  function saveCard(){
+    var st=window.__lv||{};
+    var nm=st.name||$("vNm").textContent, card=st.card||$("vNo").textContent;
+    if(!card||card==="—")return;
+    var btn=$("save"); if(btn){btn.disabled=true;var old=btn.textContent;btn.textContent="بجهّز الصورة…"}
+    function done(){ if(btn){btn.disabled=false;btn.textContent=old} }
+    try{
+      var cv=cardCanvas(nm,card);
+      cv.toBlob(function(blob){
+        if(!blob){done();say("err","مش قادر أجهّز الصورة — جرّب تاني.");return}
+        var fname="mohandes-card-"+card+".png";
+        var file=null;
+        try{file=new File([blob],fname,{type:"image/png"})}catch(e){file=null}
+        var canShare=!!(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]}));
+        if(canShare){
+          navigator.share({files:[file],title:"كارت الولاء — مكتبة المهندس"}).then(done).catch(function(err){
+            done();
+            if(err&&err.name==="AbortError")return;
+            fallbackDownload(blob,fname,cv);
+          });
+          return;
+        }
+        fallbackDownload(blob,fname,cv);
+      },"image/png",0.92);
+    }catch(e){ done(); say("err","مش قادر أجهّز الصورة — جرّب تاني."); }
+  }
+  function fallbackDownload(blob,fname,cv){
+    var url;
+    try{url=URL.createObjectURL(blob)}catch(e){url=cv.toDataURL("image/png")}
+    var a=document.createElement("a");
+    a.href=url;a.download=fname;a.rel="noopener";
+    document.body.appendChild(a);
+    try{a.click()}catch(e){}
+    setTimeout(function(){try{a.parentNode.removeChild(a)}catch(e){};try{if(url.indexOf("blob:")===0)URL.revokeObjectURL(url)}catch(e){}},4000);
+    var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(ios){
+      var hint=$("saveHint");
+      if(hint){
+        hint.style.display="block";
+        hint.innerHTML='لو مفيش نافذة ظهرت: <b>اضغط مطوّلاً على الصورة</b> تحت واختار «حفظ في الصور»'+
+          '<img src="'+cv.toDataURL("image/png")+'" alt="كارت الولاء">';
+      }
+    }
+  }
+  $("save").addEventListener("click",saveCard);
   $("go").addEventListener("click",submit);
   $("ph").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit()}});
   $("nm").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ph").focus()}});
