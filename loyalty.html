@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4d">
+<title>كارت الولاء — مكتبة المهندس</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--nv:#0b1f4d;--gd:#f6ba28;--ink:#12233f;--mut:#5b6b85;--bg:#eef2f8}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  header{background:var(--nv);color:#fff;padding:16px 18px 18px;text-align:center}
+  header .shop{font-size:20px;font-weight:800;letter-spacing:.2px}
+  header .shop b{color:var(--gd)}
+  header .sub{font-size:12.5px;opacity:.85;margin-top:2px}
+  main{flex:1;padding:14px 14px 26px;max-width:520px;width:100%;margin:0 auto}
+  .card{background:#fff;border:1px solid #dde5f2;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(11,31,77,.07)}
+  h1{font-size:17px;margin:0 0 4px}
+  .hint{font-size:13px;color:var(--mut);margin:0 0 14px}
+  label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+  input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid #cfd9ea;border-radius:12px;background:#fbfcfe;color:var(--ink)}
+  input:focus{outline:none;border-color:#1d4ed8;background:#fff}
+  input[dir=ltr]{text-align:center;letter-spacing:1px}
+  button{width:100%;font:inherit;font-size:17px;font-weight:800;padding:15px;border:0;border-radius:13px;
+    background:var(--gd);color:#3a2600;margin-top:16px;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.6}
+  .msg{margin-top:12px;font-size:13.5px;font-weight:700;padding:10px 12px;border-radius:11px;display:none}
+  .msg.err{display:block;background:#fff1f1;color:#a21b1b;border:1px solid #f0c9c9}
+  .msg.ok{display:block;background:#eafaf0;color:#0b5c2e;border:1px solid #bfe6cd}
+  /* الكارت */
+  #cardView{display:none}
+  .lv{background:linear-gradient(160deg,#0b1f4d 0%,#122f6b 100%);color:#fff;border-radius:18px;padding:18px 16px 14px;
+    box-shadow:0 10px 26px rgba(11,31,77,.28)}
+  .lv .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lv .brand{font-size:15px;font-weight:800}
+  .lv .brand b{color:var(--gd)}
+  .lv .tag{font-size:10.5px;font-weight:800;color:#3a2600;background:var(--gd);border-radius:999px;padding:3px 9px}
+  .lv .who{margin-top:14px;font-size:13px;opacity:.8}
+  .lv .nm{font-size:19px;font-weight:800;margin-top:1px}
+  .lv .no{margin-top:12px;font-size:13px;opacity:.8}
+  .lv .num{font-size:26px;font-weight:800;letter-spacing:2px;direction:ltr;text-align:right;color:var(--gd)}
+  .bc{background:#fff;border-radius:12px;padding:10px 8px 6px;margin-top:12px}
+  .bc svg{display:block;width:100%;height:74px}
+  .bc .under{text-align:center;font-size:12px;letter-spacing:2px;direction:ltr;color:#12233f;margin-top:2px}
+  .tell{font-size:13px;color:var(--mut);text-align:center;margin:14px 0 0}
+  .tell b{color:var(--ink)}
+  .again{background:transparent;color:#1d4ed8;font-size:14px;font-weight:700;border:1.5px solid #cfd9ea;margin-top:14px;padding:12px}
+  footer{text-align:center;font-size:11.5px;color:#8794a8;padding:6px 12px 18px}
+  @media (max-width:360px){header .shop{font-size:18px}.lv .num{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="shop">مكتبة <b>المهندس</b></div>
+  <div class="sub">كارت الولاء — اعمل كارتك في نصف دقيقة</div>
+</header>
+
+<main>
+  <div class="card" id="formCard">
+    <h1>اعمل كارت الولاء بتاعك</h1>
+    <p class="hint">اكتب اسمك ورقم تليفونك، وهنطلعلك رقم الكارت والباركود على طول.</p>
+    <label for="nm">الاسم</label>
+    <input id="nm" type="text" autocomplete="name" maxlength="40" placeholder="اسمك">
+    <label for="ph">رقم التليفون</label>
+    <input id="ph" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx">
+    <button id="go">اطلع كرتي</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="cardView">
+    <div class="lv">
+      <div class="top">
+        <div class="brand">مكتبة <b>المهندس</b></div>
+        <div class="tag">كارت ولاء</div>
+      </div>
+      <div class="who">الاسم</div>
+      <div class="nm" id="vNm">—</div>
+      <div class="no">رقم الكارت</div>
+      <div class="num" id="vNo">—</div>
+      <div class="bc">
+        <svg id="vBc" viewBox="0 0 300 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" fill="#000"></svg>
+        <div class="under" id="vUnder"></div>
+      </div>
+    </div>
+    <p class="tell">اعرض الكارت ده على الكاشير عند الشراء، أو <b>خد سكرين شوت</b> وخلّيه معاك.</p>
+    <button class="again" id="again">تسجيل كارت تاني</button>
+  </div>
+</main>
+
+<footer>مكتبة المهندس — العبور</footer>
+
+<script>
+(function(){
+  "use strict";
+  var CFG={url:"https://atnbuouwwebbzvxsbbep.supabase.co/rest/v1/rpc/pos_t",
+           key:"sb_publishable_-07svg53RiWAUxpeaU3Kgw_9bpXg7Qm"};
+  var C128=("212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112").split(" ");
+  var $=function(id){return document.getElementById(id)};
+
+  function bits(str){
+    str=String(str||"").replace(/[^\x20-\x7E]/g,"");
+    if(!str)return "";
+    var codes=[104],sum=104,i;
+    for(i=0;i<str.length;i++){var v=str.charCodeAt(i)-32;codes.push(v);sum+=v*(i+1)}
+    codes.push(sum%103);codes.push(106);
+    var out="";
+    for(var j=0;j<codes.length;j++){
+      var p=C128[codes[j]]||"";
+      for(var k=0;k<p.length;k++){
+        var w=Number(p.charAt(k))||0;
+        for(var z=0;z<w;z++)out+=(k%2?"0":"1");
+      }
+    }
+    return out;
+  }
+  function drawBarcode(el,txt){
+    var b=bits(txt); if(!b){el.innerHTML="";return}
+    var x=0,i=0,rects="";
+    while(i<b.length){
+      var ch=b.charAt(i),w=1;
+      while(i+w<b.length&&b.charAt(i+w)===ch)w++;
+      if(ch==="1")rects+='<rect x="'+x+'" y="0" width="'+w+'" height="40"/>';
+      x+=w;i+=w;
+    }
+    el.setAttribute("viewBox","0 0 "+x+" 40");
+    el.innerHTML=rects;
+  }
+  function say(kind,txt){
+    var m=$("msg");
+    m.className="msg"+(kind?(" "+kind):"");
+    m.textContent=txt||"";
+  }
+  function cleanPhone(v){return String(v||"").replace(/[^0-9]/g,"")}
+  function post(body){
+    return fetch(CFG.url,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key,"Accept":"application/json"},
+      body:JSON.stringify({p:JSON.stringify(body)}),
+      credentials:"omit"
+    }).then(function(r){return r.text()}).then(function(t){
+      var d=null;try{d=JSON.parse(t)}catch(e){}
+      if(typeof d==="string"){try{d=JSON.parse(d)}catch(e){}}
+      return d||{ok:false,error:"net"};
+    });
+  }
+  function showCard(name,card){
+    $("vNm").textContent=name;
+    $("vNo").textContent=card;
+    $("vUnder").textContent=card;
+    drawBarcode($("vBc"),card);
+    $("formCard").style.display="none";
+    $("cardView").style.display="block";
+    window.scrollTo(0,0);
+    try{window.__lv={name:name,card:card}}catch(e){}
+  }
+  function submit(){
+    var nm=($("nm").value||"").trim();
+    var ph=cleanPhone($("ph").value);
+    if(nm.length<3){say("err","اكتب اسمك كامل (٣ حروف على الأقل).");$("nm").focus();return}
+    if(ph.length<10||ph.length>11){say("err","رقم التليفون لازم يكون ١١ رقم ويبدأ بـ ٠١.");$("ph").focus();return}
+    var btn=$("go");
+    btn.disabled=true;var old=btn.textContent;btn.textContent="بيطلع كارتك…";say("","");
+    post({kind:"custadd",name:nm,phone:ph}).then(function(d){
+      btn.disabled=false;btn.textContent=old;
+      if(d&&d.ok&&d.card){showCard(nm,String(d.card));return}
+      var e=(d&&d.error)||"";
+      if(e==="dup"){say("err","رقم التليفون ده عنده كارت بالفعل. اسأل الكاشير على رقم كارتك.");return}
+      if(e==="bad"){say("err","اتأكد من الاسم ورقم التليفون وجرّب تاني.");return}
+      if(e==="unknown kind"){say("err","الخدمة لسه مش متفعّلة على السيرفر — كلّم صاحب المكتبة.");return}
+      say("err","مش قادر أطلع الكارت دلوقتي. جرّب تاني بعد شوية.");
+    }).catch(function(){
+      btn.disabled=false;btn.textContent=old;
+      say("err","النت مش واصل. جرّب تاني.");
+    });
+  }
+  $("go").addEventListener("click",submit);
+  $("ph").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit()}});
+  $("nm").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("ph").focus()}});
+  $("again").addEventListener("click",function(){
+    $("cardView").style.display="none";
+    $("formCard").style.display="block";
+    $("nm").value="";$("ph").value="";say("","");$("nm").focus();
+  });
+})();
+</script>
+</body>
+</html>
