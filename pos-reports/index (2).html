@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقارير المكتبة — مبيعات وأرباح</title>
+<style>
+  :root{
+    --navy:#0e2a47; --navy-2:#16395e; --ink:#1b2733; --muted:#6b7a8d;
+    --line:#e3e8ef; --bg:#f4f6fa; --card:#ffffff;
+    --gold:#c8a24a; --teal:#2a9d8f; --blue:#3a7bd5; --red:#d1495b; --violet:#7b6fd0;
+    --shadow:0 1px 2px rgba(16,42,67,.06), 0 8px 24px rgba(16,42,67,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Tajawal","Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px 60px}
+  /* ---------- header ---------- */
+  header.top{
+    background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 60%, #1d4a78 100%);
+    color:#fff; padding:22px 0 26px; margin-bottom:22px;
+    box-shadow:0 6px 24px rgba(14,42,71,.18);
+  }
+  .top .wrap{padding-bottom:0;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:46px;height:46px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(160deg,var(--gold),#a9853a);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:20px;color:#0e2a47;
+  }
+  .brand h1{font-size:21px;margin:0 0 3px;font-weight:800;letter-spacing:.2px}
+  .brand p{margin:0;font-size:12.5px;color:#c3d3e4}
+  .range{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{
+    border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08);
+    color:#e9f1f9; font:inherit; font-size:13px; padding:7px 14px; border-radius:999px; cursor:pointer;
+  }
+  .chip:hover{background:rgba(255,255,255,.16)}
+  .chip.on{background:var(--gold); border-color:var(--gold); color:#12283f; font-weight:700}
+  .asof{font-size:12px;color:#a9c0d6}
+  /* ---------- cards ---------- */
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(4,1fr);margin-bottom:18px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .card h3{margin:0 0 2px;font-size:14.5px;font-weight:700;color:var(--navy)}
+  .card .sub{font-size:11.5px;color:var(--muted);margin:0 0 10px}
+  .kpi{position:relative;overflow:hidden}
+  .kpi .val{font-size:27px;font-weight:800;color:var(--navy);letter-spacing:-.3px;line-height:1.15}
+  .kpi .val small{font-size:13px;font-weight:600;color:var(--muted);margin-inline-start:4px}
+  .kpi .foot{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#eef3f9;color:#3a5a7d}
+  .pill.good{background:#e6f5f1;color:#1f7a6b}
+  .pill.warn{background:#fdf3e0;color:#9a6b12}
+  .kpi .bar{display:none}
+  .kpi .bar i{display:block;height:100%;border-radius:4px}
+  .two{grid-template-columns:1.15fr .85fr;margin-bottom:18px}
+  .two-b{grid-template-columns:1fr 1fr;margin-bottom:18px}
+  .three{grid-template-columns:1fr 1fr 1fr;margin-bottom:18px}
+  svg{display:block;max-width:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:10px}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:#41546a}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #eef1f6}
+  th{color:var(--muted);font-weight:600;font-size:11.5px}
+  td.num{font-variant-numeric:tabular-nums;font-weight:600}
+  .empty{color:var(--muted);font-size:13px;padding:14px 0}
+  .note{
+    display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:1px solid #f0dfb8;
+    border-radius:12px;padding:11px 13px;font-size:12.5px;color:#7a5a12;margin-top:12px;line-height:1.7;
+  }
+  .note b{color:#5d4207}
+  .note.info{background:#f2f7fd;border-color:#cfe0f2;color:#2c4f75}
+  .note.info b{color:#1b3a5c}
+  .badge{font-size:11px;background:#0e2a47;color:#fff;padding:2px 7px;border-radius:6px}
+  .loading{color:var(--muted);font-size:13px;padding:40px 0;text-align:center}
+  @media (max-width:1000px){ .kpis{grid-template-columns:repeat(2,1fr)} .two,.two-b,.three{grid-template-columns:1fr} }
+  @media print{
+    body{background:#fff}
+    header.top{background:#fff!important;color:var(--navy);box-shadow:none;border-bottom:2px solid var(--navy);padding:10px 0 12px}
+    .brand h1{color:var(--navy)} .brand p{color:#41546a}
+    .chip,#rangenote{display:none!important}
+    .wrap{max-width:none;padding:0 8px}
+    .card{box-shadow:none;border:1px solid #cfd8e3;break-inside:avoid;page-break-inside:avoid;padding:10px 12px}
+    .note{break-inside:avoid}
+    .grid{gap:9px;margin-bottom:9px!important}
+    .kpis{grid-template-columns:repeat(4,1fr)!important}
+    .two,.two-b{grid-template-columns:1fr 1fr!important}
+    .kpi .val{font-size:19px}
+    .card h3{font-size:12.5px} .card .sub{font-size:10px;margin-bottom:6px}
+    .legend span{font-size:10px}
+    table{font-size:10.5px} th,td{padding:4px 4px}
+    #daily svg{max-height:220px}
+    .note{font-size:10.5px;padding:8px 10px}
+    #donut-cat>div>div:first-child{flex:0 0 170px!important;max-width:170px!important}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div id="gate" style="display:none;position:fixed;inset:0;background:rgba(10,26,43,.55);backdrop-filter:blur(3px);z-index:50;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;padding:26px 26px 22px;width:min(400px,92vw);box-shadow:0 24px 60px rgba(8,22,38,.35)">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="logo" style="width:40px;height:40px;font-size:18px">م</div>
+      <div>
+        <div style="font-weight:800;color:#0e2a47;font-size:16px">تقارير المكتبة</div>
+        <div style="font-size:12px;color:#6b7a8d">دخول بنفس اسم المستخدم والرقم السري</div>
+      </div>
+    </div>
+    <label style="display:block;font-size:12.5px;color:#41546a;margin:10px 0 5px">اسم المستخدم</label>
+    <input id="gu" autocomplete="username" style="width:100%;padding:11px 12px;border:1px solid #d8e0ea;border-radius:10px;font:inherit;font-size:14px">
+    <label style="display:block;font-size:12.5px;color:#41546a;margin:12px 0 5px">الرقم السري</label>
+    <input id="gp" type="password" inputmode="numeric" autocomplete="current-password" style="width:100%;padding:11px 12px;border:1px solid #d8e0ea;border-radius:10px;font:inherit;font-size:14px">
+    <div id="gerr" style="color:#d1495b;font-size:12.5px;min-height:18px;margin-top:9px"></div>
+    <button id="gbtn" style="width:100%;padding:12px;border:0;border-radius:11px;background:#0e2a47;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer">دخول</button>
+  </div>
+</div>
+<div class="wrap">
+    <div class="brand">
+      <div class="logo">م</div>
+      <div>
+        <h1>مكتبة المهندس — تقارير المبيعات</h1>
+        <p>أرقام حقيقية من قاعدة بيانات البرنامج · <span id="asof">—</span></p>
+      </div>
+    </div>
+    <div class="range">
+      <button class="chip on" data-range="all">كل الفترة</button>
+      <button class="chip" data-range="30">آخر ٣٠ يوم</button>
+      <button class="chip" data-range="month">الشهر الحالي</button>
+      <button class="chip" data-range="7">آخر ٧ أيام</button>
+      <button class="chip" id="reload" title="تحديث">⟳ تحديث</button>
+      <button class="chip" id="print" title="طباعة التقرير">🖨 طباعة</button>
+    </div>
+    <div id="rangenote" style="flex-basis:100%;font-size:11.5px;color:#e7c98a"></div>
+  </div>
+</header>
+<div class="wrap">
+  <div id="loadmsg" class="loading">بيتحمّل البيانات من القاعدة…</div>
+  <div id="dash" style="display:none">
+
+    <div class="grid kpis">
+      <div class="card kpi">
+        <h3>إجمالي المبيعات</h3><p class="sub">مجموع الفواتير بعد الخصم</p>
+        <div class="val" id="k-sales">—</div>
+        <div class="foot"><span class="pill" id="k-invcount">—</span><span id="k-days">—</span></div>
+        <div class="bar"><i id="k-salesbar" style="width:100%;background:linear-gradient(90deg,#3a7bd5,#2a9d8f)"></i></div>
+      </div>
+      <div class="card kpi">
+        <h3>الربح الإجمالي</h3><p class="sub">المبيعات ناقص تكلفة البضاعة</p>
+        <div class="val" id="k-profit">—</div>
+        <div class="foot"><span class="pill good" id="k-margin">—</span><span>هامش الربح</span></div>
+        <div class="bar"><i id="k-profitbar" style="width:0;background:linear-gradient(90deg,#2a9d8f,#7b6fd0)"></i></div>
+      </div>
+      <div class="card kpi">
+        <h3>قيمة المخزون</h3><p class="sub">بسعر التكلفة / بسعر البيع</p>
+        <div class="val" id="k-stock">—</div>
+        <div class="foot"><span class="pill" id="k-stockretail">—</span><span id="k-stockitems">—</span></div>
+        <div class="bar"><i id="k-stockbar" style="width:100%;background:linear-gradient(90deg,#c8a24a,#d1495b)"></i></div>
+      </div>
+      <div class="card kpi">
+        <h3>الحجوزات</h3><p class="sub">الحجوزات القائمة والعربون</p>
+        <div class="val" id="k-book">—</div>
+        <div class="foot"><span class="pill warn" id="k-deposit">—</span><span id="k-booknote">—</span></div>
+        <div class="bar"><i id="k-bookbar" style="width:100%;background:linear-gradient(90deg,#7b6fd0,#3a7bd5)"></i></div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h3>المبيعات حسب القسم</h3>
+        <p class="sub">نسبة كل قسم من إجمالي المبيعات</p>
+        <div id="donut-cat"></div>
+      </div>
+      <div class="card">
+        <h3>مؤشر الربح</h3>
+        <p class="sub">الهامش من كل ١٠٠ جنيه مبيعات</p>
+        <div id="gauge"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <h3>المبيعات اليومية وتوقع الأيام القادمة</h3>
+      <p class="sub">الأعمدة = مبيعات كل يوم فعلي · الخط المتقطع = توقع إحصائي</p>
+      <div id="forecast-banner"></div>
+      <div id="daily"></div>
+    </div>
+
+    <div class="grid two-b">
+      <div class="card">
+        <h3>أعلى الأصناف</h3>
+        <p class="sub">الأصناف الأكثر مبيعًا بالقيمة</p>
+        <div id="topitems"></div>
+      </div>
+      <div class="card">
+        <h3>مقارنة الشهور</h3>
+        <p class="sub">إجمالي المبيعات وعدد الفواتير لكل شهر</p>
+        <div id="months"></div>
+      </div>
+    </div>
+
+    <div class="grid two-b">
+      <div class="card">
+        <h3>المخزون</h3>
+        <p class="sub">أصناف قاربت على الخلاص</p>
+        <div id="lowstock"></div>
+      </div>
+      <div class="card">
+        <h3>ملاحظات على الأرقام</h3>
+        <p class="sub">اقرأها قبل ما تعتمد على أي رقم</p>
+        <div id="notes"></div>
+      </div>
+    </div>
+
+    <p style="text-align:center;color:#98a6b8;font-size:11.5px;margin-top:26px">
+      كل الأرقام محسوبة من قاعدة بيانات البرنامج لحظة فتح الصفحة — مفيش أرقام مكتوبة بالإيد.
+    </p>
+  </div>
+</div>
+<script>
+/* ================= config ================= */
+const CFG = {
+  url: "https://atnbuouwwebbzvxsbbep.supabase.co",
+  key: "sb_publishable_-07svg53RiWAUxpeaU3Kgw_9bpXg7Qm"
+};
+const C = {navy:"#0e2a47", gold:"#c8a24a", teal:"#2a9d8f", blue:"#3a7bd5", red:"#d1495b", violet:"#7b6fd0",
+           orange:"#e08b3a", slate:"#8aa0b8", pink:"#c96f9a", green:"#5aa469"};
+const PALETTE = [C.teal, C.blue, C.gold, C.violet, C.orange, C.pink, C.green, C.slate, C.red];
+
+const nf0 = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat("en-US",{maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money = v => nf0.format(Math.round(v)) + " ج.م";
+const money2 = v => nf2.format(v) + " ج.م";
+const pct = v => nf1.format(v*100) + "%";
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DAY = 86400000;
+const d2 = s => { const [y,m,d]=s.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); };
+const iso = dt => dt.toISOString().slice(0,10);
+const AR_MONTH = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const AR_DAY = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const arDate = s => { const d = d2(s); return d.getUTCDate() + " " + AR_MONTH[d.getUTCMonth()]; };
+
+/* ================= data ================= */
+async function rest(path){
+  const r = await fetch(CFG.url + "/rest/v1/" + path, {
+    headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key }
+  });
+  if(!r.ok) throw new Error(path.split("?")[0] + " → " + r.status + " " + (await r.text()).slice(0,200));
+  return r.json();
+}
+
+const S = { items:[], invoices:[], lines:[], bookings:[], purchases:[], range:"all" };
+
+async function loadRows(){
+  const [items, invoices, lines, bookings, purchases] = await Promise.all([
+    rest("items?select=id,code,name,category,cost,price,qty,active,status,low_stock_thr&limit=5000"),
+    rest("invoices?select=id,no,day,time,total,subtotal,discount,pay_method,state,user_name,level&order=day.asc&limit=20000"),
+    rest("invoice_lines?select=invoice_id,item_id,code,name,qty,price,cost,line_total,is_gift&limit=50000"),
+    rest("bookings?select=no,day,total,deposit,state,invoice_no&limit=20000"),
+    rest("purchases?select=no,doc_date,net&limit=20000")
+  ]);
+  Object.assign(S, {items, invoices, lines, bookings, purchases});
+  document.getElementById("asof").textContent =
+    "اتحدّثت " + new Date().toLocaleString("ar-EG",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"long"});
+  document.getElementById("loadmsg").style.display="none";
+  document.getElementById("dash").style.display="block";
+  render();
+}
+
+/* ================= compute ================= */
+function inRange(day){
+  if(S.range==="all") return true;
+  const today = new Date(); today.setUTCHours(0,0,0,0);
+  const d = d2(day);
+  if(S.range==="7")  return (today-d)/DAY < 7;
+  if(S.range==="30") return (today-d)/DAY < 30;
+  if(S.range==="month") return day.slice(0,7) === iso(today).slice(0,7);
+  return true;
+}
+
+function compute(){
+  const invs = S.invoices.filter(i => inRange(i.day));
+  const ids = new Set(invs.map(i=>i.id));
+  const lines = S.lines.filter(l => ids.has(l.invoice_id));
+  const itemById = new Map(S.items.map(i=>[i.id,i]));
+  const itemByCode = new Map(S.items.map(i=>[i.code,i]));
+
+  const revenue = invs.reduce((a,i)=>a + Number(i.total||0), 0);
+  const cogs = lines.reduce((a,l)=>a + Number(l.qty||0)*Number(l.cost||0), 0);
+  const profit = revenue - cogs;
+  const margin = revenue>0 ? profit/revenue : 0;
+  const days = new Set(invs.map(i=>i.day));
+  const avg = invs.length ? revenue/invs.length : 0;
+
+  /* sales by category (via item_id, fallback code) */
+  const cat = new Map();
+  for(const l of lines){
+    const it = (l.item_id && itemById.get(l.item_id)) || itemByCode.get(l.code);
+    const name = (it && it.category) ? it.category : "غير مصنّف";
+    cat.set(name, (cat.get(name)||0) + Number(l.line_total||0));
+  }
+  const cats = [...cat.entries()].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+
+  /* top items */
+  const it = new Map();
+  for(const l of lines){
+    const key = l.item_id || l.code || l.name;
+    const cur = it.get(key) || {name:l.name, code:l.code, qty:0, value:0};
+    cur.qty += Number(l.qty||0); cur.value += Number(l.line_total||0);
+    it.set(key, cur);
+  }
+  const topItems = [...it.values()].sort((a,b)=>b.value-a.value).slice(0,8);
+
+  /* daily series */
+  let minD=null, maxD=null;
+  for(const i of invs){ if(!minD||i.day<minD)minD=i.day; if(!maxD||i.day>maxD)maxD=i.day; }
+  const daily=[];
+  if(minD){
+    for(let t=d2(minD).getTime(); t<=d2(maxD).getTime(); t+=DAY){
+      const key = iso(new Date(t));
+      const v = invs.filter(i=>i.day===key).reduce((a,i)=>a+Number(i.total||0),0);
+      daily.push({day:key, value:v});
+    }
+  }
+
+  /* linear regression forecast */
+  let fc = null;
+  if(daily.length>=3){
+    const n=daily.length, xs=daily.map((_,i)=>i), ys=daily.map(d=>d.value);
+    const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
+    let sxx=0, sxy=0, syy=0;
+    for(let i=0;i<n;i++){ sxx+=(xs[i]-mx)**2; sxy+=(xs[i]-mx)*(ys[i]-my); syy+=(ys[i]-my)**2; }
+    const b = sxx? sxy/sxx : 0, a = my - b*mx;
+    const r2 = (sxx&&syy) ? (sxy*sxy)/(sxx*syy) : 0;
+    const H=14, proj=[];
+    for(let k=0;k<H;k++){ const x=n+k; proj.push({day:iso(new Date(d2(maxD).getTime()+(k+1)*DAY)), value:Math.max(0,a+b*x)}); }
+    const resid = ys.map((y,i)=>y-(a+b*xs[i]));
+    const se = Math.sqrt(resid.reduce((s,r)=>s+r*r,0)/Math.max(1,n-2));
+    fc = {a,b,r2,se,proj,total:proj.reduce((s,p)=>s+p.value,0)};
+  }
+
+  /* months */
+  const mo = new Map();
+  for(const i of invs){
+    const k=i.day.slice(0,7);
+    const cur=mo.get(k)||{key:k,total:0,count:0};
+    cur.total+=Number(i.total||0); cur.count++;
+    mo.set(k,cur);
+  }
+  const months=[...mo.values()].sort((a,b)=>a.key<b.key?-1:1);
+
+  /* payments */
+  const pay = new Map();
+  for(const i of invs){
+    const k = (i.pay_method||"غير محدد").trim();
+    pay.set(k,(pay.get(k)||0)+Number(i.total||0));
+  }
+
+  /* stock */
+  const activeItems = S.items.filter(i=>i.active!==false);
+  const stockCost = S.items.reduce((a,i)=>a+Number(i.qty||0)*Number(i.cost||0),0);
+  const stockRetail = S.items.reduce((a,i)=>a+Number(i.qty||0)*Number(i.price||0),0);
+  const low = S.items.filter(i=>{
+    const q=Number(i.qty||0), t=Number(i.low_stock_thr||0);
+    return (t>0 && q<=t) || (q<=0 && i.active!==false && i.status!=="قريبًا");
+  }).sort((a,b)=>Number(a.qty)-Number(b.qty)).slice(0,10);
+
+  /* bookings */
+  const openB = S.bookings.filter(b=>b.state==="محجوز");
+  const cancelledB = S.bookings.filter(b=>b.state==="ملغي");
+
+  return {invs,lines,revenue,cogs,profit,margin,days:days.size,avg,cats,topItems,daily,fc,months,pay,
+          stockCost,stockRetail,activeCount:activeItems.length,low,openB,cancelledB,
+          bookOpen:openB.length, bookDeposit:openB.reduce((a,b)=>a+Number(b.deposit||0),0), bookCancelled:cancelledB.length,
+          purchTotal:S.purchases.reduce((a,p)=>a+Number(p.net||0),0)};
+}
+/* ================= svg helpers ================= */
+function svg(w,h,inner){ return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet">${inner}</svg>`; }
+function arcPath(cx,cy,r,a0,a1){
+  const p=(a)=>[cx+r*Math.cos(a), cy+r*Math.sin(a)];
+  const [x0,y0]=p(a0), [x1,y1]=p(a1);
+  const large = (a1-a0)>Math.PI?1:0;
+  return `M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
+}
+function donut(data, centerTop, centerSub, base){
+  const total = base || data.reduce((a,d)=>a+d.value,0) || 1;
+  const cx=130, cy=130, r=92, th=30;
+  let a = -Math.PI/2, parts="";
+  data.forEach(d=>{
+    const sweep = (d.value/total)*Math.PI*2;
+    if(sweep>0.0001) parts += `<path d="${arcPath(cx,cy,r,a,a+sweep)}" fill="none" stroke="${d.color}" stroke-width="${th}" stroke-linecap="butt"/>`;
+    a += sweep;
+  });
+  const legend = data.map(d=>`<span><i style="background:${d.color}"></i>${esc(d.label)} <b style="color:#41546a">${pct(d.value/total)}</b></span>`).join("");
+  return `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <div style="flex:0 0 230px;max-width:230px">${svg(260,260,parts+
+      `<text x="130" y="122" text-anchor="middle" font-size="13" fill="#6b7a8d" font-family="inherit">${esc(centerTop)}</text>
+       <text x="130" y="152" text-anchor="middle" font-size="24" font-weight="800" fill="#0e2a47" font-family="inherit">${esc(centerSub)}</text>`)}
+    </div>
+    <div class="legend" style="flex:1 1 200px;flex-direction:column;align-items:flex-start;gap:9px">${legend}</div>
+  </div>`;
+}
+function gauge(value){
+  const W=320,H=190,cx=160,cy=155,r=110,th=24;
+  const a0=Math.PI, a1=0;
+  const v=Math.max(0,Math.min(1,value));
+  const end=Math.PI - v*Math.PI;
+  const bg=`<path d="${arcPath(cx,cy,r,a0,a1)}" fill="none" stroke="#eef1f6" stroke-width="${th}" stroke-linecap="round"/>`;
+  const fg=v>0.001?`<path d="${arcPath(cx,cy,r,a0,end)}" fill="none" stroke="${v>=0.3?C.teal:v>=0.15?C.gold:C.red}" stroke-width="${th}" stroke-linecap="round"/>`:"";
+  const ticks = [0,0.25,0.5,0.75,1].map(t=>{
+    const ang=Math.PI - t*Math.PI, x=cx+(r+26)*Math.cos(ang), y=cy-(r+26)*Math.sin(ang)*-1;
+    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="10" fill="#98a6b8" font-family="inherit">${Math.round(t*100)}%</text>`;
+  }).join("");
+  return svg(W,H,bg+fg+ticks+
+    `<text x="${cx}" y="${cy-26}" text-anchor="middle" font-size="34" font-weight="800" fill="#0e2a47" font-family="inherit">${pct(v)}</text>
+     <text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="12" fill="#6b7a8d" font-family="inherit">هامش الربح</text>`);
+}
+function dailyChart(daily, fc){
+  const W=920, H=300, padR=54, padL=14, padT=16, padB=34;
+  const all = daily.concat(fc? fc.proj.map(p=>({day:p.day, value:p.value, future:true})):[]);
+  const n = all.length;
+  const maxV = Math.max(50, ...all.map(d=>d.value), fc? Math.max(...fc.proj.map(p=>p.value+fc.se)) : 0);
+  const yMax = Math.ceil(maxV/100)*100;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+  const x = i => padL + (i+0.5)*(plotW/n);
+  const y = v => padT + plotH - (v/yMax)*plotH;
+  const bw = Math.max(4, Math.min(26, (plotW/n)*0.62));
+
+  let g="";
+  for(let k=0;k<=4;k++){
+    const v=yMax*k/4, yy=y(v);
+    g += `<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}" stroke="#eef1f6"/>`;
+    g += `<text x="${W-padR+8}" y="${yy+4}" font-size="10" fill="#98a6b8" font-family="inherit">${nf0.format(v)}</text>`;
+  }
+  let bars="";
+  daily.forEach((d,i)=>{
+    const h=Math.max(0,y(0)-y(d.value));
+    bars += `<rect x="${x(i)-bw/2}" y="${y(d.value)}" width="${bw}" height="${h}" rx="3" fill="${d.value>0?C.blue:'#dde5ef'}"><title>${d.day} · ${money(d.value)}</title></rect>`;
+  });
+  let fcline="", band="";
+  if(fc){
+    const startIdx = daily.length-1;
+    const pts = [[x(startIdx), y(daily[daily.length-1].value)]].concat(fc.proj.map((p,k)=>[x(daily.length+k), y(p.value)]));
+    fcline = `<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${C.gold}" stroke-width="2.4" stroke-dasharray="7 6"/>`;
+    const upper = fc.proj.map((p,k)=>[x(daily.length+k), y(Math.min(yMax,p.value+fc.se))]);
+    const lower = fc.proj.map((p,k)=>[x(daily.length+k), y(Math.max(0,p.value-fc.se))]).reverse();
+    band = `<polygon points="${upper.concat(lower).map(p=>p.join(",")).join(" ")}" fill="${C.gold}" opacity=".13"/>`;
+    fc.proj.forEach((p,k)=>{
+      if(k%2===0) fcline += `<circle cx="${x(daily.length+k)}" cy="${y(p.value)}" r="2.6" fill="${C.gold}"/>`;
+    });
+  }
+  let labels="";
+  const step = Math.ceil(n/9);
+  all.forEach((d,i)=>{
+    if(i%step!==0) return;
+    const dd=d2(d.day);
+    labels += `<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="10" fill="${d.future?'#b08a2e':'#98a6b8'}" font-family="inherit">${dd.getUTCDate()}/${dd.getUTCMonth()+1}</text>`;
+  });
+  const divider = fc? `<line x1="${x(daily.length-1)+bw/2}" x2="${x(daily.length-1)+bw/2}" y1="${padT}" y2="${H-padB}" stroke="#c8a24a" stroke-dasharray="3 5" opacity=".6"/>
+      <text x="${x(daily.length-1)+bw/2-6}" y="${padT+12}" text-anchor="end" font-size="10" fill="#b08a2e" font-family="inherit">توقع ←</text>` : "";
+  return `<div style="overflow-x:auto">` + svg(W,H,g+bars+band+fcline+divider+labels).replace('width="100%"','style="min-width:680px;width:100%"') + `</div>`;
+}
+
+/* ================= render ================= */
+function render(R){
+  R = R || compute();
+  R.fc = addForecast(R.daily);
+
+  document.getElementById("k-sales").innerHTML = money(R.revenue);
+  document.getElementById("k-invcount").textContent = nf0.format(R.invs.length) + " فاتورة";
+  document.getElementById("k-days").textContent = "على " + nf0.format(R.days) + " يوم بيع · متوسط الفاتورة " + money2(R.avg);
+  document.getElementById("k-profit").innerHTML = money2(R.profit);
+  document.getElementById("k-margin").textContent = "هامش " + pct(R.margin);
+  document.getElementById("k-profitbar").style.width = Math.max(2, Math.min(100, R.margin*100)) + "%";
+  document.getElementById("k-stock").innerHTML = money(R.stockCost) + " <small>تكلفة</small>";
+  document.getElementById("k-stockretail").textContent = "بيعي " + money(R.stockRetail);
+  document.getElementById("k-stockitems").textContent = nf0.format(R.activeCount) + " صنف";
+  document.getElementById("k-book").innerHTML = nf0.format(R.bookOpen) + " <small>حجز قائم</small>";
+  document.getElementById("k-deposit").textContent = "عربون الحجوزات " + money(R.bookDeposit);
+  document.getElementById("k-booknote").textContent = nf0.format(R.bookCancelled) + " ملغي";
+
+  /* donut by category */
+  const topC = R.cats.slice(0,6).map((c,i)=>({...c,color:PALETTE[i%PALETTE.length]}));
+  const restV = R.cats.slice(6).reduce((a,c)=>a+c.value,0);
+  if(restV>0) topC.push({label:"بقية الأقسام", value:restV, color:"#c3ccd8"});
+  const totalCat = R.cats.reduce((a,c)=>a+c.value,0);
+  document.getElementById("donut-cat").innerHTML = totalCat>0
+    ? donut(topC, "إجمالي المبيعات", money(R.revenue), R.revenue)
+    : `<div class="empty">مفيش مبيعات في الفترة دي.</div>`;
+  document.getElementById("gauge").innerHTML = gauge(R.margin) +
+    `<div class="legend" style="justify-content:center">
+       <span><i style="background:${C.teal}"></i>تكلفة البضاعة ${money2(R.cogs)}</span>
+       <span><i style="background:${C.navy}"></i>ربح ${money2(R.profit)}</span>
+     </div>`;
+
+  /* forecast banner */
+  const thin = R.invs.length < 30 || R.days < 20;
+  document.getElementById("forecast-banner").innerHTML = R.fc ? `
+    <div class="note ${thin?'':'info'}">
+      <b>${thin?"توقع مبدئي:":"التوقع:"}</b>
+      <span>${thin
+        ? `التوقع مبني على <b>${nf0.format(R.invs.length)} فاتورة</b> بس على <b>${nf0.format(R.days)} يوم بيع</b>. ده مش رقم تتخذه عليه قرار — هو اتجاه بسيط بيتحسن كل ما الفواتير تزيد.`
+        : `التوقع مبني على ${nf0.format(R.invs.length)} فاتورة، ومعامل التفسير ${nf2.format(R.fc.r2)}.`}
+        متوسط التوقع لليوم: <b>${money(R.fc.proj.reduce((a,p)=>a+p.value,0)/14)}</b> · إجمالي الـ14 يوم القادمة: <b>${money(R.fc.total)}</b>
+      </span>
+    </div>` : `<div class="note"><b>مفيش توقع:</b><span>البيانات أقل من ٣ أيام بيع، مش كفاية لأي حساب.</span></div>`;
+  document.getElementById("daily").innerHTML = dailyChart(R.daily, R.fc);
+
+  /* top items */
+  const maxV = Math.max(1, ...R.topItems.map(t=>t.value));
+  document.getElementById("topitems").innerHTML = R.topItems.length ? R.topItems.map((t,i)=>`
+    <div style="margin:9px 0">
+      <div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:4px">
+        <span style="color:#33475e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span>
+        <span style="font-weight:700;color:#0e2a47;white-space:nowrap">${money(t.value)} <span style="font-weight:500;color:#8aa0b8">×${nf1.format(t.qty)}</span></span>
+      </div>
+      <div style="height:8px;background:#eef1f6;border-radius:6px;overflow:hidden">
+        <i style="display:block;height:100%;width:${Math.max(3,(t.value/maxV)*100)}%;background:${PALETTE[i%PALETTE.length]};border-radius:6px"></i>
+      </div>
+    </div>`).join("") : `<div class="empty">مفيش أصناف مبيعة في الفترة دي.</div>`;
+
+  /* months */
+  const maxM = Math.max(1, ...R.months.map(m=>m.total));
+  document.getElementById("months").innerHTML = R.months.length ? `
+    <div style="display:flex;gap:22px;align-items:flex-end;justify-content:space-around;height:190px;padding:10px 4px 0">
+      ${R.months.map((m,i)=>{
+        const [y,mm]=m.key.split("-");
+        return `<div style="flex:1;text-align:center">
+          <div style="font-size:12.5px;font-weight:700;color:#0e2a47;margin-bottom:5px">${money(m.total)}</div>
+          <div style="height:${Math.max(6,(m.total/maxM)*120)}px;background:linear-gradient(180deg,${PALETTE[i%PALETTE.length]},${PALETTE[i%PALETTE.length]}bb);border-radius:8px 8px 0 0;margin:0 auto;width:64%"></div>
+          <div style="font-size:12px;color:#41546a;margin-top:7px">${AR_MONTH[Number(mm)-1]} ${y}</div>
+          <div style="font-size:11px;color:#98a6b8">${nf0.format(m.count)} فاتورة</div>
+        </div>`;}).join("")}
+    </div>
+    <div class="note" style="margin-top:8px"><b>خد بالك:</b><span>${R.months.length<2?"شهر واحد بس فيه بيانات، فمفيش مقارنة حقيقية لسه.":"المقارنة بين الشهور مش متساوية — أول شهر في البيانات ممكن يكون ناقص أيام."}</span></div>`
+    : `<div class="empty">مفيش بيانات.</div>`;
+
+  /* low stock */
+  const enriched = R.low.some(i=> i.sold_qty!=null || i.ever_stocked!=null);
+  const lowSold = enriched ? R.low.filter(i=> (i.sold_qty!=null ? Number(i.sold_qty)>0 : i.ever_stocked===true)) : R.low;
+  const lowNever = enriched ? R.low.length - lowSold.length : 0;
+  const lowRows = lowSold.slice(0,8);
+  const lowEl = document.getElementById("lowstock");
+  if(!R.low.length){
+    lowEl.innerHTML = `<div class="empty">مفيش صنف رصيده تحت الحد.</div>`;
+  } else if(enriched && lowSold.length===0){
+    lowEl.innerHTML = `<div style="font-size:12.5px;color:#41546a;line-height:2">
+        <div>• مفيش صنف خلص بعد ما اتباع في الفترة اللي في التقارير.</div>
+        <div>• ${nf0.format(lowNever)} صنف رصيده صفر ولسه ماوصلش للمخزن أصلًا (مالوش مشتريات ولا مبيعات) — دي أصناف متسجلة ومستنية توصلك، مش أصناف خلصت منك.</div>
+      </div>`;
+  } else {
+    lowEl.innerHTML = `
+      <div style="font-size:12px;color:#6b7a8d;margin-bottom:6px">${nf0.format(lowSold.length)} صنف خلص أو قرب يخلص · الأكثر نقصًا أولًا</div>
+      <table><thead><tr><th>الصنف</th><th>الكود</th><th>المتبقي</th></tr></thead><tbody>
+      ${lowRows.map(i=>`<tr><td>${esc(i.name)}</td><td style="color:#8aa0b8">${esc(i.code)}</td>
+        <td class="num" style="color:${Number(i.qty)<=0?'#d1495b':'#9a6b12'}">${nf1.format(Number(i.qty||0))}</td></tr>`).join("")}
+      </tbody></table>
+      ${lowSold.length>lowRows.length?`<div style="font-size:11.5px;color:#8aa0b8;margin-top:6px">و${nf0.format(lowSold.length-lowRows.length)} صنف تاني في نفس الحالة</div>`:""}
+      ${lowNever?`<div style="font-size:11.5px;color:#8aa0b8;margin-top:4px">و${nf0.format(lowNever)} صنف رصيده صفر ولسه ماوصلش للمخزن أصلًا (مالوش مبيعات)</div>`:""}`;
+  }
+
+  /* notes */
+  const notes = [];
+  notes.push(`الربح محسوب من تكلفة الصنف المسجّلة وقت الفاتورة، مش من تكلفة النهاردة.`);
+  if(R.invs.length < 30) notes.push(`عدد الفواتير ${nf0.format(R.invs.length)} — أي نسبة أو توقع عليها هش.`);
+  if(R.purchTotal) notes.push(`المشتريات المسجّلة ${money(R.purchTotal)} — مش جزء من الربح، بتتحسب على المخزون.`);
+  const unc = R.cats.find(c=>/غير مصن/.test(c.label));
+  if(unc && R.revenue>0 && unc.value/R.revenue > 0.2)
+    notes.push(`${pct(unc.value/R.revenue)} من المبيعات أصنافها من غير قسم مسجّل — أول ما القسم يتحدد في الأصناف هتظهر في دايرة الأقسام.`);
+  notes.push(`البيانات من قاعدة البرنامج لحظة الفتح، فلو كاشير سجّل فاتورة دلوقتي لازم تعمل تحديث للصفحة.`);
+  document.getElementById("notes").innerHTML = notes.map(n=>`<div style="font-size:12.5px;color:#41546a;padding:7px 0;border-bottom:1px solid #f1f4f8">• ${n}</div>`).join("");
+}
+
+function addForecast(daily){
+  if(!daily || daily.length<3) return null;
+  const n=daily.length, ys=daily.map(d=>d.value);
+  const xs=ys.map((_,i)=>i);
+  const mx=(n-1)/2, my=ys.reduce((a,b)=>a+b,0)/n;
+  let sxx=0,sxy=0,syy=0;
+  for(let i=0;i<n;i++){ sxx+=(xs[i]-mx)**2; sxy+=(xs[i]-mx)*(ys[i]-my); syy+=(ys[i]-my)**2; }
+  const b=sxx?sxy/sxx:0, a=my-b*mx;
+  const r2=(sxx&&syy)?(sxy*sxy)/(sxx*syy):0;
+  const resid=ys.map((y,i)=>y-(a+b*xs[i]));
+  const se=Math.sqrt(resid.reduce((s,r)=>s+r*r,0)/Math.max(1,n-2));
+  const last=daily[n-1].day, proj=[];
+  for(let k=1;k<=14;k++){
+    const dt=new Date(d2(last).getTime()+k*DAY);
+    proj.push({day:iso(dt), value:Math.max(0,a+b*(n-1+k))});
+  }
+  return {a,b,r2,se,proj,total:proj.reduce((s,p)=>s+p.value,0)};
+}
+
+/* range chips */
+document.getElementById("reload").addEventListener("click", async ()=>{ if(!S.busy) await refresh(); });
+document.getElementById("print").addEventListener("click", ()=>window.print());
+document.querySelectorAll(".chip[data-range]").forEach(b=>b.addEventListener("click",async ()=>{
+  if(S.busy) return;
+  document.querySelectorAll(".chip[data-range]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  S.range = b.dataset.range;
+  await refresh();
+}));
+
+/* ================= transport: pos_t dispatcher ================= */
+let SOURCE = "rpc";
+async function rpc(kind, extra){
+  const body = Object.assign({kind}, extra||{});
+  if(SESSION && kind!=="login" && kind!=="setup") body.k = SESSION;
+  const payload = JSON.stringify(body);
+  const r = await fetch(CFG.url + "/rest/v1/rpc/pos_t", {
+    method:"POST",
+    headers:{ apikey:CFG.key, Authorization:"Bearer "+CFG.key, "Content-Type":"application/json" },
+    body: JSON.stringify({ p: payload })
+  });
+  const txt = await r.text();
+  if(!r.ok) throw new Error("pos_t " + r.status + " " + txt.slice(0,160));
+  let j; try{ j = JSON.parse(txt); }catch(e){ throw new Error("pos_t رد مش JSON"); }
+  if(j && j.error) throw new Error(String(j.error));
+  return j;
+}
+
+function rangeBounds(){
+  const today = new Date(); today.setUTCHours(0,0,0,0);
+  const to = iso(today);
+  if(S.range==="7")     return {from: iso(new Date(today.getTime()-6*DAY)),  to};
+  if(S.range==="30")    return {from: iso(new Date(today.getTime()-29*DAY)), to};
+  if(S.range==="month") return {from: to.slice(0,7)+"-01", to};
+  return {};
+}
+
+function fromRpc(j){
+  const t = j.totals || {};
+  const daily = (j.daily||[]).map(d=>({day:d.day, value:Number(d.sales||0)}));
+  const cats = (j.categories||[]).map(c=>({label:c.category||"غير مصنّف", value:Number(c.sales||0)}))
+                                 .sort((a,b)=>b.value-a.value);
+  const topItems = (j.top_items||[]).map(i=>({code:i.code, name:i.name, qty:Number(i.qty||0), value:Number(i.sales||0)})).slice(0,8);
+  const months = (j.months||[]).map(m=>({key:m.month, total:Number(m.sales||0), count:Number(m.invoices||0)}))
+                               .sort((a,b)=>a.key<b.key?-1:1);
+  const sales = Number(t.sales||0), cogs = Number(t.cogs||0), profit = Number(t.profit!=null?t.profit:sales-cogs);
+  return {
+    invs:{length:Number(t.invoices||0)}, revenue:sales, cogs, profit,
+    margin: sales>0 ? profit/sales : 0,
+    days: daily.filter(d=>d.value>0).length,
+    avg: t.avg_invoice!=null ? Number(t.avg_invoice) : (t.invoices? sales/t.invoices : 0),
+    cats, topItems, daily, months,
+    stockCost:Number(t.stock_cost||0), stockRetail:Number(t.stock_retail||0),
+    activeCount:Number(t.items_active||0),
+    low:(j.low_stock||[]),
+    bookOpen:Number((j.bookings||{}).open||0),
+    bookDeposit:Number((j.bookings||{}).deposit||0),
+    bookCancelled:Number((j.bookings||{}).cancelled||0),
+    purchTotal:Number((j.purchases||{}).net||0),
+    _src:"rpc"
+  };
+}
+
+let SESSION = "";
+try{ SESSION = localStorage.getItem("mh-cash-key") || ""; }catch(e){}
+const FORCE_ROWS = new URLSearchParams(location.search).get("src")==="rows";
+
+function showGate(msg){
+  document.getElementById("gerr").textContent = msg || "";
+  const g = document.getElementById("gate");
+  g.style.display = "flex";
+  document.getElementById("loadmsg").style.display = "none";
+  document.getElementById("dash").style.display = "none";
+  setTimeout(()=>document.getElementById("gu").focus(), 60);
+}
+function hideGate(){ document.getElementById("gate").style.display = "none"; }
+
+async function doLogin(){
+  const u = document.getElementById("gu").value.trim();
+  const upin = document.getElementById("gp").value.trim();
+  const btn = document.getElementById("gbtn");
+  if(!u || !upin){ document.getElementById("gerr").textContent = "اكتب الاسم والرقم السري"; return; }
+  btn.disabled = true; btn.textContent = "بيتحقق…";
+  try{
+    const j = await rpc("login", {u, upin});
+    const k = j.k || j.token || j.key || j.session || (j.data && (j.data.k || j.data.token));
+    if(!k) throw new Error("الدخول رجع من غير مفتاح جلسة");
+    SESSION = k;
+    try{ localStorage.setItem("mh-cash-key", k); }catch(e){}
+    hideGate();
+    await refresh();
+  }catch(e){
+    document.getElementById("gerr").textContent = /pin|auth/i.test(e.message)
+      ? "الاسم أو الرقم السري مش مظبوط"
+      : ("مشكلة في الدخول: " + e.message);
+  }finally{
+    btn.disabled = false; btn.textContent = "دخول";
+  }
+}
+document.getElementById("gbtn").addEventListener("click", doLogin);
+document.getElementById("gp").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+
+async function refresh(){
+  if(S.busy) return;
+  S.busy = true;
+  try{
+    const b = rangeBounds();
+    let R = null;
+    if(!SESSION && !FORCE_ROWS){
+      try{
+        const s0 = await rpc("setup_needed");
+        if(s0 && s0.needed){ showGate("لسه مفيش مستخدمين مسجلين — اعمل الإعداد الأول من برنامج الكاشير، وبعدها ادخل هنا بنفس الاسم والرقم السري."); return; }
+      }catch(e){ /* ignore and fall through to the normal login */ }
+      showGate(); return;
+    }
+    if(!FORCE_ROWS){
+      try{
+        const j = await rpc("reports", b);
+        if(!j || !j.totals) throw new Error("الرد مفيهوش totals");
+        if(b.from && j.range && j.range.filtered === false){
+          S.range = "all";
+          document.querySelectorAll(".chip[data-range]").forEach(x=>x.classList.toggle("on", x.dataset.range==="all"));
+          const n = document.getElementById("rangenote");
+          if(n) n.textContent = "فلتر التاريخ لسه مش مدعوم من القاعدة — الأرقام المعروضة لكل الفترة.";
+        } else {
+          const n = document.getElementById("rangenote");
+          if(n){
+            const r0 = j.range || {};
+            n.textContent = (b.from && r0.filtered)
+              ? "الفترة المعروضة: " + arDate(r0.from) + " ← " + arDate(r0.to)
+              : "";
+          }
+        }
+        const dsum = (j.daily||[]).reduce((a,d)=>a+Number(d.sales||0),0);
+        if(Math.abs(dsum - Number(j.totals.sales||0)) > 0.5){
+          console.warn("مجموع الأيام لا يساوي الإجمالي:", dsum, j.totals.sales);
+        }
+        R = fromRpc(j); SOURCE = "rpc";
+      }catch(e){
+        if(/auth/i.test(e.message)){
+          if(SESSION){ SESSION = ""; try{ localStorage.removeItem("mh-cash-key"); }catch(_){} showGate("الجلسة انتهت، ادخل تاني"); return; }
+          showGate(); return;
+        }
+        console.warn("pos_t/reports:", e.message);
+        await loadRows();
+        R = compute(); SOURCE = "rows";
+      }
+    }else{
+      await loadRows();
+      R = compute(); SOURCE = "rows";
+    }
+    hideGate();
+    document.getElementById("loadmsg").style.display = "none";
+    document.getElementById("dash").style.display = "block";
+    document.getElementById("asof").textContent =
+      "اتحدّثت " + new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+    render(R);
+  } finally { S.busy = false; }
+}
+
+refresh().catch(e=>{
+  document.getElementById("loadmsg").innerHTML =
+    "تعذّر تحميل البيانات: " + esc(e.message) + "<br><span style='font-size:12px'>جرّب تحديث الصفحة.</span>";
+  console.error(e);
+});
+</script>
+</body>
+</html>
