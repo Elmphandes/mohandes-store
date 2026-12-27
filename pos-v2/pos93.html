@@ -2045,7 +2045,7 @@ function initNo(){
     var mx=0,a=d.invoices||[];
     for(var i=0;i<a.length;i++){var n=Number(a[i].no);if(isFinite(n)&&n>mx)mx=n}
     if(mx)bumpNextNo(mx+1);
-    reserveBlock(Math.max(mx+1,nextNo()));
+    reserveBlock(mx+1);
   }).catch(function(){});
 }
 /* ===== حجز بلوك أرقام: الأرقام بتتأخد من هنا سواء النت شغال أو واقف ===== */
@@ -2053,8 +2053,8 @@ var BLOCKN=200;
 function getBlock(){try{return JSON.parse(localStorage.getItem("mh-cash-block")||"null")}catch(e){return null}}
 function setBlock(b){try{localStorage.setItem("mh-cash-block",JSON.stringify(b))}catch(e){}}
 function reserveBlock(fromNo){
-  var cur=nextNo(),start=Math.max(Number(fromNo)||0,cur||0);
-  if(!(start>0))start=1;
+  var cur=nextNo(),start=Number(fromNo)||0;
+  if(!(start>0))start=cur||1;
   var b={next:start,end:start+BLOCKN-1,at:Date.now()};
   setBlock(b);setNextNo(start);
   return b;
@@ -2099,7 +2099,12 @@ function flushQ(){
     if(d&&d.ok){
       qSet(qGet().filter(function(x){return x.cid!==it.cid}));
       if(d.no)bumpNextNo(Number(d.no)+1);
+      if(Number(d.no)&&Number(d.no)!==Number(it.no)){
+        var _b3=getBlock()||{};_b3.next=Number(d.no)+1;_b3.end=_b3.next+BLOCKN-1;setBlock(_b3);setNextNo(_b3.next);
+        try{var _n1=offNotes();_n1.push({t:Date.now(),msg:"فاتورة كانت مرقّمة "+it.no+" على الجهاز واتسجلت على السيرفر برقم "+d.no});offNotesSet(_n1)}catch(e){}
+      }else{skipNo(Number(d.no)||0)}
       if(d.stock)applyStock(d.stock);
+      offBar();
       refreshDashSoon();
       if(qGet().length)setTimeout(flushQ,80);
     } else if(d&&d.error==='dup'){
@@ -2186,7 +2191,10 @@ function commitSale(printIt){
         if(_pl&&_pl.length>1){inv2.pay="مقسّم";inv2.paysLines=_pl.slice(0)}
         if(d&&Number(d.credit)>0){inv2.paysLines=(inv2.paysLines||[]).concat([{method:"آجل",amount:Number(d.credit)}])}
         if(d.no)bumpNextNo(Number(d.no)+1);
-        skipNo(Number(d.no)||0);
+        if(Number(d.no)&&Number(d.no)!==Number(inv.no)){
+          /* السيرفر رقّم الفاتورة برقم غير المحجوز — بنعيد ضبط البلوك على رقمه */
+          var _b2=getBlock()||{};_b2.next=Number(d.no)+1;_b2.end=_b2.next+BLOCKN-1;setBlock(_b2);setNextNo(_b2.next);
+        }else{skipNo(Number(d.no)||0)}
         if(d.stock){applyStock(d.stock)}
         else{
           var st={};
