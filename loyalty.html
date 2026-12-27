@@ -264,6 +264,7 @@
           });
           return;
         }
+        done();
         fallbackDownload(blob,fname,cv);
       },"image/png",0.92);
     }catch(e){ done(); say("err","مش قادر أجهّز الصورة — جرّب تاني."); }
@@ -293,7 +294,9 @@
   $("again").addEventListener("click",function(){
     $("cardView").style.display="none";
     $("formCard").style.display="block";
-    $("nm").value="";$("ph").value="";say("","");$("nm").focus();
+    $("nm").value="";$("ph").value="";say("","");
+    var hh=$("saveHint");if(hh){hh.style.display="none";hh.innerHTML=""}
+    $("nm").focus();
   });
 })();
 </script>
