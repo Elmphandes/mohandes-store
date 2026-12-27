@@ -2262,6 +2262,39 @@ function applyStock(map){
   if(ch){try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}renderItems()}
 }
 function isMgr(){var u=S.user||{};return u.name==="المدير"||u.role==="مدير"}
+function ordNum(v){var n=Number(String(v==null?"":v).replace(/[^0-9.]/g,""));return isFinite(n)?n:0}
+function ordLines(r){
+  var out=[],L=r.lines;
+  if(L&&L.length){
+    for(var i=0;i<L.length;i++){var x=L[i]||{};
+      var q=ordNum(x.q!==undefined?x.q:x.qty), pr=ordNum(x.s!==undefined?x.s:x.price), tt=ordNum(x.t!==undefined?x.t:x.amount);
+      out.push({code:String(x.c!==undefined?x.c:(x.code||"")),name:String(x.n!==undefined?x.n:(x.name||"")),qty:q||0,price:pr||0,amount:tt||Math.round((q||0)*(pr||0)*100)/100});
+    }
+    return out;
+  }
+  var txt=String(r["Ø§ÙØ£ØµÙØ§Ù"]||"");
+  var parts=txt.split(/[;|]/);
+  for(var j=0;j<parts.length;j++){
+    var p=parts[j].trim(); if(!p)continue;
+    var amt=0,mA=p.match(/=[0-9.]+/);
+    if(mA){amt=ordNum(mA[0]);p=(p.slice(0,mA.index)+p.slice(mA.index+mA[0].length)).trim()}
+    var mt=p.match(/^(.*?)[Ãx](.*)$/);
+    if(mt)out.push({code:"",name:(mt[1]||"").trim(),qty:ordNum(mt[2])||1,price:0,amount:amt});
+    else out.push({code:"",name:p,qty:1,price:0,amount:amt});
+  }
+  return out;
+}
+function ordShortages(lines){
+  var out=[];
+  for(var i=0;i<lines.length;i++){
+    var l=lines[i],it=ordFind(l.code,l.name);
+    if(!it){out.push({kind:"missing",name:(l.name||l.code||"â"),qty:l.qty,left:null});continue}
+    var have=Number(it.q)||0;
+    if((Number(l.qty)||0)>have)out.push({kind:"short",name:it.n,code:it.c,qty:Number(l.qty)||0,left:have});
+  }
+  return out;
+}
+var ORDLINES={};
 function loadOrders(){
   var b=$("ordBody"); if(!b)return;
   b.innerHTML='<div class="card"><div class="empty">â¦</div></div>';
