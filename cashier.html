@@ -1910,7 +1910,6 @@ function renderItems(){
   if(f==="top"&&!TOP.length)f="all";
   for(var i=0;i<S.items.length;i++){
     var it=S.items[i];
-    if(!q&&VMAP[String(it.c)])continue;
     if(f==="top"){ if(TOPI[String(it.c)]==null)continue; if(q&&!match(it,q))continue; list.push(it); continue; }
     if(f!=="all"&&(it.g||"أخرى")!==f)continue;
     if(!match(it,q))continue;
@@ -2010,8 +2009,10 @@ var VARS=[],VMAP={},VPAR={},VLOADED=false;
 function loadVars(cb){
   capi({kind:"vlist"}).then(function(d){
     if(d&&d.ok){
-      VARS=d.rows||[];VMAP={};VPAR={};
-      for(var i=0;i<VARS.length;i++){var r=VARS[i];VMAP[String(r.c)]=String(r.p);if(!VPAR[String(r.p)])VPAR[String(r.p)]=[];VPAR[String(r.p)].push(r)}
+      var _rs=[],_raw=d.rows||[];
+      for(var i=0;i<_raw.length;i++){var r=_raw[i];if(!r||!r.c||!r.p)continue;if(r.at===undefined&&r.val===undefined)continue;if(String(r.c)===String(r.p))continue;_rs.push(r)}
+      VARS=_rs;VMAP={};VPAR={};
+      for(var j2=0;j2<VARS.length;j2++){var rr=VARS[j2];VMAP[String(rr.c)]=String(rr.p);if(!VPAR[String(rr.p)])VPAR[String(rr.p)]=[];VPAR[String(rr.p)].push(rr)}
     }
     VLOADED=true;if(cb)cb();
   }).catch(function(){VLOADED=true;if(cb)cb()});
