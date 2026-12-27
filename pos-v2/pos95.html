@@ -2233,7 +2233,11 @@ function commitSale(printIt){
         if(d&&d.cbalAfter!=null){inv2.cbalAfter=Number(d.cbalAfter)||0}
         if(PEND_CB&&PEND_CB.amt>0){
           var _cbu=PEND_CB;PEND_CB=null;
-          capi({kind:"cbalsave",ty:"استخدام",phone:_cbu.phone,name:_cbu.name,amt:_cbu.amt,note:"فاتورة رقم "+inv2.no,ref:String(inv2.no),user:(S.user&&S.user.name)||""}).then(function(){CBAL_CUR=0}).catch(function(){});
+          capi({kind:"cbalsave",ty:"استخدام",phone:_cbu.phone,name:_cbu.name,amt:_cbu.amt,note:"فاتورة رقم "+inv2.no,ref:String(inv2.no),user:(S.user&&S.user.name)||""}).then(function(rr){
+            if(rr&&rr.ok){CBAL_CUR=0;return}
+            try{var _n3=offNotes();_n3.push({t:Date.now(),msg:"فاتورة "+inv2.no+": السيرفر رفض خصم الرصيد ("+((rr&&rr.error)||"?")+") — راجع رصيد العميل "+(_cbu.phone||"")});offNotesSet(_n3);offBar()}catch(e){}
+            note("تنبيه: خصم الرصيد ما اتسجلش على السيرفر — الفاتورة اتحفظت بالخصم، راجع الرصيد");
+          }).catch(function(){});
         }
         window.__payBusy=0;
         finishSale(inv2,printIt);
@@ -2440,7 +2444,7 @@ var GRD={"الأول الابتدائي":["r","١"],"الثاني الابتدا
 "الأول الثانوي":["h","١"],"الثاني الثانوي":["h","٢"],"الثالث الثانوي":["h","٣"]};
 var SHP={r:'<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/>',c:'<circle cx="12" cy="12" r="8.6"/>',h:'<path d="M12 2.9l7.5 4.3v9.6L12 21.1 4.5 16.8V7.2z"/>'};
 function cbBadge(it){
-  try{if(!it||!it.cashback_ok)return '';return '<span style="position:absolute;top:6px;inset-inline-start:6px;background:#f6ba28;color:#3a2600;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:900">كاش باك</span>'}catch(e){return ''}
+  try{if(!it||!(it.cb||it.cashback_ok))return '';return '<span style="position:absolute;top:6px;inset-inline-start:6px;background:#f6ba28;color:#3a2600;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:900">كاش باك</span>'}catch(e){return ''}
 }
 function th_(it){
   var u=IMG[String(it.c)], mm=String(it.n||"").match(/[\u0621-\u064AA-Za-z]/), L=mm?mm[0]:"?";
@@ -7948,6 +7952,7 @@ function itOpen(c){
    +'<div class="prow"><div><label>السلسلة</label><input id="itSer" type="text" value="'+esc(it.ser||"")+'"></div><div><label>الناشر</label><input id="itPub" type="text" value="'+esc(it.pub||"")+'"></div></div>'
    +'<div class="prow"><div><label>الترم</label><input id="itTrm" type="text" value="'+esc(it.trm||"")+'" placeholder="أول / تاني"></div><div><label>سنة الطبعة</label><input id="itEd" type="text" value="'+esc(it.ed||"")+'" placeholder="2026"></div></div>' 
    +'<div class="prow"><div><label>ISBN</label><input id="itIsbn" type="text" dir="ltr" value="'+esc(it.isbn||"")+'" placeholder="9789770000000"></div><div style="flex:0 0 auto"><button class="btn gh sm" id="itIsbnGo" style="margin-top:0">جيب بيانات الكتاب</button></div></div>'
+   +'<div class="prow"><div><label>كاش باك</label><label style="display:flex;gap:8px;align-items:center;font-weight:800;margin-top:6px"><input id="itCb" type="checkbox" style="width:auto;margin:0"'+(it.cb?' checked':'')+'> يُحسب عليه كاش باك 5%</label></div><div></div></div>'
    +'<p class="err" id="itErr" hidden></p>'
    +'<button class="btn nv" id="itSave">حفظ التعديل</button>';
   $("itBody").innerHTML=h;$("itMdl").hidden=false;
@@ -7957,14 +7962,15 @@ function itOpen(c){
   $("itSave").addEventListener("click",function(){
     var btn=this,e2=$("itErr");
     var p={c:it.c,n:$("itN").value.trim(),g:$("itG").value.trim(),b:parseFloat($("itB").value||0),s:parseFloat($("itS").value||0),
-      ser:$("itSer").value.trim(),pub:$("itPub").value.trim(),trm:$("itTrm").value.trim(),ed:$("itEd").value.trim(),isbn:$("itIsbn").value.trim()};
+      ser:$("itSer").value.trim(),pub:$("itPub").value.trim(),trm:$("itTrm").value.trim(),ed:$("itEd").value.trim(),isbn:$("itIsbn").value.trim(),
+      cb:!!($("itCb")&&$("itCb").checked)};
     if(!p.n){e2.hidden=false;e2.textContent="اكتب اسم الصنف";return}
     if(!isFinite(p.b)||p.b<0||!isFinite(p.s)||p.s<0){e2.hidden=false;e2.textContent="الأسعار لازم أرقام أكبر من صفر";return}
     e2.hidden=true;btn.disabled=true;btn.textContent="بيحفظ…";
-    api({kind:"itemedit",c:it.c,n:p.n,g:p.g,b:p.b,s:p.s,ser:p.ser,pub:p.pub,trm:p.trm,ed:p.ed,isbn:p.isbn}).then(function(d){
+    api({kind:"itemedit",c:it.c,n:p.n,g:p.g,b:p.b,s:p.s,ser:p.ser,pub:p.pub,trm:p.trm,ed:p.ed,isbn:p.isbn,cb:p.cb}).then(function(d){
       btn.disabled=false;btn.textContent="حفظ التعديل";
       if(!d||!d.ok){e2.hidden=false;e2.textContent="مش قادر أحفظ — جرّب تاني";return}
-      it.n=p.n;it.g=p.g;it.b=p.b;it.s=p.s;it.ser=p.ser;it.pub=p.pub;it.trm=p.trm;it.ed=p.ed;it.isbn=p.isbn;
+      it.n=p.n;it.g=p.g;it.b=p.b;it.s=p.s;it.ser=p.ser;it.pub=p.pub;it.trm=p.trm;it.ed=p.ed;it.isbn=p.isbn;it.cb=p.cb;
       try{localStorage.setItem("mh-cash-items",JSON.stringify(S.items))}catch(e){}
       $("itMdl").hidden=true;note("اتحفظ تعديل «"+p.n+"»");
       renderItems();if($("stockBody"))loadStock();
@@ -9195,5 +9201,45 @@ body.lay-grid #cartFoot .sumrow.big{display:flex!important;align-items:center;ju
   #cartFoot #save{min-height:58px;font-size:15.5px;padding:0 18px;flex:1 1 auto}
 }
 </style>
+<style>
+/* ===== ترتيب الشاشة: مفيش شريط اختصارات، أزرار الفاتورة في «المزيد»، الإجمالي والدفع تحت العمود ===== */
+#kbar{display:none!important}
+#actbar{display:flex!important;gap:8px!important;grid-template-columns:none!important;position:relative}
+#actbar>button{flex:1 1 auto;min-width:0}
+#actbar #actMoreBtn{flex:0 0 auto;min-width:110px;background:#eef4ff;color:#1d4ed8;border-color:#c9d9f7}
+#actMore button{background:#f7f9fc;border:1px solid #e2e9f7;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;font-weight:800;color:#0f2f57;cursor:pointer;text-align:right}
+#actMore button:hover{background:#eef4ff}
+#v-cart{display:flex;flex-direction:column}
+#v-cart #holdTabs{display:none!important}
+body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
+#cartFoot{margin-top:auto}
+</style>
+<script>
+(function(){
+  function slim(){
+    var ab=document.getElementById("actbar");
+    if(!ab||ab.getAttribute("data-slim")==="1")return;
+    ab.setAttribute("data-slim","1");
+    var btns=[].slice.call(ab.querySelectorAll("button[data-act]"));
+    var keep=["new","post"];
+    var menu=document.createElement("div");
+    menu.id="actMore";
+    menu.style.cssText="display:none;position:absolute;bottom:calc(100% + 6px);inset-inline-start:0;background:#fff;border:1px solid #dfe6f6;border-radius:14px;box-shadow:0 10px 24px rgba(11,31,77,.18);padding:8px;z-index:70;min-width:210px;flex-direction:column;gap:6px";
+    for(var i=0;i<btns.length;i++){
+      var b=btns[i];
+      if(keep.indexOf(b.getAttribute("data-act"))>=0)continue;
+      b.style.width="100%";b.style.margin="0";
+      menu.appendChild(b);
+    }
+    var more=document.createElement("button");
+    more.type="button";more.id="actMoreBtn";more.textContent="المزيد ⋯";
+    ab.appendChild(menu);ab.appendChild(more);
+    more.addEventListener("click",function(e){e.stopPropagation();menu.style.display=(menu.style.display==="flex"?"none":"flex")});
+    document.addEventListener("click",function(e){if(menu.style.display==="flex"&&!menu.contains(e.target))menu.style.display="none"});
+  }
+  function go(){slim();setTimeout(slim,600);setTimeout(slim,1800)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script>
 </body>
 </html>
