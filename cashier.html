@@ -2100,46 +2100,20 @@ function tierPct(n){if(!(n>0))return 0;if(n===1)return 8;if(n===2)return 10;if(n
 function lineNotes(){var a=[];for(var i=0;i<S.cart.length;i++){var L=S.cart[i];if(L.note)a.push(L.n+": "+L.note)}return a.join(" — ")}
 try{window.__rcptHTML=function(v,l){return rcptHTML(v,l)}}catch(e0){}
 /* ===== شاشة عرض للعميل ===== */
-var CDWIN=null;
-function cdOpen(){
-  try{CDWIN=window.open('','mh_cd','width=1000,height=760,menubar=no,toolbar=no');}catch(e){CDWIN=null}
-  if(!CDWIN){alert('المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للبرنامج وجرّب تاني.');return}
-  var H='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>شاشة العميل</title><style>'
-   +'*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4f7ff;color:#0b1f4d}'
-   +'.hd{background:#0b1f4d;color:#fff;padding:16px 22px;font-size:26px;font-weight:800;display:flex;justify-content:space-between;align-items:center}'
-   +'.hd b{color:#f6ba28}'
-   +'table{width:100%;border-collapse:collapse;font-size:22px}'
-   +'th,td{padding:10px 16px;text-align:right;border-bottom:1px solid #dfe6f5}'
-   +'th{background:#e8eefc;font-size:18px;color:#41527a}'
-   +'.tot{margin:18px 22px;background:#0b1f4d;color:#fff;border-radius:14px;padding:18px 22px;font-size:34px;font-weight:800;display:flex;justify-content:space-between}'
-   +'.tot b{color:#f6ba28}'
-   +'.ft{text-align:center;color:#5b6b86;font-size:18px;margin-top:18px;font-weight:700}'
-   +'.em{text-align:center;color:#8b98b0;font-size:24px;padding:48px}'
-   +'</style></head><body><div class="hd"><div>مكتبة <b>المهندس</b></div><div id="cdN"></div></div><div id="cdBody"></div></body></html>';
-  try{CDWIN.document.open();CDWIN.document.write(H);CDWIN.document.close();}catch(e){}
-  cdRender();
-}
-function cdRender(){
-  if(!CDWIN||CDWIN.closed)return;
+function cdPush(){
   try{
-    var d=CDWIN.document,b=d.getElementById('cdBody');if(!b)return;
-    var nn=d.getElementById('cdN');
-    var T=calcTotals(),rows='',cnt=0;
-    for(var i=0;i<S.cart.length;i++){var L=S.cart[i];cnt+=lq(L);rows+='<tr><td>'+esc(L.n)+'</td><td>'+m(lq(L))+'</td><td>'+m(lnet(L))+' ج.م</td></tr>'}
-    if(nn)nn.textContent=cnt?('عدد القطع: '+m(cnt)):'';
-    if(!S.cart.length){b.innerHTML='<div class="em">أهلاً بيكم — الشاشة جاهزة</div>';return}
-    b.innerHTML='<table><thead><tr><th>الصنف</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>'+rows+'</tbody></table>'
-      +'<div class="tot"><span>الإجمالي</span><b>'+m(T.total)+' ج.م</b></div>'
-      +'<div class="ft">شكرًا لتعاملكم مع مكتبة المهندس</div>';
+    var lines=[],cnt=0,tot=0;
+    for(var i=0;i<S.cart.length;i++){var L=S.cart[i];cnt+=lq(L);lines.push({n:String(L.n||""),q:lq(L),t:lnet(L)})}
+    tot=calcTotals().total;
+    localStorage.setItem("mh-cd",JSON.stringify({t:Date.now(),lines:lines,cnt:cnt,total:tot}));
   }catch(e){}
 }
-(function(){
-  function bind(){
-    var b=document.getElementById('cdOpen');
-    if(b&&!b.__cd){b.__cd=1;b.addEventListener('click',function(){if(CDWIN&&!CDWIN.closed){try{CDWIN.focus()}catch(e){}cdRender();return}cdOpen()})}
-  }
-  if(document.readyState!=='loading')setTimeout(bind,900);else document.addEventListener('DOMContentLoaded',function(){setTimeout(bind,900)});
-})();
+function cdOpenWin(){
+  var u="cashier.html?screen=display&x="+Date.now();
+  var w=null;
+  try{w=window.open(u,"mh_cd","width=1000,height=760,menubar=no,toolbar=no")}catch(e){w=null}
+  if(!w)alert("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة وجرّب تاني، أو افتح اللينك: "+u);
+}
 function drawCart(){
   var h="",sub=0,n=0,newT=0,retT=0,ld=0;
   for(var i=0;i<S.cart.length;i++){
@@ -2215,7 +2189,7 @@ function drawCart(){
   }
   $("cnt").textContent=String(n);
   $("save").disabled=!S.cart.length;
-  try{cdRender()}catch(e){}
+  try{cdPush()}catch(e){}
   if(typeof openSync==="function")openSync();
 }
 
@@ -7435,5 +7409,33 @@ function cmpLoad(){
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+
+<script>
+(function(){
+  if(location.search.indexOf("screen=display")<0)return;
+  var st=document.createElement("style");
+  st.textContent="*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4f7ff;color:#0b1f4d}"
+   +".hd{background:#0b1f4d;color:#fff;padding:16px 22px;font-size:26px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.hd b{color:#f6ba28}"
+   +"table{width:100%;border-collapse:collapse;font-size:22px}th,td{padding:10px 16px;text-align:right;border-bottom:1px solid #dfe6f5}"
+   +"th{background:#e8eefc;font-size:18px;color:#41527a}.tot{margin:18px 22px;background:#0b1f4d;color:#fff;border-radius:14px;padding:18px 22px;font-size:34px;font-weight:800;display:flex;justify-content:space-between}"
+   +".tot b{color:#f6ba28}.ft{text-align:center;color:#5b6b86;font-size:18px;margin-top:18px;font-weight:700}.em{text-align:center;color:#8b98b0;font-size:24px;padding:48px}";
+  document.head.appendChild(st);
+  document.title="شاشة العميل — مكتبة المهندس";
+  document.body.innerHTML='<div id="cdWrap"></div>';
+  function m2(v){var n=Number(v)||0;return n.toLocaleString("en-US",{maximumFractionDigits:2})}
+  function paint(){
+    var d={};try{d=JSON.parse(localStorage.getItem("mh-cd")||"{}")}catch(e){}
+    var rows="",lines=d.lines||[];
+    for(var i=0;i<lines.length;i++){var L=lines[i];rows+="<tr><td>"+String(L.n).replace(/[<>&]/g,"")+"</td><td>"+m2(L.q)+"</td><td>"+m2(L.t)+" ج.م</td></tr>"}
+    var w=document.getElementById("cdWrap");
+    w.innerHTML='<div class="hd"><div>مكتبة <b>المهندس</b></div><div>'+(d.cnt?("عدد القطع: "+m2(d.cnt)):"")+'</div></div>'
+      +(lines.length?('<table><thead><tr><th>الصنف</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>'+rows+'</tbody></table>'
+        +'<div class="tot"><span>الإجمالي</span><b>'+m2(d.total)+' ج.م</b></div><div class="ft">شكرًا لتعاملكم مع مكتبة المهندس</div>')
+      :'<div class="em">أهلاً بيكم — الشاشة جاهزة</div>');
+  }
+  window.addEventListener("storage",function(e){if(!e.key||e.key==="mh-cd")paint()});
+  paint();setInterval(paint,1500);
+})();
+</script>
 </body>
 </html>
