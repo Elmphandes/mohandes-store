@@ -2297,58 +2297,58 @@ function ordShortages(lines){
 var ORDLINES={};
 function loadOrders(){
   var b=$("ordBody"); if(!b)return;
-  b.innerHTML='<div class="card"><div class="empty">â¦</div></div>';
+  b.innerHTML='<div class="card"><div class="empty">…</div></div>';
   api({kind:"wolist"}).then(function(d){
-    if(!d||!d.ok){b.innerHTML='<div class="card"><div class="empty">ÙØ´ ÙØ§Ø¯Ø± Ø£Ø¬ÙØ¨ Ø§ÙØ·ÙØ¨Ø§Øª.</div></div>';return}
+    if(!d||!d.ok){b.innerHTML='<div class="card"><div class="empty">مش قادر أجيب الطلبات.</div></div>';return}
     var rows=d.rows||[];
-    if(!rows.length){b.innerHTML='<div class="card"><div class="empty">ÙÙÙØ´ Ø·ÙØ¨Ø§Øª Ø¬Ø¯ÙØ¯Ø© ÙÙ Ø§ÙÙÙÙØ¹.</div></div>';return}
+    if(!rows.length){b.innerHTML='<div class="card"><div class="empty">مفيش طلبات جديدة من الموقع.</div></div>';return}
     ORDLINES={};
     var h="";
     for(var i=0;i<rows.length;i++){
       var r=rows[i];
-      var nm=String(r["Ø§ÙØ§Ø³Ù"]||"Ø¨Ø¯ÙÙ Ø§Ø³Ù");
-      if(/ØªØ¬Ø±Ø¨|ØªØ¬Ø§ÙÙ|TEST/i.test(nm+String(r["ÙÙØ§Ø­Ø¸Ø§Øª"]||"")))continue;
-      var no=String(r["Ø±ÙÙ"]||"");
-      var ph=String(r["Ø§ÙØ±ÙÙ"]||"");
-      var day=(String(r["Ø§ÙØªØ§Ø±ÙØ®"]||"")+" "+String(r["Ø§ÙÙÙØª"]||"")).trim();
+      var nm=String(r["الاسم"]||"بدون اسم");
+      if(/تجرب|تجاهل|TEST/i.test(nm+String(r["ملاحظات"]||"")))continue;
+      var no=String(r["رقم"]||"");
+      var ph=String(r["الرقم"]||"");
+      var day=(String(r["التاريخ"]||"")+" "+String(r["الوقت"]||"")).trim();
       var inv=r.invoice,invNo=null;
       if(inv!=null&&inv!==""){invNo=(typeof inv==="object")?(inv.no!=null?inv.no:null):inv}
       var done=(invNo!=null&&String(invNo)!=="");
       var lines=ordLines(r);
       ORDLINES[no]=lines;
-      var total=ordNum(r["Ø§ÙØ¥Ø¬ÙØ§ÙÙ"]);
+      var total=ordNum(r["الإجمالي"]);
       if(!total){for(var z=0;z<lines.length;z++)total+=Number(lines[z].amount)||0}
-      var pickup=/Ø§Ø³ØªÙØ§Ù/.test(String(r["Ø§ÙØ§Ø³ØªÙØ§Ù"]||""));
-      var rowsH='<table class="rt" style="margin-top:6px"><thead><tr><th>Ø§ÙØµÙÙ</th><th>Ø§ÙÙÙØ¯</th><th>ÙÙÙØ©</th><th>Ø§ÙØ³Ø¹Ø±</th></tr></thead><tbody>';
+      var pickup=/استلام/.test(String(r["الاستلام"]||""));
+      var rowsH='<table class="rt" style="margin-top:6px"><thead><tr><th>الصنف</th><th>الكود</th><th>كمية</th><th>السعر</th></tr></thead><tbody>';
       for(var j=0;j<lines.length;j++){
         var l=lines[j],it=ordFind(l.code,l.name),have=it?(Number(it.q)||0):null;
         var short=!it||((Number(l.qty)||0)>have);
-        rowsH+='<tr'+(short?' style="background:#fdf1f5"':'')+'><td style="font-size:12.5px">'+esc(it?it.n:(l.name||"â"))+(it?'':' <span class="sm" style="color:#c2265a">(ÙØ´ ÙÙ Ø§ÙØ£ØµÙØ§Ù)</span>')+'</td>'
+        rowsH+='<tr'+(short?' style="background:#fdf1f5"':'')+'><td style="font-size:12.5px">'+esc(it?it.n:(l.name||"—"))+(it?'':' <span class="sm" style="color:#c2265a">(مش في الأصناف)</span>')+'</td>'
           +'<td class="sm" dir="ltr" style="text-align:right">'+esc(l.code||(it?it.c:""))+'</td>'
-          +'<td style="font-weight:800'+(short?';color:#c2265a':'')+'">'+m(l.qty)+(it?('<div class="sm" style="color:'+(short?'#c2265a':'#5b6b86')+';font-weight:700">Ø§ÙÙØªØ§Ø­ '+m(have)+'</div>'):'')+'</td>'
+          +'<td style="font-weight:800'+(short?';color:#c2265a':'')+'">'+m(l.qty)+(it?('<div class="sm" style="color:'+(short?'#c2265a':'#5b6b86')+';font-weight:700">المتاح '+m(have)+'</div>'):'')+'</td>'
           +'<td>'+m(l.amount||l.price||0)+'</td></tr>';
       }
       rowsH+='</tbody></table>';
       var rowId=esc(r["_row"]||"");
       h+='<div class="card ordcard" data-ord-no="'+esc(no)+'" style="padding:10px 12px'+(done?';opacity:.65':'')+'">'
         +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'
-        +'<b style="font-size:14px">Ø·ÙØ¨ '+esc(no||"â")+' â '+esc(nm)+'</b>'
+        +'<b style="font-size:14px">طلب '+esc(no||"—")+' — '+esc(nm)+'</b>'
         +'<span class="sm" style="color:#41506b">'+esc(day)+'</span></div>'
         +(ph?'<div class="sm" style="margin:3px 0;direction:ltr;text-align:right;font-weight:800">'+esc(ph)+'</div>':'')
-        +'<div class="sm" style="margin:2px 0;color:#41506b">'+(pickup?"Ø§Ø³ØªÙØ§Ù ÙÙ Ø§ÙÙØ±Ø¹":"ØªÙØµÙÙ")+'</div>'
+        +'<div class="sm" style="margin:2px 0;color:#41506b">'+(pickup?"استلام من الفرع":"توصيل")+'</div>'
         +rowsH
         +'<div id="ordShort-'+esc(no)+'"></div>'
         +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">'
-        +'<span style="font-weight:800">'+m(total)+' Ø¬.Ù</span>'
+        +'<span style="font-weight:800">'+m(total)+' ج.م</span>'
         +'<span style="display:flex;gap:6px;flex-wrap:wrap">'
         +(done
-          ?'<span class="sm" style="color:#1d7a3d;font-weight:800">ÙØ§ØªÙØ±Ø© #'+esc(invNo)+'</span>'
-          :'<button class="btn sm" data-wc="'+rowId+'" data-wno="'+esc(no)+'" style="width:auto;margin:0;padding:7px 12px">ØªØ£ÙÙØ¯ ÙØªØ­ÙÙÙ ÙÙØ§ØªÙØ±Ø©</button> <button class="btn gh sm" data-wcancel="'+rowId+'" style="width:auto;margin:0;padding:7px 12px">Ø¥ÙØºØ§Ø¡ Ø§ÙØ·ÙØ¨</button>')
-        +'<button class="del" data-wdel="'+rowId+'">Ø­Ø°Ù</button>'
+          ?'<span class="sm" style="color:#1d7a3d;font-weight:800">فاتورة #'+esc(invNo)+'</span>'
+          :'<button class="btn sm" data-wc="'+rowId+'" data-wno="'+esc(no)+'" style="width:auto;margin:0;padding:7px 12px">تأكيد وتحويل لفاتورة</button> <button class="btn gh sm" data-wcancel="'+rowId+'" style="width:auto;margin:0;padding:7px 12px">إلغاء الطلب</button>')
+        +'<button class="del" data-wdel="'+rowId+'">حذف</button>'
         +'</span></div></div>';
     }
-    b.innerHTML=h||'<div class="card"><div class="empty">ÙÙÙØ´ Ø·ÙØ¨Ø§Øª Ø¬Ø¯ÙØ¯Ø© ÙÙ Ø§ÙÙÙÙØ¹.</div></div>';
-  }).catch(function(){b.innerHTML='<div class="card"><div class="empty">ÙØ´ ÙØ§Ø¯Ø± Ø£ÙØµÙ ÙÙØ³ÙØ±ÙØ±.</div></div>'});
+    b.innerHTML=h||'<div class="card"><div class="empty">مفيش طلبات جديدة من الموقع.</div></div>';
+  }).catch(function(){b.innerHTML='<div class="card"><div class="empty">مش قادر أوصل للسيرفر.</div></div>'});
 }
 function ordFind(code,name){
   var i,c=String(code||"").trim(),nm=String(name||"").trim();
