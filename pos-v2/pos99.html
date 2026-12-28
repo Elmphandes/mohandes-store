@@ -9344,12 +9344,16 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
   body.lay-grid[data-view="sell"] #v-sell #items{flex:1 1 auto!important;min-height:140px!important;overflow:auto!important;align-content:start!important}
   body.lay-grid[data-view="sell"] #v-cart{height:calc(100dvh - var(--hdh,54px) - 12px)!important;max-height:calc(100dvh - var(--hdh,54px) - 12px)!important;overflow:auto!important}
   #v-cart #holdTabs{display:flex!important}
+  .invFoot{display:flex;gap:8px;margin-top:8px}
+  .invFoot .btn{flex:1;margin:0;height:40px;border-radius:12px;font-size:13px;padding:0 10px;display:flex;align-items:center;justify-content:center}
   .invTop{display:flex;gap:6px;align-items:center}
   .invTop button{width:30px;height:30px;border-radius:9px;border:1.5px solid #cfdaf1;background:#fff;color:#41506b;font:800 15px Tahoma,Arial,sans-serif;cursor:pointer;padding:0;line-height:1;display:grid;place-items:center}
   .invTop button:hover{background:#eef4ff}
   .invTop .invx{color:#c2265a;border-color:#f3c3cd}
   .htTab{position:relative;padding-left:24px!important}
   .htTab .htx{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:50%;background:#ffe8ee;color:#a4123a;font:800 12px Tahoma,Arial,sans-serif;font-style:normal;display:grid;place-items:center;cursor:pointer}
+  #items{scroll-snap-type:y proximity}
+  #items>.ic{scroll-snap-align:start}
   #items::-webkit-scrollbar{width:6px;height:6px}
   #items::-webkit-scrollbar-thumb{background:#cfdaf1;border-radius:6px}
   #items::-webkit-scrollbar-track{background:transparent}
@@ -9398,15 +9402,22 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
     }
   }
   function fitRows(){
-    var g=document.getElementById("items");if(!g||!g.children.length)return;
-    if(!document.body.classList.contains("lay-grid"))return;
-    g.style.gridAutoRows="";
-    var h0=g.children[0].getBoundingClientRect().height;if(!h0)return;
-    var boxh=g.clientHeight;if(!boxh)return;
+    var g=document.getElementById("items");if(!g||!g.children.length)return null;
+    if(!document.body.classList.contains("lay-grid"))return null;
+    g.style.gridAutoRows="";g.style.height="";g.style.flex="";g.style.gridTemplateColumns="";
+    var boxh=g.clientHeight;if(!boxh)return null;
     var gap=parseFloat(getComputedStyle(g).rowGap)||8;
-    var rows=Math.max(1,Math.floor((boxh+gap)/(h0+gap)));
-    var th=Math.floor((boxh-gap*(rows-1))/rows);
-    if(th>0&&Math.abs(th-h0)>1)g.style.gridAutoRows=th+"px";
+    var cands=[0,118,104,96],chosen=null;
+    for(var i=0;i<cands.length;i++){
+      if(cands[i])g.style.gridTemplateColumns="repeat(auto-fill,minmax("+cands[i]+"px,1fr))";
+      var h0=g.children[0].getBoundingClientRect().height;if(!h0)return null;
+      var rows=Math.floor((boxh+gap)/(h0+gap));
+      if(rows>=1){chosen={min:cands[i],h0:h0,rows:rows};break}
+    }
+    if(!chosen){g.style.gridTemplateColumns="";return null}
+    var fit=Math.round(chosen.rows*chosen.h0+(chosen.rows-1)*gap);
+    if(fit<boxh-1){g.style.flex="0 0 auto";g.style.height=fit+"px"}
+    return fit;
   }
   window.__fitRows=fitRows;
   function hook(){
