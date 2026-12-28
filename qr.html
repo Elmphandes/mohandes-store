@@ -50,13 +50,12 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:9px}
 .wide .head b{display:block;font-size:.92rem;line-height:1.2}
 .wide .head .sub{display:block;font-size:.66rem;color:#64748b;margin-top:1px}
 .wide .row{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:5px 8px}
-.wide .row .val{flex:1 1 auto;min-width:0;font-size:.8rem;color:#0b1f4d;font-weight:700}
+.wide .row .val{flex:1 1 auto;min-width:0;font-size:.78rem;color:#0b1f4d;font-weight:700;white-space:nowrap}
 .wide .row .cbtn{flex:0 0 auto;background:#f6ba28;color:#0b1f4d;font-size:.68rem;font-weight:900;border-radius:999px;padding:4px 11px;cursor:pointer}
-.wide .applink{display:flex;align-items:center;justify-content:flex-start;gap:6px;margin-top:1px;
-  font-size:.72rem;font-weight:800;color:#0b1f4d;text-decoration:none}
-.wide .applink .u{text-decoration:underline;text-underline-offset:2px}
-.wide .applink .tag{font-size:.58rem;font-weight:900;background:#f6ba28;color:#0b1f4d;border-radius:999px;
-  padding:1px 7px;text-decoration:none}
+.wide .obtn{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:1px;
+  background:#0b1f4d;color:#fff;font-size:.72rem;font-weight:900;border-radius:12px;
+  padding:8px 12px;text-decoration:none;white-space:nowrap}
+.wide .obtn svg{width:14px;height:14px;flex:0 0 auto}
 .hint{text-align:center;color:rgba(255,255,255,.6);font-size:.74rem;margin:1px 0 0}
 #toast{
   position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
@@ -89,14 +88,14 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:9px}
         <span class="tt"><b>ادفع إنستا باي</b><span class="sub">حوّل على العنوان أو الرقم</span></span>
       </span>
       <span class="row">
-        <span class="val" dir="ltr">eslamkamaleldin@instapay</span>
+        <span class="val long" dir="ltr">eslamkamaleldin@instapay</span>
         <span class="cbtn" role="button" tabindex="0" data-copy="eslamkamaleldin@instapay">نسخ</span>
       </span>
       <span class="row">
         <span class="val" dir="ltr">01145332008</span>
         <span class="cbtn" role="button" tabindex="0" data-copy="01145332008">نسخ</span>
       </span>
-    <a class="applink" href="ipn://S/eslamkamaleldin/instapay/9xzZEF"><span class="u">افتح إنستا باي</span><span class="tag">تجربة</span></a>
+      <a class="obtn" href="ipn://S/eslamkamaleldin/instapay/9xzZEF"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3Z"/><path d="M5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>افتح إنستا باي</a>
     </div>
 
     <div class="tile wide" aria-label="بيانات فودافون كاش">
