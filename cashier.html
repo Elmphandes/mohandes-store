@@ -2964,7 +2964,7 @@ function repHTML(LIM){
     if(d.low.length>n)h+='<p class="hint">بيان بأول '+n+' صنف من '+d.lowCount+' — الباقي في تصدير CSV.</p>'}
   return h+'</div>';
 }
-function drawRep(){$("repBody").innerHTML=repHTML()}
+function drawRep(){$("repBody").innerHTML=repHTML();try{if(window.repExtra)window.repExtra()}catch(e){}}
 $("rgo").addEventListener("click",loadRep);
 document.querySelector(".rq").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-rq]"):null;if(!b)return;
@@ -7207,6 +7207,7 @@ document.addEventListener("click",function(e){
   }
   else{$("gate").hidden=false;$("pk").focus()}
 })();
+window.$=$;window.esc=esc;window.m=m;window.api=api;window.S=S;window.note=note;window.priceOf=priceOf;
 })();
 </script>
 <style>@media print{body.hasRcptH #rcpt,body.hasRcptH #rcpt2{display:none!important}body.drawmode #rcptH{display:none!important}}
@@ -7358,8 +7359,7 @@ function repExtra(){
     box.innerHTML=h||'<div class="empty">مفيش فواتير في الفترة دي.</div>';
   }).catch(function(){box.innerHTML='<div class="empty">مش قادر أجيب البيانات.</div>'});
 }
-var _drawRepOld=drawRep;
-drawRep=function(){_drawRepOld();try{repExtra()}catch(e){}};
+window.repExtra=repExtra;
 </script>
 <style>#winCtl{position:fixed;top:6px;inset-inline-start:8px;z-index:80;display:flex;gap:4px}
 #winCtl button{width:27px;height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.16);color:#eaf1ff;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;line-height:1}
