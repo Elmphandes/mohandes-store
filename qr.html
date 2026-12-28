@@ -65,14 +65,14 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
   <div class="rule"></div>
 
   <div class="grid">
-    <button class="tile" type="button" data-copy="eslamkamaleldin@instapay" aria-label="انسخ عنوان إنستا باي">
-      <span class="copy">نسخ</span>
+    <a class="tile" href="https://ipn.eg/S/eslamkamaleldin/instapay/9xzZEF" aria-label="افتح تطبيق إنستا باي">
+      <span class="copy" role="button" tabindex="0" data-copy="eslamkamaleldin@instapay" aria-label="انسخ عنوان إنستا باي">نسخ</span>
       <span class="ic" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M21 7H3a1 1 0 0 0-1 1v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1Zm-1 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6h16v6Zm-3-3a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0Z"/><path d="M6 4h12a1 1 0 0 1 0 2H6a1 1 0 0 1 0-2Z"/></svg>
       </span>
       <b>ادفع إنستا باي</b>
       <span class="val">eslamkamaleldin@<br>instapay</span>
-    </button>
+    </a>
 
     <button class="tile" type="button" data-copy="01097970208" aria-label="انسخ رقم فودافون كاش">
       <span class="copy">نسخ</span>
@@ -81,6 +81,7 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
       </span>
       <b>ادفع فودافون كاش</b>
       <span class="val">01097970208</span>
+      <span class="sub">أو اطلب <bdi dir="ltr">*9#</bdi> من موبايلك</span>
     </button>
 
     <a class="tile" href="https://elmphandes.github.io/mohandes-store/" target="_blank" rel="noopener noreferrer" aria-label="افتح موقع المكتبة">
@@ -116,7 +117,7 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
     </a>
   </div>
 
-  <p class="hint">دوس على كارت الدفع عشان ينسخ الرقم</p>
+  <p class="hint">إنستا باي بيفتح التطبيق · «نسخ» بينسخ العنوان</p>
 </main>
 <div id="toast" role="status" aria-live="polite">تم النسخ ✓</div>
 <script>
@@ -131,11 +132,15 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
     document.body.removeChild(a);return ok;
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"),function(el){
-    el.addEventListener("click",function(){
+    el.addEventListener("click",function(ev){
+      ev.preventDefault();ev.stopPropagation();
       var v=el.getAttribute("data-copy");
       if(navigator.clipboard&&navigator.clipboard.writeText){
         navigator.clipboard.writeText(v).then(function(){toast("تم النسخ ✓")},function(){toast(fallbackCopy(v)?"تم النسخ ✓":"انسخ يدوي: "+v)});
       }else{toast(fallbackCopy(v)?"تم النسخ ✓":"انسخ يدوي: "+v)}
+    });
+    el.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.stopPropagation();el.click();}
     });
   });
   if("serviceWorker" in navigator && location.protocol==="https:"){
