@@ -1,8 +1,16 @@
-/* خدمة العمل من غير نت لبرنامج الكاشير — الإصدار 2 */
-var CACHE='mh-pos-v2';
+/* خدمة العمل من غير نت لبرنامج الكاشير — الإصدار 3 */
+var CACHE='mh-pos-v3';
 var CORE=['./latest.html','./version.json','./manifest.json','./icon-192.png','./icon-512.png'];
 /* الملفات دي لازم تتجاب من الشبكة كل مرة عشان التحديث يوصل لوحده */
 function fresh(u){return /\/version\.json$/.test(u.pathname)||/\/latest\.html$/.test(u.pathname)}
+function put(req,r){if(r&&r.status===200&&r.type!=='opaque'){var cp=r.clone();caches.open(CACHE).then(function(c){c.put(req,cp)}).catch(function(){})}return r}
+function fromCache(req){
+  return caches.match(req,{ignoreSearch:true}).then(function(m){
+    if(m)return m;
+    if(req.mode==='navigate')return caches.match('./latest.html',{ignoreSearch:true}).then(function(m2){return m2||new Response('',{status:504,statusText:'offline'})});
+    return new Response('',{status:504,statusText:'offline'});
+  });
+}
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:'no-store'})).catch(function(){})}));
@@ -19,20 +27,21 @@ self.addEventListener('fetch',function(e){
   var u;
   try{u=new URL(req.url)}catch(err){return}
   if(u.origin!==self.location.origin)return;
-  var go=fresh(u)?fetch(req,{cache:'no-store'}):fetch(req);
+  /* صفحات البرنامج (posNN.html) و version.json و latest.html: الشبكة الأول، والكاش لو النت واقف أو بطيء */
+  var page=/\.html$/.test(u.pathname)||req.mode==='navigate';
+  if(page||fresh(u)){
+    e.respondWith(
+      Promise.race([
+        fetch(req,{cache:'no-store'}).then(function(r){return put(req,r)}),
+        new Promise(function(res){setTimeout(function(){res(null)},3500)})
+      ]).then(function(r){
+        if(r)return r;
+        return fromCache(req).then(function(m){return m});
+      }).catch(function(){return fromCache(req)})
+    );
+    return;
+  }
   e.respondWith(
-    go.then(function(r){
-      if(r&&r.status===200&&r.type!=='opaque'){
-        var cp=r.clone();
-        caches.open(CACHE).then(function(c){c.put(req,cp)}).catch(function(){});
-      }
-      return r;
-    }).catch(function(){
-      return caches.match(req,{ignoreSearch:true}).then(function(m){
-        if(m)return m;
-        if(req.mode==='navigate')return caches.match('./latest.html',{ignoreSearch:true});
-        return new Response('',{status:504,statusText:'offline'});
-      });
-    })
+    fetch(req).then(function(r){return put(req,r)}).catch(function(){return fromCache(req)})
   );
 });
