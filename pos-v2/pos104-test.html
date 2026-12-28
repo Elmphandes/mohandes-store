@@ -5879,7 +5879,7 @@ function custPhoneLookup(){
   if(!v){if(h)h.hidden=true;var _cc0=$("ccard");if(_cc0&&!String(_cc0.value||"").trim())S.custCard="";return}
   api({kind:"custget",key:v}).then(function(d){
     var box=$("custHit");if(!box)return;
-    if(!d||!d.ok||!d.customer){box.hidden=true;return}
+    if(!d||!d.ok||!d.customer){box.hidden=true;box.innerHTML="";try{bkBadge("",v,box)}catch(eB0){};return}
     var c=d.customer;
     var nm=$("cn");if(nm&&!String(nm.value||"").trim()&&c.name)nm.value=c.name;
     var cc=$("ccard");
