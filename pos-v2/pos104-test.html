@@ -2133,7 +2133,7 @@ function flushQ(){
           var _n1=offNotes();_n1.push({t:Date.now(),msg:"فاتورة "+it.tmp+" اتزامنت ورقمها الرسمي بقى "+d.no});offNotesSet(_n1);
         }catch(e){}
       }
-      if(it.inv&&it.inv.cardno&&Number(d.no)){
+      if(it.inv&&(it.inv.cardno||it.inv.phone||it.inv.customer)&&Number(d.no)){
         try{var _cbE2=cbCredit(it.inv,Number(d.no));if(_cbE2>0)cbalChip()}catch(e){}
       }
       if(d.stock)applyStock(d.stock);
@@ -2262,7 +2262,7 @@ function commitSale(printIt){
         if(d&&d.cashback!=null){inv2.cashback=Number(d.cashback)||0}
         if(d&&d.cbalAfter!=null){inv2.cbalAfter=Number(d.cbalAfter)||0}
         /* الكاش باك: لو السيرفر ما حسبهوش، الصفحة بتحسبه وتكتبه في رصيد العميل */
-        if((!d||d.cashback==null)&&inv2.cardno){
+        if((!d||d.cashback==null)&&(inv2.cardno||inv2.phone||inv2.customer)){
           var _cbE=cbCredit(inv2,inv2.no);
           if(_cbE>0){
             inv2.cashback=_cbE;
@@ -8917,7 +8917,8 @@ return window.POS_API(b);
 var CB_PCT=5;
 function cbEarnFor(inv){
   try{
-    if(!inv||!inv.cardno)return 0;
+    if(!inv)return 0;
+    if(!inv.cardno&&!inv.phone&&!inv.customer)return 0;
     var base=0,its=(inv.items||[]);
     for(var i=0;i<its.length;i++){
       var cc=String(its[i].c),it=null;
@@ -8950,6 +8951,7 @@ function cbCredit(inv,no){
     var amt=cbEarnFor(inv);if(!(amt>0))return 0;
     if(cbDone(ref))return amt;
     var rec={ref:ref,amt:amt,phone:String(inv.phone||""),name:String(inv.customer||"")};
+    if(!rec.phone&&!rec.name)return 0;
     if(!navigator.onLine){cbPendAdd(rec);return amt}
     /* لو السيرفر كتب كاش باك للفاتورة دي بنفسه مانكتبش تاني */
     setTimeout(function(){
