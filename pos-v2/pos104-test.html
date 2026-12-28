@@ -5872,12 +5872,25 @@ function bkBadge(name,phone,el){
     el.innerHTML='<div style="margin-top:4px;background:#fff8e6;border:1.5px solid #f6ba28;border-radius:8px;padding:5px 7px;font-size:12px;font-weight:800;color:#7a4a00">عنده حجز: '+h+'</div>';
   });
 }
+function custByPhone(phone){
+  var ph=String(phone||"").replace(/\D/g,"");
+  if(!ph)return Promise.resolve(null);
+  return api({kind:"custlist",all:true}).then(function(d){
+    var cs=(d&&d.ok&&d.customers)||[];
+    for(var i=0;i<cs.length;i++){
+      var cp2=String(cs[i].phone||"").replace(/\D/g,"");
+      if(cp2&&(cp2===ph||(cp2.length>=9&&ph.length>=9&&cp2.slice(-9)===ph.slice(-9))))return cs[i];
+    }
+    return null;
+  }).catch(function(){return null});
+}
 function custPhoneLookup(){
   var el=$("cp");if(!el)return;
   var v=String(el.value||"").replace(/\D/g,"");
   var h=$("custHit");
   if(!v){if(h)h.hidden=true;var _cc0=$("ccard");if(_cc0&&!String(_cc0.value||"").trim())S.custCard="";return}
-  api({kind:"custget",key:v}).then(function(d){
+  custByPhone(v).then(function(found){
+    var d=(found?{ok:true,customer:found}:{ok:false});
     var box=$("custHit");if(!box)return;
     if(!d||!d.ok||!d.customer){box.hidden=true;box.innerHTML="";try{bkBadge("",v,box)}catch(eB0){};return}
     var c=d.customer;
