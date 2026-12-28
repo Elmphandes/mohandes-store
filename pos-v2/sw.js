@@ -1,5 +1,5 @@
-/* خدمة العمل من غير نت لبرنامج الكاشير — الإصدار 3 */
-var CACHE='mh-pos-v3';
+/* خدمة العمل من غير نت لبرنامج الكاشير — الإصدار 4 */
+var CACHE='mh-pos-v4';
 var CORE=['./latest.html','./version.json','./manifest.json','./icon-192.png','./icon-512.png'];
 /* الملفات دي لازم تتجاب من الشبكة كل مرة عشان التحديث يوصل لوحده */
 function fresh(u){return /\/version\.json$/.test(u.pathname)||/\/latest\.html$/.test(u.pathname)}
