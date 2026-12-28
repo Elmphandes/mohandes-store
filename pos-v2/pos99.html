@@ -9422,11 +9422,10 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
   window.__fitRows=fitRows;
   function hook(){
     buildUI();
-    if(typeof renderItems==="function"&&!window.__riHooked){
-      window.__riHooked=1;
-      var _ri=renderItems;
-      window.renderItems=function(){var r=_ri.apply(this,arguments);try{fitRows()}catch(e){}return r};
-      try{renderItems=window.renderItems}catch(e){}
+    var g=document.getElementById("items");
+    if(g&&!g.__fitObs){
+      g.__fitObs=new MutationObserver(function(){clearTimeout(window.__fT);window.__fT=setTimeout(fitRows,60)});
+      g.__fitObs.observe(g,{childList:true});
     }
     setTimeout(fitRows,300);
   }
