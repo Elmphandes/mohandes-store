@@ -3,12 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta http-equiv="refresh" content="0; url=pos68.html">
-<title>كاشير مكتبة المهندس</title>
-<script>location.replace("pos68.html"+location.search+location.hash);</script>
+<title>مكتبة المهندس — برنامج الكاشير</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1f4d;color:#dbe6ff;
+    font:800 16px Tahoma,Arial,"Segoe UI",sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center}
+  #m{opacity:.9}
+</style>
 </head>
-<body></body>
+<body>
+<div id="m">بيفتح برنامج الكاشير…</div>
+<script>
+/* ===== مدخل ثابت: بيقرأ version.json ويفتح النسخة اللي فيه =====
+   - لو version.json فشل أو اتأخر أكتر من 2.5 ثانية → يفتح النسخة الاحتياطية
+   - الاسم لازم يكون posNN.html وإلا يفتح الاحتياطية
+   - الريدريكشن بيحصل مرة واحدة وقت التحميل بس، ومش بيرجع للصفحة دي في الهيستوري */
+(function(){
+  var FALLBACK = "pos105.html";        /* آخر نسخة متأكد منها */
+  var PATTERN  = /^pos\d+\.html$/;    /* أي اسم تاني = احتياطي */
+  var TIMEOUT  = 2500;
+  var went = false;
+  function go(name){
+    if (went) return;
+    went = true;
+    if (!PATTERN.test(String(name || ""))) name = FALLBACK;
+    try { location.replace("./" + name + location.search + location.hash); } catch(e) { location.href = "./" + name + location.search + location.hash; }
+  }
+  function fail(){ go(FALLBACK); }
+  try {
+    if (!window.fetch || !window.Promise) { fail(); return; }
+    var ctl = null, timer = null;
+    try {
+      if (window.AbortController) { ctl = new AbortController(); }
+    } catch(e0) { ctl = null; }
+    timer = setTimeout(function(){
+      try { if (ctl) ctl.abort(); } catch(e1) {}
+      fail();
+    }, TIMEOUT);
+    var opts = { cache: "no-store" };
+    if (ctl) opts.signal = ctl.signal;
+    fetch("./version.json?t=" + Date.now(), opts)
+      .then(function(r){ return r && r.ok ? r.json() : null; })
+      .then(function(j){
+        clearTimeout(timer);
+        var b = j && (j.build || j.file || j.version);
+        go(b || FALLBACK);
+      })
+      .catch(function(){ clearTimeout(timer); fail(); });
+  } catch(e) { fail(); }
+})();
+</script>
+</body>
 </html>
