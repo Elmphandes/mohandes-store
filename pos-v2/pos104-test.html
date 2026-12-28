@@ -5180,23 +5180,28 @@ $("ccard").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventD
 /* ===== استقبال قراءة الاسكانر من أي مكان في الشاشة ===== */
 (function(){
   var buf="",t0=0;
-  function route(v){
-    v=String(v||"").replace(/[^0-9A-Za-z\-_]/g,"");
-    if(v.length<3)return false;
-    var cc=document.getElementById("ccard");
-    if(!cc)return false;
-    cc.value=v;
-    try{cc.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){}
-    try{custLookup()}catch(e){}
-    try{note("اتقرأ كارت: "+v)}catch(e){}
-    return true;
+  function checkCard(code){
+    if(!code||code.length<3)return;
+    if(document.activeElement&&document.activeElement.id==="ccard")return;
+    api({kind:"custget",key:code}).then(function(d){
+      if(!d||!d.ok||!d.customer)return;              /* مش كارت عميل — البحث بيكمل عادي */
+      var cc=document.getElementById("ccard");
+      if(!cc)return;
+      cc.value=String(d.customer.card||code);
+      try{custLookup()}catch(e){}
+      var q=document.getElementById("q");
+      if(q&&String(q.value||"").replace(/[^0-9A-Za-z\-_]/g,"")===String(code)){
+        q.value="";try{q.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+      }
+    }).catch(function(){});
   }
   document.addEventListener("keydown",function(e){
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.key==="Enter"){
-      var fast=(Date.now()-t0)<=260 && buf.length>=3;
-      if(fast){if(route(buf)){e.preventDefault();e.stopPropagation()}buf="";t0=0;return}
-      buf="";t0=0;return;
+      var fast=(Date.now()-t0)<=260&&buf.length>=3,code=buf;
+      buf="";t0=0;
+      if(fast)checkCard(code);
+      return;
     }
     if(e.key&&e.key.length===1&&/[0-9A-Za-z\-_]/.test(e.key)){
       var now=Date.now();
