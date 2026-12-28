@@ -9439,9 +9439,11 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
   body.lay-grid[data-view="sell"] #v-sell #gsideTop>button{flex:0 0 auto!important}
   body.lay-grid[data-view="sell"] #v-sell #photoBar{flex:0 0 auto!important}
   body.lay-grid[data-view="sell"] #v-cart{height:100%!important;max-height:none!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;position:static!important}
-  body.lay-grid[data-view="sell"] #v-cart>#invCard{flex:1 0 auto!important;min-height:180px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  body.lay-grid[data-view="sell"] #v-cart>#invCard{flex:1 1 auto!important;min-height:180px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
   body.lay-grid[data-view="sell"] #v-cart>#invCard>#lines{flex:1 1 auto!important;min-height:56px!important;overflow:auto!important}
-  body.lay-grid[data-view="sell"] #v-cart>#payCard{flex:0 0 auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+  body.lay-grid[data-view="sell"] #v-cart>#payCard{flex:0 1 auto!important;min-height:0!important;max-height:40%!important;overflow:auto!important}
+  /* زرار البيع يفضل ثابت تحت في عمود الفاتورة حتى لو العمود بيتزحلق */
+  body.lay-grid[data-view="sell"] #v-cart>#cartFoot{position:sticky!important;bottom:0!important;background:#fff!important;z-index:6!important;box-shadow:0 -6px 14px rgba(11,31,77,.08)!important;padding-bottom:4px!important}
   body.lay-grid[data-view="sell"] #v-cart>#todayStrip,body.lay-grid[data-view="sell"] #v-cart>#holdTabs,body.lay-grid[data-view="sell"] #v-cart>#openBarCard{flex:0 0 auto!important}
   #v-cart #holdTabs{display:flex!important;flex:0 0 auto!important;min-height:40px!important;overflow-x:auto!important}
   #v-cart #holdTabs .htTab{flex:0 0 auto!important;height:34px!important;min-height:34px!important}
