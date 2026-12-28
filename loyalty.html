@@ -44,7 +44,7 @@
   .lv .no{margin-top:12px;font-size:13px;opacity:.8}
   .lv .num{font-size:26px;font-weight:800;letter-spacing:2px;direction:ltr;text-align:right;color:var(--gd)}
   .bc{background:#fff;border-radius:12px;padding:10px 8px 6px;margin-top:12px}
-  .bc svg{display:block;width:100%;height:74px}
+  .bc svg{display:block;width:auto;max-width:100%;height:92px;margin:0 auto}
   .bc .under{text-align:center;font-size:12px;letter-spacing:2px;direction:ltr;color:#12233f;margin-top:2px}
   .tell{font-size:13px;color:var(--mut);text-align:center;margin:14px 0 0}
   .tell b{color:var(--ink)}
@@ -124,14 +124,15 @@
   }
   function drawBarcode(el,txt){
     var b=bits(txt); if(!b){el.innerHTML="";return}
-    var x=0,i=0,rects="";
+    var QZ=12,x=QZ,i=0,rects="";
     while(i<b.length){
       var ch=b.charAt(i),w=1;
       while(i+w<b.length&&b.charAt(i+w)===ch)w++;
-      if(ch==="1")rects+='<rect x="'+x+'" y="0" width="'+w+'" height="40"/>';
+      if(ch==="1")rects+='<rect x="'+x+'" y="0" width="'+w+'" height="60"/>';
       x+=w;i+=w;
     }
-    el.setAttribute("viewBox","0 0 "+x+" 40");
+    el.setAttribute("viewBox","0 0 "+(x+QZ)+" 60");
+    el.setAttribute("preserveAspectRatio","xMidYMid meet");
     el.innerHTML=rects;
   }
   function say(kind,txt){
@@ -245,23 +246,27 @@
     x.fillStyle="#f6ba28";fitFont(x,String(card),330,96,"800");x.fillText(String(card),M,350);
     /* barcode strip */
     x.fillStyle="#fff";roundRect(x,M,404,W-2*M,208,26);x.fill();
-    var b=bits(String(card)),i=0,pos=0,total=0;
+    var b=bits(String(card)),i=0,total=0;
     while(i<b.length){var ch0=b.charAt(i),w0=1;while(i+w0<b.length&&b.charAt(i+w0)===ch0)w0++;total+=w0;i+=w0}
-    var usable=W-2*M-80,mw=Math.min(11,usable/total),bw=total*mw,left=M+40+((W-2*M-80)-bw)/2;
-    x.fillStyle="#0a1c40";i=0;pos=0;
+    /* هوامش بيضا 10 وحدات على كل ناحية + بارات سودا عريضة وطويلة */
+    var QZ=10,avail=(W-2*M)-40;
+    var mw=Math.max(2,Math.floor(avail/(total+2*QZ)));
+    var bw=(total+2*QZ)*mw,left=M+20+Math.round((avail-bw)/2);
+    x.fillStyle="#000";i=0;var pos=QZ;
     while(i<b.length){
       var ch2=b.charAt(i),w2=1;
       while(i+w2<b.length&&b.charAt(i+w2)===ch2)w2++;
-      if(ch2==="1")x.fillRect(left+pos*mw,436,w2*mw,112);
+      if(ch2==="1")x.fillRect(left+pos*mw,428,w2*mw,140);
       pos+=w2;i+=w2;
     }
-    x.fillStyle="#0a1c40";x.font="800 34px system-ui,Tahoma,Arial";x.textAlign="center";x.direction="ltr";
-    x.fillText(String(card),W/2,594);
+    x.fillStyle="#000";x.font="800 36px system-ui,Tahoma,Arial";x.textAlign="center";x.direction="ltr";
+    x.fillText(String(card),W/2,606);
     /* footer */
     x.direction="rtl";x.textAlign="center";x.fillStyle="rgba(255,255,255,.60)";x.font="700 23px system-ui,Tahoma,Arial";
     x.fillText("اعرض الكارت عند الكاشير أو عند الشراء",W/2,652);
     return c;
   }
+  try{window.__card=function(n,c){try{return cardCanvas(n,c).toDataURL("image/png")}catch(e){return ""}}}catch(e){}
   function saveCard(){
     var st=window.__lv||{};
     var nm=st.name||$("vNm").textContent, card=st.card||$("vNo").textContent;
