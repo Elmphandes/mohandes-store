@@ -2590,6 +2590,8 @@ function ordLinkMap(){try{return JSON.parse(localStorage.getItem("mh-ordlink")||
 function ordLinkSet(k,code){try{var m=ordLinkMap();if(code)m[k]=String(code);else delete m[k];localStorage.setItem("mh-ordlink",JSON.stringify(m))}catch(e){}}
 function ordLinkedCode(rowId,i){var m=ordLinkMap();return m[String(rowId)+"|"+i]||""}
 function ordCleanName(n){return String(n||"").replace(/⚠\s*مش\s*متطابق/g,"").replace(/\s{2,}/g," ").trim()}
+function ordFlagged(n){return /مش\s*متطابق/.test(String(n||""))}
+function ordMiss(r,i,l){var lc=ordLinkedCode(r["_row"],i);if(lc)return false;if(ordFlagged(l.name))return true;return !ordFind(l.code,ordCleanName(l.name))}
 function loadOrders(){
   var b=$("ordBody"); if(!b)return;
   b.innerHTML='<div class="card"><div class="empty">…</div></div>';
@@ -2620,7 +2622,7 @@ function loadOrders(){
         var l=lines[j],_ln=ordCleanName(l.name);
         var _lcode=ordLinkedCode(r["_row"],j);
         var it=ordFind(l.code||_lcode,_ln),have=it?(Number(it.q)||0):null;
-        var miss=!it;
+        var miss=ordMiss(r,j,l);
         if(miss)_unmatched++;
         var short=miss||((Number(l.qty)||0)>have);
         rowsH+='<tr'+(short?' style="background:#fdf1f5"':'')+'><td style="font-size:12.5px">'+esc(it?it.n:(_ln||"—"))+(miss?' <span class="sm" style="color:#c2265a;font-weight:800">(مش متطابق)</span>':'')
@@ -2668,10 +2670,7 @@ function ordToInvoice(row,no){
     for(var i=0;i<rows.length;i++)if(String(rows[i]["رقم"])===String(no)){r=rows[i];break}
     if(!r){note("مش لاقي الطلب");return}
     var _lines=ordLines(r),_missN=0;
-    for(var _q=0;_q<_lines.length;_q++){
-      var _code=ordLinkedCode(r["_row"],_q);
-      if(!_code&&!ordFind(_lines[_q].code,ordCleanName(_lines[_q].name)))_missN++;
-    }
+    for(var _q=0;_q<_lines.length;_q++){if(ordMiss(r,_q,_lines[_q]))_missN++}
     if(_missN>0){alert("الطلب فيه "+_missN+" سطر مش متطابق — اربطهم بصنف من المخزون الأول.");return}
     var parts=String(r["الأصناف"]||"").split(";"),add=0,miss=[];
     for(var j=0;j<parts.length;j++){
