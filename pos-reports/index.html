@@ -128,7 +128,7 @@
       <div class="logo">م</div>
       <div>
         <h1>مكتبة المهندس — تقارير المبيعات</h1>
-        <p>أرقام حقيقية من قاعدة بيانات البرنامج · <span id="asof">—</span></p>
+        <p>أرقام حقيقية من قاعدة بيانات البرنامج · <span id="asof">—</span> · <span id="lastinv"></span></p>
       </div>
     </div>
     <div class="range">
@@ -296,6 +296,7 @@ function compute(){
   const revenue = invs.reduce((a,i)=>a + Number(i.total||0), 0);
   const cogs = lines.reduce((a,l)=>a + Number(l.qty||0)*Number(l.cost||0), 0);
   const profit = revenue - cogs;
+  const profitOk = revenue===0 ? true : cogs>0;
   const margin = revenue>0 ? profit/revenue : 0;
   const days = new Set(invs.map(i=>i.day));
   const avg = invs.length ? revenue/invs.length : 0;
@@ -377,9 +378,9 @@ function compute(){
   const openB = S.bookings.filter(b=>b.state==="محجوز");
   const cancelledB = S.bookings.filter(b=>b.state==="ملغي");
 
-  return {invs,lines,revenue,cogs,profit,margin,days:days.size,avg,cats,topItems,daily,fc,months,pay,
+  return {invs,lines,revenue,cogs,profit,margin,days:days.size,avg,cats,topItems,daily,fc,months,pay,lastDay:maxD||"",
           stockCost,stockRetail,activeCount:activeItems.length,low,openB,cancelledB,
-          bookOpen:openB.length, bookDeposit:openB.reduce((a,b)=>a+Number(b.deposit||0),0), bookCancelled:cancelledB.length,
+          profitOk, cogsMissing:null, bookOpen:openB.length, bookDeposit:openB.reduce((a,b)=>a+Number(b.deposit||0),0), bookCancelled:cancelledB.length,
           purchTotal:S.purchases.reduce((a,p)=>a+Number(p.net||0),0)};
 }
 /* ================= svg helpers ================= */
@@ -474,12 +475,23 @@ function render(R){
   R = R || compute();
   R.fc = addForecast(R.daily);
 
+  const li = document.getElementById("lastinv");
+  if(li) li.innerHTML = R.lastDay ? "آخر فاتورة مسجلة: <b style='color:#f2d79b'>" + arDate(R.lastDay) + "</b>" : "";
   document.getElementById("k-sales").innerHTML = money(R.revenue);
   document.getElementById("k-invcount").textContent = nf0.format(R.invs.length) + " فاتورة";
   document.getElementById("k-days").textContent = "على " + nf0.format(R.days) + " يوم بيع · متوسط الفاتورة " + money2(R.avg);
-  document.getElementById("k-profit").innerHTML = money2(R.profit);
-  document.getElementById("k-margin").textContent = "هامش " + pct(R.margin);
-  document.getElementById("k-profitbar").style.width = Math.max(2, Math.min(100, R.margin*100)) + "%";
+  document.getElementById("k-profit").innerHTML = R.profitOk===false ? "—" : money2(R.profit);
+  document.getElementById("k-margin").textContent = R.profitOk===false ? "التكلفة مش مسجّلة" : ("هامش " + pct(R.margin));
+  if(R.cogsMissing>0){
+    const f = document.getElementById("k-margin").parentElement;
+    if(f && !f.querySelector(".cogswarn")){
+      const sp = document.createElement("span");
+      sp.className = "pill warn cogswarn";
+      sp.textContent = "تكلفة ناقصة في " + nf0.format(R.cogsMissing) + " سطر";
+      f.appendChild(sp);
+    }
+  }
+  document.getElementById("k-profitbar").style.width = (R.profitOk===false?0:Math.max(2, Math.min(100, R.margin*100))) + "%";
   document.getElementById("k-stock").innerHTML = money(R.stockCost) + " <small>تكلفة</small>";
   document.getElementById("k-stockretail").textContent = "بيعي " + money(R.stockRetail);
   document.getElementById("k-stockitems").textContent = nf0.format(R.activeCount) + " صنف";
@@ -495,11 +507,16 @@ function render(R){
   document.getElementById("donut-cat").innerHTML = totalCat>0
     ? donut(topC, "إجمالي المبيعات", money(R.revenue), R.revenue)
     : `<div class="empty">مفيش مبيعات في الفترة دي.</div>`;
-  document.getElementById("gauge").innerHTML = gauge(R.margin) +
+  document.getElementById("gauge").innerHTML = (R.profitOk===false
+    ? `<div style="padding:26px 8px;text-align:center;color:#7a5a12;font-size:13px;line-height:2">
+         <b style="font-size:15px;color:#0e2a47">الربح مش محسوب</b><br>
+         سطور الفواتير في الفترة دي مالهاش تكلفة مسجّلة، فمش ينفع نطلع هامش.<br>
+         <span style="color:#8aa0b8;font-size:12px">أول ما تكلفة الشراء تتسجّل على الأصناف، الرقم يظهر لوحده.</span>
+       </div>` : gauge(R.margin) +
     `<div class="legend" style="justify-content:center">
        <span><i style="background:${C.teal}"></i>تكلفة البضاعة ${money2(R.cogs)}</span>
        <span><i style="background:${C.navy}"></i>ربح ${money2(R.profit)}</span>
-     </div>`;
+     </div>`);
 
   /* forecast banner */
   const thin = R.invs.length < 30 || R.days < 20;
@@ -569,7 +586,14 @@ function render(R){
 
   /* notes */
   const notes = [];
-  notes.push(`الربح محسوب من تكلفة الصنف المسجّلة وقت الفاتورة، مش من تكلفة النهاردة.`);
+  if(R.profitOk===false)
+    notes.push(`الربح مش محسوب في الفترة دي: سطور الفواتير مالها تكلفة مسجّلة، فالشاشة بتقول «—» بدل ما تطلع هامش وهمي.`);
+  else {
+    notes.push(`الربح محسوب من تكلفة الصنف المسجّلة وقت الفاتورة، مش من تكلفة النهاردة.`);
+    notes.push(R.cogsMissing>0
+      ? `في ${nf0.format(R.cogsMissing)} سطر فاتورة من غير تكلفة مسجّلة، فتكلفة البضاعة ناقصة والربح أعلى من الحقيقة بمقدارها.`
+      : `لو صنف اتسجل على فاتورة من غير ربط بصنف معروف، تكلفته بتسقط من الحساب والربح يطلع أعلى من الحقيقي — بتراجع.`);
+  }
   if(R.invs.length < 30) notes.push(`عدد الفواتير ${nf0.format(R.invs.length)} — أي نسبة أو توقع عليها هش.`);
   if(R.purchTotal) notes.push(`المشتريات المسجّلة ${money(R.purchTotal)} — مش جزء من الربح، بتتحسب على المخزون.`);
   const unc = R.cats.find(c=>/غير مصن/.test(c.label));
@@ -644,10 +668,15 @@ function fromRpc(j){
   const topItems = (j.top_items||[]).map(i=>({code:i.code, name:i.name, qty:Number(i.qty||0), value:Number(i.sales||0)})).slice(0,8);
   const months = (j.months||[]).map(m=>({key:m.month, total:Number(m.sales||0), count:Number(m.invoices||0)}))
                                .sort((a,b)=>a.key<b.key?-1:1);
-  const sales = Number(t.sales||0), cogs = Number(t.cogs||0), profit = Number(t.profit!=null?t.profit:sales-cogs);
+  const sales = Number(t.sales||0), cogs = Number(t.cogs||0);
+  const profitRaw = (t.profit!=null) ? Number(t.profit) : sales-cogs;
+  const profitOk = sales===0 ? true : (cogs>0 && Number.isFinite(profitRaw));
+  const profit = Number.isFinite(profitRaw) ? profitRaw : 0;
+  const missRaw = t.lines_missing_cost;
+  const cogsMissing = (missRaw==null || !Number.isFinite(Number(missRaw))) ? null : Number(missRaw);
   return {
     invs:{length:Number(t.invoices||0)}, revenue:sales, cogs, profit,
-    margin: sales>0 ? profit/sales : 0,
+    margin: sales>0 ? profit/sales : 0, profitOk, cogsMissing,
     days: daily.filter(d=>d.value>0).length,
     avg: t.avg_invoice!=null ? Number(t.avg_invoice) : (t.invoices? sales/t.invoices : 0),
     cats, topItems, daily, months,
@@ -656,6 +685,7 @@ function fromRpc(j){
     low:(j.low_stock||[]),
     bookOpen:Number((j.bookings||{}).open||0),
     bookDeposit:Number((j.bookings||{}).deposit||0),
+    lastDay: t.last_day || (daily.length? daily[daily.length-1].day : ""),
     bookCancelled:Number((j.bookings||{}).cancelled||0),
     purchTotal:Number((j.purchases||{}).net||0),
     _src:"rpc"
