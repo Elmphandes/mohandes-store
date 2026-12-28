@@ -9363,18 +9363,12 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
 /* ===== pos99: فواتير مفتوحة/مصغّرة + الشبكة تاخد الارتفاع كله + تحديث ذاتي ===== */
 (function(){
   function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-  function closeInv(quiet){
-    if(window.S&&S.cart&&S.cart.length&&!quiet){if(!confirm("تقفل الفاتورة الحالية؟ اللي فيها هيتشال."))return}
-    try{S.cart=[];S.discVal=0;S.discType="amount"}catch(e){}
-    var dv=document.getElementById("dv");if(dv)dv.value="";
-    ["cn","cp","cnote"].forEach(function(id){var e=document.getElementById(id);if(e)e.value=""});
-    var ch=document.getElementById("custHit");if(ch)ch.hidden=true;
-    if(typeof drawCart==="function")drawCart();
-  }
-  function newInv(){
-    if(window.S&&S.cart&&S.cart.length){if(typeof holdPark==="function"){holdPark();note("الفاتورة دي اتحفظت فوق — دي فاتورة جديدة")}return}
-    closeInv(true);note("فاتورة جديدة");
-  }
+  /* بنستخدم أزرار البرنامج نفسها عشان نفس المنطق بالظبط */
+  function pressHold(){var b=document.getElementById("holdBtn");if(b){b.click();return true}return false}
+  function pressClose(){var b=document.getElementById("clear");if(b){b.click();return true}return false}
+  function pressNew(){var b=document.getElementById("pos-new");if(b){b.click();return true}return false}
+  function closeInv(){pressClose()}
+  function newInv(){if(window.S&&S.cart&&S.cart.length){if(!pressHold())pressNew()}else{pressNew()}}
   function buildUI(){
     var cart=document.getElementById("v-cart");if(!cart)return;
     if(!document.getElementById("invTopBtns")){
@@ -9386,8 +9380,8 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
         var mn=mk("button","invm","—");mn.type="button";mn.title="تصغير الفاتورة (تتحفظ فوق)";
         box.appendChild(bx);box.appendChild(mn);
         h2.parentNode.insertBefore(box,h2.parentNode.firstChild);
-        bx.addEventListener("click",function(){closeInv(false)});
-        mn.addEventListener("click",function(){if(typeof holdPark==="function")holdPark()});
+        bx.addEventListener("click",closeInv);
+        mn.addEventListener("click",pressHold);
       }
     }
     var foot=document.getElementById("cartFoot");
@@ -9397,7 +9391,7 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
       var b1=mk("button","btn gh","تعليق الفاتورة");b1.type="button";b1.id="invHold";b1.style.cssText="flex:1;margin:0";
       var b2=mk("button","btn","فاتورة جديدة");b2.type="button";b2.id="invNew";b2.style.cssText="flex:1;margin:0";
       bar.appendChild(b1);bar.appendChild(b2);foot.appendChild(bar);
-      b1.addEventListener("click",function(){if(typeof holdPark==="function")holdPark()});
+      b1.addEventListener("click",pressHold);
       b2.addEventListener("click",newInv);
     }
   }
