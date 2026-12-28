@@ -16,17 +16,17 @@ body{
   color:#0b1f4d;display:flex;align-items:flex-start;justify-content:center;
   padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
 }
-main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
-.hd{display:flex;align-items:center;gap:11px;padding:0 4px}
-.mark{width:42px;height:42px;flex:0 0 auto;border-radius:13px;background:#f6ba28;display:grid;place-items:center}
+main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:9px}
+.hd{display:flex;align-items:center;gap:10px;padding:0 4px}
+.mark{width:38px;height:38px;flex:0 0 auto;border-radius:13px;background:#f6ba28;display:grid;place-items:center}
 .mark svg{width:24px;height:24px;display:block}
-.hd h1{margin:0;font-size:1.2rem;font-weight:900;color:#fff;line-height:1.25}
+.hd h1{margin:0;font-size:1.14rem;font-weight:900;color:#fff;line-height:1.25}
 .hd p{margin:1px 0 0;font-size:.78rem;color:rgba(255,255,255,.72)}
 .rule{height:3px;border-radius:3px;background:linear-gradient(90deg,#f6ba28,rgba(246,186,40,0))}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .tile{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
-  background:#fff;border:0;border-radius:18px;padding:13px 10px;min-height:124px;text-align:center;
+  background:#fff;border:0;border-radius:18px;padding:11px 9px;min-height:114px;text-align:center;
   box-shadow:0 8px 20px rgba(0,0,0,.16);cursor:pointer;font:inherit;color:inherit;text-decoration:none;
   transition:transform .08s ease,box-shadow .15s ease;
 }
@@ -41,6 +41,17 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-word;max-width:100%;letter-spacing:0}
 .tile .copy{position:absolute;top:8px;left:8px;background:#f6ba28;color:#0b1f4d;font-size:.62rem;font-weight:900;
   border-radius:999px;padding:3px 9px}
+
+.tile.wide{grid-column:1/-1;align-items:stretch;justify-content:flex-start;gap:7px;padding:11px 13px;text-align:right;min-height:0}
+.wide .head{display:flex;align-items:center;gap:10px}
+.wide .head .ic{width:38px;height:38px;border-radius:11px}
+.wide .head .ic svg{width:20px;height:20px}
+.wide .head .tt{min-width:0}
+.wide .head b{display:block;font-size:.92rem;line-height:1.2}
+.wide .head .sub{display:block;font-size:.66rem;color:#64748b;margin-top:1px}
+.wide .row{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:5px 8px}
+.wide .row .val{flex:1 1 auto;min-width:0;font-size:.8rem;color:#0b1f4d;font-weight:700}
+.wide .row .cbtn{flex:0 0 auto;background:#f6ba28;color:#0b1f4d;font-size:.68rem;font-weight:900;border-radius:999px;padding:4px 11px;cursor:pointer}
 .hint{text-align:center;color:rgba(255,255,255,.6);font-size:.74rem;margin:1px 0 0}
 #toast{
   position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
@@ -65,24 +76,39 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
   <div class="rule"></div>
 
   <div class="grid">
-    <a class="tile" href="https://ipn.eg/S/eslamkamaleldin/instapay/9xzZEF" aria-label="افتح تطبيق إنستا باي">
-      <span class="copy" role="button" tabindex="0" data-copy="eslamkamaleldin@instapay" aria-label="انسخ عنوان إنستا باي">نسخ</span>
-      <span class="ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M21 7H3a1 1 0 0 0-1 1v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1Zm-1 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6h16v6Zm-3-3a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0Z"/><path d="M6 4h12a1 1 0 0 1 0 2H6a1 1 0 0 1 0-2Z"/></svg>
+    <a class="tile wide" href="https://ipn.eg/S/eslamkamaleldin/instapay/9xzZEF" aria-label="افتح تطبيق إنستا باي">
+      <span class="head">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 7H3a1 1 0 0 0-1 1v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1Zm-1 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6h16v6Zm-3-3a1.25 1.25 0 1 1 2.5 0 1.25 1.25 0 0 1-2.5 0Z"/><path d="M6 4h12a1 1 0 0 1 0 2H6a1 1 0 0 1 0-2Z"/></svg>
+        </span>
+        <span class="tt"><b>ادفع إنستا باي</b><span class="sub">دوس على الكارت يفتح تطبيق إنستا باي</span></span>
       </span>
-      <b>ادفع إنستا باي</b>
-      <span class="val">eslamkamaleldin@<br>instapay</span>
+      <span class="row">
+        <span class="val" dir="ltr">eslamkamaleldin@instapay</span>
+        <span class="cbtn" role="button" tabindex="0" data-copy="eslamkamaleldin@instapay">نسخ</span>
+      </span>
+      <span class="row">
+        <span class="val" dir="ltr">01145332008</span>
+        <span class="cbtn" role="button" tabindex="0" data-copy="01145332008">نسخ</span>
+      </span>
     </a>
 
-    <button class="tile" type="button" data-copy="01097970208" aria-label="انسخ رقم فودافون كاش">
-      <span class="copy">نسخ</span>
-      <span class="ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M7 2h10a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H7Zm5 13.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Z"/></svg>
+    <div class="tile wide" aria-label="بيانات فودافون كاش">
+      <span class="head">
+        <span class="ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 2h10a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H7Zm5 13.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Z"/></svg>
+        </span>
+        <span class="tt"><b>ادفع فودافون كاش</b><span class="sub">أو اطلب <bdi dir="ltr">*9#</bdi> من موبايلك</span></span>
       </span>
-      <b>ادفع فودافون كاش</b>
-      <span class="val">01097970208</span>
-      <span class="sub">أو اطلب <bdi dir="ltr">*9#</bdi> من موبايلك</span>
-    </button>
+      <span class="row">
+        <span class="val" dir="ltr">01097970208</span>
+        <span class="cbtn" role="button" tabindex="0" data-copy="01097970208">نسخ</span>
+      </span>
+      <span class="row">
+        <span class="val" dir="ltr">01018192289</span>
+        <span class="cbtn" role="button" tabindex="0" data-copy="01018192289">نسخ</span>
+      </span>
+    </div>
 
     <a class="tile" href="https://elmphandes.github.io/mohandes-store/" target="_blank" rel="noopener noreferrer" aria-label="افتح موقع المكتبة">
       <span class="ic gold" aria-hidden="true">
@@ -117,7 +143,7 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:11px}
     </a>
   </div>
 
-  <p class="hint">إنستا باي بيفتح التطبيق · «نسخ» بينسخ العنوان</p>
+  <p class="hint">إنستا باي بيفتح التطبيق · دوس «نسخ» عشان تنسخ الرقم</p>
 </main>
 <div id="toast" role="status" aria-live="polite">تم النسخ ✓</div>
 <script>
