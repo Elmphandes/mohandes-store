@@ -5883,7 +5883,7 @@ function custPhoneLookup(){
     var c=d.customer;
     var nm=$("cn");if(nm&&!String(nm.value||"").trim()&&c.name)nm.value=c.name;
     var cc=$("ccard");
-    if(cc&&!String(cc.value||"").trim()&&c.card){cc.value=String(c.card);S.custCard=String(c.card);S.custPts=ptUsable(c)}
+    if(cc&&c.card&&String(cc.value||"").trim()!==String(c.card)){cc.value=String(c.card);S.custCard=String(c.card);S.custPts=ptUsable(c)}
     box.hidden=false;
     box.innerHTML='عميل موجود: <b>'+esc(c.name||"")+'</b>'+(c.card?(' — كارت '+esc(String(c.card))):'')+' — نقاط: <b>'+m(ptUsable(c))+'</b>'+(Number(c.balance)>0?(' — عليه آجل <b>'+m(Number(c.balance))+' ج.م</b>'):'')+'<div id="cbHit" style="margin-top:4px;font-weight:800;color:#0f7a3d"></div>'
       +'<div style="font-weight:600;font-size:11.5px;margin-top:3px">الفاتورة هتتسجل على العميل ده بنفس التليفون — مفيش عميل جديد هيتعمل</div>';
