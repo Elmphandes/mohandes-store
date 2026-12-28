@@ -5852,14 +5852,22 @@ function custPhoneLookup(){
   var el=$("cp");if(!el)return;
   var v=String(el.value||"").replace(/\D/g,"");
   var h=$("custHit");
-  if(!v){if(h)h.hidden=true;return}
+  if(!v){if(h)h.hidden=true;var _cc0=$("ccard");if(_cc0&&!String(_cc0.value||"").trim())S.custCard="";return}
   api({kind:"custget",key:v}).then(function(d){
     var box=$("custHit");if(!box)return;
     if(!d||!d.ok||!d.customer){box.hidden=true;return}
     var c=d.customer;
     var nm=$("cn");if(nm&&!String(nm.value||"").trim()&&c.name)nm.value=c.name;
+    var cc=$("ccard");
+    if(cc&&!String(cc.value||"").trim()&&c.card){cc.value=String(c.card);S.custCard=String(c.card);S.custPts=ptUsable(c)}
     box.hidden=false;
-    box.innerHTML='عميل موجود: <b>'+esc(c.name||"")+'</b>'+(c.card?(' — كارت '+esc(String(c.card))):'')+' — نقاط: <b>'+m(ptUsable(c))+'</b>'+(Number(c.balance)>0?(' — عليه آجل <b>'+m(Number(c.balance))+' ج.م</b>'):'')+'<div style="font-weight:600;font-size:11.5px;margin-top:3px">الفاتورة هتتسجل على العميل ده بنفس التليفون — مفيش عميل جديد هيتعمل</div>';
+    box.innerHTML='عميل موجود: <b>'+esc(c.name||"")+'</b>'+(c.card?(' — كارت '+esc(String(c.card))):'')+' — نقاط: <b>'+m(ptUsable(c))+'</b>'+(Number(c.balance)>0?(' — عليه آجل <b>'+m(Number(c.balance))+' ج.م</b>'):'')+'<div id="cbHit" style="margin-top:4px;font-weight:800;color:#0f7a3d"></div>'
+      +'<div style="font-weight:600;font-size:11.5px;margin-top:3px">الفاتورة هتتسجل على العميل ده بنفس التليفون — مفيش عميل جديد هيتعمل</div>';
+    capi({kind:"cbal",phone:v,name:c.name||""}).then(function(b){
+      var e=document.getElementById("cbHit");if(!e)return;
+      var bal=Number((b&&b.ok&&b.balance)||0);
+      e.textContent=bal>0?("رصيد الكاش باك: "+m(bal)+" ج.م"):"";
+    }).catch(function(){});
   }).catch(function(){});
 }
 (function(){
