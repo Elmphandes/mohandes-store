@@ -42,6 +42,10 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:13px}
 .val{order:4;flex:1 0 100%;direction:ltr;text-align:right;unicode-bidi:embed;
   font-size:.92rem;color:#475569;font-variant-numeric:tabular-nums;letter-spacing:.2px;
   border-top:1px dashed #e2e8f0;margin-top:7px;padding-top:8px;overflow-wrap:anywhere}
+.card.site{background:rgba(255,255,255,.07);border:1.5px solid rgba(246,186,40,.55);box-shadow:none}
+.card.site .tx b{color:#fff}
+.card.site .tx small{color:rgba(255,255,255,.68)}
+.card.site .act{background:#f6ba28;color:#0b1f4d}
 .mini{display:block;text-align:center;margin:-5px 0 1px;color:#f6ba28;font-size:.88rem;font-weight:700;text-decoration:none;padding:5px}
 .mini:active{opacity:.7}
 .hint{text-align:center;color:rgba(255,255,255,.6);font-size:.78rem;margin:3px 0 0}
@@ -94,6 +98,14 @@ main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:13px}
     <span class="act navy">افتح</span>
   </a>
 
+
+  <a class="card site" href="https://elmphandes.github.io/mohandes-store/" target="_blank" rel="noopener noreferrer" aria-label="افتح موقع المكتبة">
+    <span class="ic gold" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 7h-3.1a15.6 15.6 0 0 0-1.4-4.1A8 8 0 0 1 18.9 9ZM12 4.2c.7.9 1.5 2.4 1.9 4.8h-3.8c.4-2.4 1.2-3.9 1.9-4.8ZM4.3 13A8 8 0 0 1 4 11c0-.7.1-1.4.3-2h3.6a19 19 0 0 0 0 4H4.3Zm.8 2h3.1c.3 1.5.8 2.9 1.4 4.1A8 8 0 0 1 5.1 15Zm3.1-6H5.1a8 8 0 0 1 4.5-4.1A15.6 15.6 0 0 0 8.2 9ZM12 19.8c-.7-.9-1.5-2.4-1.9-4.8h3.8c-.4 2.4-1.2 3.9-1.9 4.8Zm2.2-6.8H9.8a17 17 0 0 1 0-4h4.4a17 17 0 0 1 0 4Zm.5 6c.6-1.2 1.1-2.6 1.4-4.1h3.1a8 8 0 0 1-4.5 4.1Zm1.8-6a19 19 0 0 0 0-4h3.6c.2.6.3 1.3.3 2s-.1 1.4-.3 2h-3.6Z"/></svg>
+    </span>
+    <span class="tx"><b>اتفرج على الموقع</b><small>كل المنتجات والأسعار</small></span>
+    <span class="act">افتح</span>
+  </a>
   <p class="hint">دوس على الكارت عشان تنسخ الرقم</p>
 </main>
 <div id="toast" role="status" aria-live="polite">تم النسخ ✓</div>
