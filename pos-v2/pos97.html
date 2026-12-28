@@ -2635,7 +2635,7 @@ function loadOrders(){
       h+='<div class="card ordcard" data-ord-no="'+esc(no)+'" style="padding:10px 12px'+(done?';opacity:.65':'')+(_unmatched>0?';border:2px solid #e2456b;background:#fff7f9':'')+'">'
         +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'
         +'<b style="font-size:14px">طلب '+esc(no||"—")+' — '+esc(nm)+'</b>'
-        +((_unmatched>0||Number(r["غير_متطابق"])>0)?('<div style="margin:6px 0;background:#ffe8ee;color:#a4123a;border:1px solid #f3c3cd;border-radius:10px;padding:6px 10px;font-weight:900;font-size:12.5px">⚠ '+Math.max(_unmatched,Number(r["غير_متطابق"])||0)+' سطر مش متطابق — اربطهم بصنف قبل التأكيد</div>'):'')
+        +(_unmatched>0?('<div style="margin:6px 0;background:#ffe8ee;color:#a4123a;border:1px solid #f3c3cd;border-radius:10px;padding:6px 10px;font-weight:900;font-size:12.5px">⚠ '+_unmatched+' سطر مش متطابق — اربطهم بصنف قبل التأكيد</div>'):'')
         +'<span class="sm" style="color:#41506b">'+esc(day)+'</span></div>'
         +(ph?'<div class="sm" style="margin:3px 0;direction:ltr;text-align:right;font-weight:800">'+esc(ph)+'</div>':'')
         +'<div class="sm" style="margin:2px 0;color:#41506b">'+(pickup?"استلام من الفرع":"توصيل")+'</div>'
