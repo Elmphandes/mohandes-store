@@ -5177,6 +5177,34 @@ $("poList").addEventListener("click",function(e){
 });
 $("ccard").addEventListener("change",custLookup);
 $("ccard").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();custLookup()}});
+/* ===== استقبال قراءة الاسكانر من أي مكان في الشاشة ===== */
+(function(){
+  var buf="",t0=0;
+  function route(v){
+    v=String(v||"").replace(/[^0-9A-Za-z\-_]/g,"");
+    if(v.length<3)return false;
+    var cc=document.getElementById("ccard");
+    if(!cc)return false;
+    cc.value=v;
+    try{cc.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){}
+    try{custLookup()}catch(e){}
+    try{note("اتقرأ كارت: "+v)}catch(e){}
+    return true;
+  }
+  document.addEventListener("keydown",function(e){
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.key==="Enter"){
+      var fast=(Date.now()-t0)<=260 && buf.length>=3;
+      if(fast){if(route(buf)){e.preventDefault();e.stopPropagation()}buf="";t0=0;return}
+      buf="";t0=0;return;
+    }
+    if(e.key&&e.key.length===1&&/[0-9A-Za-z\-_]/.test(e.key)){
+      var now=Date.now();
+      if(now-t0>600){buf="";t0=now}
+      buf+=e.key;
+    }
+  },true);
+})();
 $("shiftList").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-shp]"):null;if(!b)return;
   var no=b.getAttribute("data-shp");
