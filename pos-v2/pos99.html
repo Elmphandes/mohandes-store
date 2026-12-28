@@ -9343,7 +9343,8 @@ body[data-view="cart"] #v-cart #holdTabs{display:flex!important}
   body.lay-grid[data-view="sell"] #v-sell .posmain{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:auto!important}
   body.lay-grid[data-view="sell"] #v-sell #items{flex:1 1 auto!important;min-height:140px!important;overflow:auto!important;align-content:start!important}
   body.lay-grid[data-view="sell"] #v-cart{height:calc(100dvh - var(--hdh,54px) - 12px)!important;max-height:calc(100dvh - var(--hdh,54px) - 12px)!important;overflow:auto!important}
-  #v-cart #holdTabs{display:flex!important}
+  #v-cart #holdTabs{display:flex!important;flex:0 0 auto!important;min-height:40px!important;overflow-x:auto!important}
+  #v-cart #holdTabs .htTab{flex:0 0 auto!important;height:34px!important;min-height:34px!important}
   .invFoot{display:flex;gap:8px;margin-top:8px}
   .invFoot .btn{flex:1;margin:0;height:40px;border-radius:12px;font-size:13px;padding:0 10px;display:flex;align-items:center;justify-content:center}
   .invTop{display:flex;gap:6px;align-items:center}
