@@ -2006,7 +2006,7 @@ function pmCalc(){
   try{updateGPay()}catch(eG2){}
   var g=$("payGo"),g2=$("payGo2");
   if(g){g.disabled=!ok;g.textContent=ok?"دفع وطباعة":lbl}
-  if(g2){g2.disabled=!ok;g2.textContent=ok?"دفع بدون طباعة":lbl}
+  if(g2){g2.disabled=!ok;g2.textContent="دفع بدون طباعة"}
 }
 function payCommit(printIt){
   var P=payCalc();
