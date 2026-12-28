@@ -112,15 +112,19 @@
       <div class="logo" style="width:40px;height:40px;font-size:18px">م</div>
       <div>
         <div style="font-weight:800;color:#0e2a47;font-size:16px">تقارير المكتبة</div>
-        <div style="font-size:12px;color:#6b7a8d">دخول بنفس اسم المستخدم والرقم السري</div>
+        <div style="font-size:12px;color:#6b7a8d">اكتب الرقم السري بس</div>
       </div>
     </div>
-    <label style="display:block;font-size:12.5px;color:#41546a;margin:10px 0 5px">اسم المستخدم</label>
-    <input id="gu" autocomplete="username" style="width:100%;padding:11px 12px;border:1px solid #d8e0ea;border-radius:10px;font:inherit;font-size:14px">
+    <input id="gu" autocomplete="username" value="تقارير" style="display:none">
+    <div id="urow" style="display:none;margin-top:2px">
+      <label style="display:block;font-size:12.5px;color:#41546a;margin:10px 0 5px">اسم المستخدم</label>
+      <input id="gu2" autocomplete="username" placeholder="اسم المستخدم" style="width:100%;padding:11px 12px;border:1px solid #d8e0ea;border-radius:10px;font:inherit;font-size:14px">
+    </div>
     <label style="display:block;font-size:12.5px;color:#41546a;margin:12px 0 5px">الرقم السري</label>
     <input id="gp" type="password" inputmode="numeric" autocomplete="current-password" style="width:100%;padding:11px 12px;border:1px solid #d8e0ea;border-radius:10px;font:inherit;font-size:14px">
     <div id="gerr" style="color:#d1495b;font-size:12.5px;min-height:18px;margin-top:9px"></div>
     <button id="gbtn" style="width:100%;padding:12px;border:0;border-radius:11px;background:#0e2a47;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer">دخول</button>
+    <div style="text-align:center;margin-top:10px"><a href="#" id="uother" style="font-size:12px;color:#6b7a8d;text-decoration:underline">دخول بمستخدم تاني</a></div>
   </div>
 </div>
 <div class="wrap">
@@ -702,12 +706,12 @@ function showGate(msg){
   g.style.display = "flex";
   document.getElementById("loadmsg").style.display = "none";
   document.getElementById("dash").style.display = "none";
-  setTimeout(()=>document.getElementById("gu").focus(), 60);
+  setTimeout(()=>document.getElementById("gp").focus(), 60);
 }
 function hideGate(){ document.getElementById("gate").style.display = "none"; }
 
 async function doLogin(){
-  const u = document.getElementById("gu").value.trim();
+  const u = (document.getElementById("gu2").value.trim() || document.getElementById("gu").value.trim());
   const upin = document.getElementById("gp").value.trim();
   const btn = document.getElementById("gbtn");
   if(!u || !upin){ document.getElementById("gerr").textContent = "اكتب الاسم والرقم السري"; return; }
@@ -721,13 +725,25 @@ async function doLogin(){
     hideGate();
     await refresh();
   }catch(e){
+    var urow=document.getElementById("urow");
+    if(/pin|auth/i.test(e.message) && urow.style.display==="none"){
+      urow.style.display="block";
+      document.getElementById("gu2").value = document.getElementById("gu").value;
+      document.getElementById("gerr").textContent = "الاسم أو الرقم السري مش مظبوط — اكتب اسم المستخدم بتاعك";
+    } else {
     document.getElementById("gerr").textContent = /pin|auth/i.test(e.message)
       ? "الاسم أو الرقم السري مش مظبوط"
-      : ("مشكلة في الدخول: " + e.message);
+      : ("مشكلة في الدخول: " + e.message);}
   }finally{
     btn.disabled = false; btn.textContent = "دخول";
   }
 }
+document.getElementById("uother").addEventListener("click", function(e){
+  e.preventDefault();
+  var r=document.getElementById("urow"); r.style.display="block";
+  document.getElementById("gu2").value = document.getElementById("gu").value;
+  document.getElementById("gu2").focus();
+});
 document.getElementById("gbtn").addEventListener("click", doLogin);
 document.getElementById("gp").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
 
