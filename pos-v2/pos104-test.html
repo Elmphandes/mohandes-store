@@ -5848,6 +5848,30 @@ function printCard(c){
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 /* ===== مطابقة العميل بالتليفون المكتوب على الفاتورة ===== */
+/* ===== علامة إن العميل عنده حجز + العربون المدفوع ===== */
+var BKL=null;
+function bkLoad(cb){if(BKL){if(cb)cb();return}api({kind:"blist",all:true}).then(function(d){BKL=(d&&d.ok)?(d.bookings||[]):[];if(cb)cb()}).catch(function(){BKL=[];if(cb)cb()})}
+function bkFind(name,phone){
+  var ph=String(phone||"").replace(/\D/g,""),nm=String(name||"").trim(),out=[];
+  for(var i=0;i<(BKL||[]).length;i++){
+    var b=BKL[i];if(b.status&&String(b.status).indexOf("محجوز")<0)continue;
+    var bp=String(b.phone||"").replace(/\D/g,""),bn=String(b.customer||"").trim();
+    if((ph&&bp&&(bp===ph||(bp.length>=9&&ph.length>=9&&bp.slice(-9)===ph.slice(-9))))||(nm.length>=3&&bn&&bn===nm))out.push(b);
+  }
+  return out;
+}
+function bkBadge(name,phone,el){
+  if(!el)return;
+  bkLoad(function(){
+    var list=bkFind(name,phone);if(!list.length)return;
+    var h=list.map(function(b){
+      var paid=Math.max(Number(b.paid)||0,Number(b.dep)||0),tot=Number(b.total)||0,rest=Math.max(0,tot-paid);
+      return 'حجز رقم <b>'+esc(String(b.no))+'</b> ('+esc(b.day||"")+') — عربون مدفوع <b>'+m(paid)+' ج.م</b>'+(tot>0?(' من '+m(tot)+' — باقي <b>'+m(rest)+' ج.م</b>'):'');
+    }).join('<br>');
+    el.hidden=false;
+    el.innerHTML='<div style="margin-top:4px;background:#fff8e6;border:1.5px solid #f6ba28;border-radius:8px;padding:5px 7px;font-size:12px;font-weight:800;color:#7a4a00">عنده حجز: '+h+'</div>';
+  });
+}
 function custPhoneLookup(){
   var el=$("cp");if(!el)return;
   var v=String(el.value||"").replace(/\D/g,"");
@@ -5863,6 +5887,7 @@ function custPhoneLookup(){
     box.hidden=false;
     box.innerHTML='عميل موجود: <b>'+esc(c.name||"")+'</b>'+(c.card?(' — كارت '+esc(String(c.card))):'')+' — نقاط: <b>'+m(ptUsable(c))+'</b>'+(Number(c.balance)>0?(' — عليه آجل <b>'+m(Number(c.balance))+' ج.م</b>'):'')+'<div id="cbHit" style="margin-top:4px;font-weight:800;color:#0f7a3d"></div>'
       +'<div style="font-weight:600;font-size:11.5px;margin-top:3px">الفاتورة هتتسجل على العميل ده بنفس التليفون — مفيش عميل جديد هيتعمل</div>';
+    try{bkBadge(c.name||"",v,box)}catch(eB){}
     capi({kind:"cbal",phone:v,name:c.name||""}).then(function(b){
       var e=document.getElementById("cbHit");if(!e)return;
       var bal=Number((b&&b.ok&&b.balance)||0);
@@ -5871,6 +5896,15 @@ function custPhoneLookup(){
   }).catch(function(){});
 }
 (function(){
+  var cn0=$("cn");if(cn0){
+    var byName=function(){
+      var nm=String(cn0.value||"").trim(),ph=String(($("cp")||{}).value||"").replace(/\D/g,"");
+      if(nm.length<3)return;
+      var box=$("custHit");if(box&&!box.hidden&&box.innerHTML)return;
+      if(box){box.hidden=false;box.innerHTML="";bkBadge(nm,ph,box)}
+    };
+    cn0.addEventListener("change",byName);
+  }
   var cp=$("cp");if(!cp)return;
   cp.addEventListener("change",custPhoneLookup);
   cp.addEventListener("blur",custPhoneLookup);
