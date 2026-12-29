@@ -311,6 +311,8 @@ function gradeOf(n){
       break;
     }
   }
+  var mw=n.match(/([1-6])\s*(ابتدائي|اعدادي|ثانوي)/);
+  if(mw)return mw[1]+(mw[2]==="ابتدائي"?"ب":mw[2]==="اعدادي"?"ع":"ث");
   var m=n.match(/([١-٦1-6])\s*ب/);if(m)return ar2(m[1])+"ب";
   m=n.match(/([١-٣1-3])\s*ع/);if(m)return ar2(m[1])+"ع";
   m=n.match(/([١-٣1-3])\s*ث/);if(m)return ar2(m[1])+"ث";
