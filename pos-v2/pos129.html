@@ -12,7 +12,7 @@
 <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <script>(function(){try{var V="2026-12-29-4";var u=new URL(location.href);if(u.searchParams.get("v")!==V){u.searchParams.set("v",V);location.replace(u.toString());}}catch(e){}})();</script>
-<script>(function(){var FK={F2:1,F5:1,F7:1,F8:1,F9:1,F10:1,F11:1};function g(e){var k=e.key||"";if(FK[k]){try{e.preventDefault()}catch(x){}}}window.addEventListener("keydown",g,true);document.addEventListener("keydown",g,true);function fcs(){try{window.focus()}catch(x){}}document.addEventListener("DOMContentLoaded",fcs);document.addEventListener("visibilitychange",function(){if(!document.hidden)fcs()});window.addEventListener("focus",fcs);})();</script>
+<script>(function(){var FK={F2:1,F7:1,F8:1,F9:1,F10:1,F11:1};function g(e){var k=e.key||"";if(FK[k]){try{e.preventDefault()}catch(x){}}}window.addEventListener("keydown",g,true);document.addEventListener("keydown",g,true);function fcs(){try{window.focus()}catch(x){}}document.addEventListener("DOMContentLoaded",fcs);document.addEventListener("visibilitychange",function(){if(!document.hidden)fcs()});window.addEventListener("focus",fcs);})();</script>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b1f4d">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -770,7 +770,7 @@ body[data-view="cart"] #cartFoot{flex:1 1 100%;position:static!important}
     <button class="lk" id="lock">خروج</button>
   </div>
   <div id="kbar" style="display:none;background:#0b1f4d;color:#dbe6ff;font-size:11.5px;font-weight:700;padding:4px 10px;gap:10px;flex-wrap:wrap">
-    <span>F1 بحث</span><span>F2 عميل</span><span>F3 خصم</span><span>F4 دفع</span><span>F5 فاتورة جديدة</span><span>F6 عرض سعر</span><span>F7 مرتجع</span><span>F8 طباعة</span><span>F2 أو Ctrl+Enter ترحيل</span><span>F10 حجز جديد</span><span>F11 شاشة الحجز</span>
+    <span>F1 بحث</span><span>F2 عميل</span><span>F3 خصم</span><span>F4 دفع</span><span>F6 عرض سعر</span><span>F7 مرتجع</span><span>F8 طباعة</span><span>F2 أو Ctrl+Enter ترحيل</span><span>F10 حجز جديد</span><span>F11 شاشة الحجز</span>
   </div>
   <div id="offBar" style="display:none;background:#7a1f2b;color:#fff;font-size:12.5px;font-weight:800;padding:6px 10px;gap:10px;align-items:center;flex-wrap:wrap"></div>
   <div class="tabs">
@@ -6955,7 +6955,6 @@ function kbShow(on){var b=$("kbar");if(b)b.style.display=on?"flex":"none"}
     else if(k==="F2"){if(e.altKey){show("cart");setTimeout(function(){$("cn").focus()},60)}else{if(!S.cart.length){note("الفاتورة فاضية — ضيف أصناف الأول")}else{var sb2=$("save");if(sb2&&!sb2.disabled)sb2.click();else note("بيتم حفظ الفاتورة بالفعل…")}}}
     else if(k==="F3"){show("cart");setTimeout(function(){$("dv").focus()},60)}
     else if(k==="F4"){show("cart");setTimeout(function(){$("pay").focus()},60)}
-    else if(k==="F5"){openNew();show("sell");setTimeout(function(){var q=$("q");if(q)q.focus()},60);note("فاتورة جديدة")}
     else if(k==="F6"){show("cart");var qb=document.querySelector('#itypes [data-it="quote"]');if(qb)qb.click()}
     else if(k==="F7"){show("arch");setTimeout(function(){var a=$("ascan");if(a)a.focus()},80)}
     else if(k==="F8"){if(S.inv)doPrint(false);else if(S.cart.length)$("save").click();else note("الفاتورة فاضية")}
