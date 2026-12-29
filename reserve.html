@@ -301,14 +301,14 @@ var listEl=document.getElementById("list"),othEl=document.getElementById("oth"),
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ar2(c){var s="٠١٢٣٤٥٦٧٨٩",i=s.indexOf(c);return i>=0?String(i):c}
 function gradeOf(n){
-  if(/KG1|كيجي ١/.test(n))return "KG1";
-  if(/KG2|كيجي ٢/.test(n))return "KG2";
+  if(/kg\s*1/i.test(n)||/كيجي ١/.test(n))return "KG1";
+  if(/kg\s*2/i.test(n)||/كيجي ٢/.test(n))return "KG2";
   var suf=[[/ثانوي/,"ث"],[/اعدادي|إعدادي/,"ع"],[/ابتدائي/,"ب"]];
   var ord=[[/اولي|أولي|أولى|اولى/,"1"],[/ثانية|تانية/,"2"],[/ثالثة|تالتة/,"3"],[/رابعة/,"4"],[/خامسة/,"5"],[/سادسة/,"6"]];
   for(var k=0;k<suf.length;k++){
     if(suf[k][0].test(n)){
       for(var j=0;j<ord.length;j++)if(ord[j][0].test(n))return ord[j][1]+suf[k][1];
-      return "أخرى";
+      break;
     }
   }
   var m=n.match(/([١-٦1-6])\s*ب/);if(m)return ar2(m[1])+"ب";
