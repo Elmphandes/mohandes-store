@@ -9866,6 +9866,42 @@ window.addEventListener("pagehide",function(){try{
     if(kh.length!==hs.length){try{localStorage.setItem("mh-cash-holds",JSON.stringify(kh))}catch(eP3){}}
   }catch(eP4){}
 })();
+/* مسحة واحدة لكل جهاز: بتشيل أي مسودة محلية أقدم من ساعة (فاتورة مفتوحة أو تعليق) أول ما النسخة دي تفتح.
+   بتشتغل على localStorage مباشرة قبل ما البرنامج يحمّل الفواتير، وبتتعلم بعلامة mh-wipe-217 فمش بتتكرر.
+   الفاتورة المفتوحة الحالية (cur) مش بتتمسح أبدًا. */
+(function _oneTimeWipe(){
+  try{
+    if(localStorage.getItem("mh-wipe-217")==="1")return;
+    var now=Date.now(),dO=0,dH=0;
+    var raw=localStorage.getItem("mh-open")||"";
+    if(raw){
+      try{
+        var d=JSON.parse(raw)||{};
+        if(d&&d.list&&d.list.length){
+          var cur=String(d.cur||""),keep=[];
+          for(var i=0;i<d.list.length;i++){
+            var x=d.list[i];if(!x)continue;
+            if(String(x.id)===cur){keep.push(x);continue}
+            var ts=0;try{var _m=String(x.id||"").match(/o(1[0-9]{12})/);if(_m)ts=Number(_m[1])}catch(eW1){}
+            if(ts&&(now-ts)>3600000){dO++;continue}
+            keep.push(x);
+          }
+          d.list=keep;
+          localStorage.setItem("mh-open",JSON.stringify(d));
+        }
+      }catch(eW2){}
+    }
+    try{
+      var hs=JSON.parse(localStorage.getItem("mh-cash-holds")||"[]")||[],kh=[];
+      for(var j=0;j<hs.length;j++){var h=hs[j];if(!h)continue;if(h.t&&(now-Number(h.t))>3600000){dH++;continue}kh.push(h)}
+      if(kh.length!==hs.length)localStorage.setItem("mh-cash-holds",JSON.stringify(kh));
+    }catch(eW3){}
+    localStorage.setItem("mh-wipe-217","1");
+    localStorage.setItem("mh-wipe-217-at",new Date().toISOString());
+    localStorage.setItem("mh-wipe-217-dropped",String(dO+dH));
+    window.__wipe={open:dO,holds:dH};
+  }catch(eW5){}
+})();
 var _setHolds0=setHolds;
 setHolds=function(a){_setHolds0(a);setTimeout(function(){try{window.__draftsSync()}catch(e){}},800)};
 var _openStore0=openStore;
