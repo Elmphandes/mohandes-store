@@ -2709,7 +2709,8 @@ function commitSale(printIt){
       try{var _r1=document.getElementById("payGo"),_r2=document.getElementById("payGo2");if(_r1)_r1.disabled=false;if(_r2){_r2.disabled=false;_r2.textContent="دفع بدون طباعة"}}catch(e){}
       if(b){b.disabled=false;b.textContent="إتمام البيع وحفظ الفاتورة"}
       var why=(d&&(d.error||d.code))?" — "+String(d.error||d.code).slice(0,50):"";
-      alert("الفاتورة ما اتحفظتش"+why+". السلة زي ما هي، جرّب تاني.");
+      var _raw="";try{_raw=JSON.stringify(d||{}).slice(0,260)}catch(eR){}
+      alert("الفاتورة ما اتحفظتش"+why+".\nالسلة زي ما هي، جرّب تاني."+(_raw?("\n\nرد السيرفر: "+_raw):""));
     }).catch(function(){
       /* الشبكة وقعت في نص الحفظ: الفاتورة بتتحول للطابور برقمها المحجوز وبتتطبع عادي */
       window.__payBusy=0;
@@ -11021,8 +11022,8 @@ body.lay-grid[data-view="cart"] #v-cart>#cartFoot{width:auto!important}
 #ghead input#cnote{padding:4px 8px!important;font-size:12px!important}
 /* ===== صف العميل ===== */
 #custRow{padding:0!important;gap:6px!important;margin-bottom:4px!important}
-#custRow .cf label{font-size:10.5px!important;line-height:1.1!important;margin:0!important}
-#custRow .cf input{height:27px!important;padding:1px 8px!important;font-size:12.5px!important}
+#custRow .cf label{font-size:13px!important;line-height:1.25!important;margin:0!important}
+#custRow .cf input{height:36px!important;padding:4px 10px!important;font-size:13.5px!important}
 /* ===== الجدول: ١٠ صفوف بخطوط فاصلة ===== */
 #lines .gtab th{padding:0 4px!important;font-size:11px!important;height:23px!important}
 #lines .gtab td{padding:0 4px!important;font-size:12.5px!important;height:24px!important}
