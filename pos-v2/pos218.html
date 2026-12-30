@@ -4289,19 +4289,15 @@ function doPrint(pdf){
 function printA4(){
   var el=document.getElementById("rcpt");
   if(!el||!S.inv)return;
-  /* تحذير: لو البرنامج مفتوح بالطباعة الصامتة، الورقة هتطلع على الطابعة الافتراضية (الإبسون) */
-  try{
-    var _c=cfg();var _pn=_c.prnA||'Kyocera TASKalfa 3500i KX';
-    if(!confirm('طباعة A4\n\nلو البرنامج مفتوح بالطباعة الصامتة (--kiosk-printing)، الورقة هتطلع على الطابعة الافتراضية في ويندوز — يعني الإبسون.\n\nعايز تكمل؟ (لـ Kyocera: افتح البرنامج من نافذة A4 أو شغّل 1-kyocera.bat)'))return;
-  }catch(e){}
-  
+  /* A4 بيتطبع من نافذة تانية — رسالة واحدة قصيرة */
+  try{ if(!confirm('A4 هيتطبع من نافذة تانية — تفتحها؟')) return; }catch(e){}
   var w=window.open("","_blank");
   if(!w){alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.");return}
   var css='@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000;font-size:12.5pt;line-height:1.7}'
    +'img{max-width:55mm;height:auto;display:block;margin:0 auto}table{width:100%;border-collapse:collapse;font-size:12pt}td,th{padding:3px 4px;border-bottom:1px solid #ddd}'
    +'.rc-h{text-align:center;font-size:17pt;font-weight:800;margin-bottom:6px}';
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+esc(String(S.inv.no||""))+' — A4</title><style>'+css+'</style></head><body>'+el.innerHTML+'</body></html>');
-  w.document.close();w.focus();setTimeout(function(){w.print()},700);
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+esc(String(S.inv.no||""))+' — A4</title><style>'+css+'@media print{#pbar{display:none!important}}</style></head><body>'+el.innerHTML+'<div id="pbar" style="text-align:center;margin:18px 0"><button onclick="window.print()" style="font-size:16px;padding:10px 28px">طباعة</button><p style="font-size:11pt;color:#555;margin-top:8px">لو الورقة مش على Kyocera: اقفل النافذة دي وافتح البرنامج من pos-a4.bat</p></div></body></html>');
+  w.document.close();w.focus();
 }
 $("m-print").addEventListener("click",function(){doPrint(false)});
 $("m-pdf").addEventListener("click",function(){doPrint(true)});
