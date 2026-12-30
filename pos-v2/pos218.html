@@ -4289,6 +4289,12 @@ function doPrint(pdf){
 function printA4(){
   var el=document.getElementById("rcpt");
   if(!el||!S.inv)return;
+  /* تحذير: لو البرنامج مفتوح بالطباعة الصامتة، الورقة هتطلع على الطابعة الافتراضية (الإبسون) */
+  try{
+    var _c=cfg();var _pn=_c.prnA||'Kyocera TASKalfa 3500i KX';
+    if(!confirm('طباعة A4\n\nلو البرنامج مفتوح بالطباعة الصامتة (--kiosk-printing)، الورقة هتطلع على الطابعة الافتراضية في ويندوز — يعني الإبسون.\n\nعايز تكمل؟ (لـ Kyocera: افتح البرنامج من نافذة A4 أو شغّل 1-kyocera.bat)'))return;
+  }catch(e){}
+  
   var w=window.open("","_blank");
   if(!w){alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.");return}
   var css='@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000;font-size:12.5pt;line-height:1.7}'
