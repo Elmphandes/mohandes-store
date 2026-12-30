@@ -4114,15 +4114,34 @@ function waOpen(ph,text){
   var _loc=waLocal(ph)||String(ph||"").replace(/[^0-9]/g,"");
   var n=waNum(_loc)||_loc;
   if(!n){alert("مفيش رقم تليفون");return false}
-  var enc=encodeURIComponent(String(text||""));
+  var body=String(text||"");
+  var enc=encodeURIComponent(body);
   var app="whatsapp://send?phone="+n+"&text="+enc;
   var web="https://wa.me/"+n+"?text="+enc;
-  /* wa.me بيفتح التطبيق لو متسطب، أو واتساب ويب — من غير أي نافذة زيادة */
-  var _unused=app;
-  /* افتح wa.me في تاب جديد — ولو المتصفح منع التاب، بنعرض زرار بيدوس عليه */
+  var isMob=/Android|iPhone|iPad|iPod|Mobile|WhatsApp/i.test(navigator.userAgent||"");
+  /* ١) على الموبيل: شيت المشاركة — بيفتح واتساب وغيره من غير تاب جديد */
+  if(isMob){
+    try{
+      if(navigator.share){
+        navigator.share({text:body}).then(function(){window.__waShared=1}).catch(function(){});
+        return true;
+      }
+    }catch(eSH){}
+  }
+  /* ٢) نفس الصفحة: مخطط واتساب المباشر (مش بينقل الصفحة بعيد) */
+  if(isMob){
+    try{ location.href=app; return true }catch(eAP){}
+  }
+  /* ٣) سطح المكتب: wa.me في تاب جديد، ولو المتصفح منعه نعرض زرار */
   var w=null;
   try{ w=window.open(web,"_blank") }catch(e){ w=null }
-  if(!w)waLinkFallback(web);
+  if(w){
+    /* ٤) لو التاب اتمنع ضمنياً (متصفح الموبيل) — نروح لنفس الصفحة */
+    try{ if(!w.closed && w.location && w.location.href==="about:blank"){ w.close(); location.href=web; return true } }catch(e2){}
+    return true;
+  }
+  try{ location.href=web; return true }catch(e3){}
+  waLinkFallback(web);
   return true;
 }
 function waLinkFallback(url){
@@ -4203,7 +4222,8 @@ function waSend(phone,inv){
   if(!n){waAskPhone(phone||"",function(v){if(inv)inv.phone=v;waSend(v,inv)});return}
   if(!inv||!inv.no){alert("الفاتورة لسه مااتحفظتش — استنى ثانية وجرّب تاني");return}
   waOpen(n,waBody(inv));
-  waToast("الإيصال اتفتح في واتساب في تاب جديد — اضغط إرسال هناك وارجع للتاب ده. الفاتورة #"+inv.no+" محفوظة.");
+  var _mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"");
+  waToast(_mob?("اتفتح واتساب — دوس إرسال هناك وارجع للبرنامج. الفاتورة #"+inv.no+" محفوظة."):("الإيصال اتفتح في واتساب في تاب جديد — اضغط إرسال هناك وارجع للتاب ده. الفاتورة #"+inv.no+" محفوظة."));
   note("الإيصال اتفتح في واتساب (فاتورة #"+inv.no+")");
 }
 
