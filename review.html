@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قيّمنا على جوجل — مكتبة المهندس</title>
+<meta name="description" content="قيّم مكتبة المهندس على جوجل في دقيقة واحدة.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b1f4d">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --navy:#0b1f4d; --blue:#1440a0; --gold:#f6ba28; --ink:#0f172a; --muted:#5b6b8c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(170deg,#0b1f4d 0%,#12306e 55%,#1440a0 100%);
+    color:#fff; font-family:"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color:transparent;
+  }
+  .card{
+    width:100%; max-width:420px; background:#fff; color:var(--ink);
+    border-radius:26px; padding:26px 22px 24px; text-align:center;
+    box-shadow:0 22px 60px rgba(3,10,30,.45);
+  }
+  .brand{display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:4px}
+  .brand b{font-size:20px; color:var(--navy); letter-spacing:0}
+  .brand span{font-size:20px; color:var(--gold)}
+  .sub{font-size:12.5px; color:var(--muted); margin:0 0 16px}
+  .stars{position:relative; display:inline-block; font-size:34px; line-height:1; letter-spacing:2px; direction:ltr; unicode-bidi:isolate}
+  .stars .bg{color:#dfe5ef}
+  .stars .fg{position:absolute; top:0; left:0; width:0; overflow:hidden; color:var(--gold); white-space:nowrap}
+  .rating{font-size:38px; font-weight:800; color:var(--navy); margin:10px 0 2px; line-height:1}
+  .count{font-size:14px; color:var(--muted); margin:0 0 20px}
+  .cta{
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    width:100%; padding:17px 18px; border:0; border-radius:16px;
+    background:linear-gradient(135deg,#f6ba28,#ffd35c); color:#2a1a00;
+    font-size:18px; font-weight:800; font-family:inherit; text-decoration:none;
+    box-shadow:0 8px 20px rgba(246,186,40,.42);
+  }
+  .cta:active{transform:translateY(1px)}
+  .note{font-size:13.5px; color:var(--muted); margin:14px 0 0}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><span>📚</span><b>مكتبة المهندس</b></div>
+  <p class="sub">العبور — الشباب، أول السبعين</p>
+
+  <div class="stars" aria-hidden="true">
+    <span class="bg">★★★★★</span>
+    <span class="fg" id="starfill">★★★★★</span>
+  </div>
+  <div class="rating" id="rating">٤.٦</div>
+  <p class="count" id="count">٤٥ تقييم على جوجل</p>
+
+  <a class="cta" id="cta" href="#" rel="noopener">قيّمنا على جوجل <span>⭐</span></a>
+  <p class="note">دقيقة واحدة وبتفرق معانا جداً</p>
+</main>
+
+<script>
+/* ==== كل حاجة تتغير من هنا ==== */
+var MH_REVIEW = {
+  rating: 4.6,          /* التقييم */
+  count: 45,            /* عدد التقييمات */
+  url: 'https://search.google.com/local/writereview?placeid=ChIJB8KLMQoFWBQRwcaOS--BGtU'
+};
+/* ============================== */
+(function(){
+  var ar = '٠١٢٣٤٥٦٧٨٩';
+  function toAr(s){ return String(s).replace(/[0-9]/g, function(d){ return ar[+d]; }); }
+  var pct = Math.max(0, Math.min(100, (MH_REVIEW.rating / 5) * 100));
+  document.getElementById('starfill').style.width = pct + '%';
+  document.getElementById('rating').textContent = toAr(MH_REVIEW.rating.toFixed(1));
+  document.getElementById('count').textContent = toAr(MH_REVIEW.count) + ' تقييم على جوجل';
+  var cta = document.getElementById('cta');
+  cta.href = MH_REVIEW.url;
+})();
+</script>
+</body>
+</html>
