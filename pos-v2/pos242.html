@@ -5971,6 +5971,7 @@ function tbPrint(cash,ar,inv,ap,deb,cre,diff){
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("tbGo");if(b)b.addEventListener("click",tbGo)});
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-stmt]"):null;if(!b)return;e.preventDefault();supStmt(b.getAttribute("data-stmt"));});
 
 function invPanel(n){
   var h='<h2>'+esc(n)+'</h2>';
@@ -6023,7 +6024,6 @@ document.addEventListener("click",function(e){
     var box2=card.querySelector("[data-pbox]");box2.innerHTML=editBox(t.getAttribute("data-edit"));box2.hidden=false;return;
   }
   if(t.hasAttribute("data-inv")){invPanel(t.getAttribute("data-inv"));return}
-  if(t.hasAttribute("data-stmt")){supStmt(t.getAttribute("data-stmt"));return}
   if(t.hasAttribute("data-open")){
     var box3=card.querySelector("[data-pbox]");box3.innerHTML=openBox(t.getAttribute("data-open"));box3.hidden=false;return;
   }
