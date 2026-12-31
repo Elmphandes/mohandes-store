@@ -4205,8 +4205,7 @@ function printBkIsolated(pages){
       +'.pg{width:80mm;margin:0;padding:0;page-break-after:always;break-after:page}'
       +'.pg:last-child{page-break-after:auto;break-after:auto}'
       +css
-      +'</style></head><body>'+body+'
-</body></html>');
+      +'</style></head><body>'+body+'</body></html>');
     d.close();
     setTimeout(function(){
       try{f.contentWindow.focus();f.contentWindow.print()}catch(e1){}
@@ -4530,8 +4529,7 @@ function prRuler(){
    +'<div style="margin-top:2mm">'+marks+'</div>'
    +'<p style="margin-top:2mm">نهاية المحتوى — أي فراغ بعد كده معناه إن الورق أعرض من '+w+' مم</p>'
    +'<hr class="r"><p style="font-size:8pt">'+new Date().toLocaleString('ar-EG')+'</p></div>'
-   +'
-</body></html>';
+   +'</body></html>';
   var win=window.open("","_blank");
   if(!win){alert("المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة");return}
   win.document.write(html);win.document.close();win.focus();
@@ -4558,8 +4556,7 @@ function printA4(){
   var css='@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000;font-size:12.5pt;line-height:1.7}'
    +'img{max-width:55mm;height:auto;display:block;margin:0 auto}table{width:100%;border-collapse:collapse;font-size:12pt}td,th{padding:3px 4px;border-bottom:1px solid #ddd}'
    +'.rc-h{text-align:center;font-size:17pt;font-weight:800;margin-bottom:6px}';
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+esc(String(S.inv.no||""))+' — A4</title><style>'+css+'@media print{#pbar{display:none!important}}</style></head><body>'+el.innerHTML+'<div id="pbar" style="text-align:center;margin:18px 0"><button onclick="window.print()" style="font-size:16px;padding:10px 28px">طباعة</button><p style="font-size:11pt;color:#555;margin-top:8px">لو الورقة مش على Kyocera: اقفل النافذة دي وافتح البرنامج من pos-a4.bat</p></div>
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+esc(String(S.inv.no||""))+' — A4</title><style>'+css+'@media print{#pbar{display:none!important}}</style></head><body>'+el.innerHTML+'<div id="pbar" style="text-align:center;margin:18px 0"><button onclick="window.print()" style="font-size:16px;padding:10px 28px">طباعة</button><p style="font-size:11pt;color:#555;margin-top:8px">لو الورقة مش على Kyocera: اقفل النافذة دي وافتح البرنامج من pos-a4.bat</p></div></body></html>');
   w.document.close();w.focus();
 }
 $("m-print").addEventListener("click",function(){doPrint(false)});
@@ -5014,8 +5011,7 @@ function printRep(){
     +'h2{font-size:13px;margin:14px 0 6px}table{width:100%;border-collapse:collapse;font-size:11px}'
     +'th,td{border:1px solid #bbb;padding:4px 5px;text-align:right}td .sm{font-size:9px;color:#555}'
     +'.empty{color:#666;font-size:11px}@page{size:A4;margin:12mm}</style></head><body>'
-    +head+repHTML(200)+'
-</body></html>');
+    +head+repHTML(200)+'</body></html>');
   d.close();
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}},350);
 }
@@ -5029,8 +5025,7 @@ function repA4HTML(){
     +'.kpi{border:1px solid #999;border-radius:6px;padding:6px 8px}.kpi .kl{font-size:10px;color:#444}.kpi .kv{font-size:14px;font-weight:800}'
     +'h2{font-size:13px;margin:14px 0 6px}table{width:100%;border-collapse:collapse;font-size:11px}'
     +'th,td{border:1px solid #bbb;padding:4px 5px;text-align:right}td .sm{font-size:9px;color:#555}'
-    +'.empty{color:#666;font-size:11px}@page{size:A4;margin:12mm}</style></head><body>'+head+repHTML(200)+'
-</body></html>';
+    +'.empty{color:#666;font-size:11px}@page{size:A4;margin:12mm}</style></head><body>'+head+repHTML(200)+'</body></html>';
 }
 $("rpdf").addEventListener("click",function(){
   if(!REP)return;
@@ -5075,8 +5070,7 @@ $("rcsv").addEventListener("click",function(){
   var html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'
     +'<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>تقرير</x:Name>'
     +'<x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
-    +'</head><body>'+x+'
-</body></html>';
+    +'</head><body>'+x+'</body></html>';
   var b=new Blob(["\ufeff"+html],{type:"application/vnd.ms-excel;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="تقرير-"+R.from+"-"+R.to+".xls";
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
@@ -5916,8 +5910,7 @@ function supStmtPrint(n,open,rows){
     x+='<tr>'+td(r.date)+td(r.ty+(r.desc?' — '+r.desc:''))+td(r.debit?m(r.debit):"")+td(r.credit?m(r.credit):"")+td(m(bal),1)+'</tr>';}
   x+='</table>';
   var w=window.open("","_blank");
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب مورد</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب مورد</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 /* ===== ميزان المراجعة ===== */
@@ -5974,8 +5967,7 @@ function tbPrint(cash,ar,inv,ap,deb,cre,diff){
    +'<tr>'+td("الإجمالي",1)+td(m(deb),1)+td(m(cre),1)+'</tr>'
    +'<tr>'+td("الفرق",1)+td(m(diff),1)+td("")+'</tr></table>';
   var w=window.open("","_blank");
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ميزان المراجعة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ميزان المراجعة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("tbGo");if(b)b.addEventListener("click",tbGo)});
@@ -6531,15 +6523,13 @@ $("lfilters").addEventListener("click",function(e){
 });
 $("lcsv").addEventListener("click",function(){
   if(!LED)return;
-  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+ledgerTableHTML()+'
-</body></html>'],{type:"application/vnd.ms-excel"});
+  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+ledgerTableHTML()+'</body></html>'],{type:"application/vnd.ms-excel"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ledger-"+LED.from+"_"+LED.to+".xls";a.click();
 });
 $("lprint").addEventListener("click",function(){
   if(!LED)return;
   var w=window.open("","_blank");
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>دفتر الخزينة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:4px}</style></head><body>'+ledgerTableHTML()+'
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>دفتر الخزينة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:4px}</style></head><body>'+ledgerTableHTML()+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 });
 $("sfilters").addEventListener("click",function(e){
@@ -6550,15 +6540,13 @@ $("sfilters").addEventListener("click",function(e){
 });
 $("scsv").addEventListener("click",function(){
   if(!STK)return;
-  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+stockTableHTML()+'
-</body></html>'],{type:"application/vnd.ms-excel"});
+  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+stockTableHTML()+'</body></html>'],{type:"application/vnd.ms-excel"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="stock-"+STK.from+"_"+STK.to+".xls";a.click();
 });
 $("sprint").addEventListener("click",function(){
   if(!STK)return;
   var w=window.open("","_blank");
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>رصيد المخزن</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:4px}</style></head><body>'+stockTableHTML()+'
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>رصيد المخزن</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:4px}</style></head><body>'+stockTableHTML()+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 });
 document.addEventListener("keydown",function(e){
@@ -6943,8 +6931,7 @@ function poPrint(o){
    +'<div style="margin-bottom:6px">المورد: '+esc(o.sup||"")+(o.phone?' — '+esc(o.phone):'')+'</div>'
    +'<table><tr>'+td("الكود",1)+td("الصنف",1)+td("الكمية",1)+td("سعر الشراء",1)+td("الإجمالي",1)+'</tr>'+x
    +'<tr>'+td("الإجمالي",1)+td("",1)+td("",1)+td("",1)+td(m(tot),1)+'</tr></table>'
-   +'<div style="margin-top:10px;font-size:11px">التوقيع: ____________</div>
-</body></html>';
+   +'<div style="margin-top:10px;font-size:11px">التوقيع: ____________</div></body></html>';
   var w=window.open("","_blank");w.document.write(h);w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 function poWa(o){
@@ -7076,8 +7063,7 @@ function custPrint(d){
   for(var j=0;j<rows.length;j++){var r=rows[j];x+='<tr>'+td(r.d)+td(r.ty+(r.desc?' — '+r.desc:''))+td(r.debit?m(r.debit):"")+td(r.credit?m(r.credit):"")+'</tr>'}
   x+='</table>';
   var w=window.open("","_blank");
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 /* ===== باركود Code39 للكارت ===== */
@@ -7148,8 +7134,7 @@ function printCard(c){
    +'<div class="ph">'+esc(c.phone||"")+'</div><div class="no">كارت رقم: '+esc(c.card)+'</div>'
    +'<img src="'+img+'" alt=""><div style="margin-top:8px;height:16mm">'+bcSvg(String(c.card))+'</div>'
    +'<div style="font-size:11px;letter-spacing:1px;direction:ltr;font-family:monospace">'+esc(String(c.card))+'</div>'
-   +'<div style="font-size:11px;margin-top:4px">اعرض الكارت عند الشراء لجمع النقاط</div></div>
-</body></html>');
+   +'<div style="font-size:11px;margin-top:4px">اعرض الكارت عند الشراء لجمع النقاط</div></div></body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 /* ===== مطابقة العميل بالتليفون المكتوب على الفاتورة ===== */
@@ -7417,8 +7402,7 @@ function shiftPrint(d){
    +'<tr><td><b>المتوقع في الدرج</b></td><td><b>'+m(d.expected)+'</b></td></tr>'
    +'<tr><td>الكاش الفعلي</td><td>'+m(d.actual)+'</td></tr>'
    +'<tr><td><b>الفرق</b></td><td><b>'+m(d.diff)+' — '+esc(d.status)+'</b></td></tr></table>'
-   +'<p style="font-size:11px">طُبع في '+new Date().toLocaleString("ar-EG")+'</p>
-</body></html>');
+   +'<p style="font-size:11px">طُبع في '+new Date().toLocaleString("ar-EG")+'</p></body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
 
@@ -7591,8 +7575,7 @@ function lblPrint(){
   body+='</div>';
   var win=window.open("","_blank");
   if(!win){alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.");return}
-  win.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملصقات</title><style>'+css+'</style></head><body>'+body+'
-</body></html>');
+  win.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملصقات</title><style>'+css+'</style></head><body>'+body+'</body></html>');
   win.document.close();win.focus();setTimeout(function(){win.print()},600);
 }
 $("lq").addEventListener("input",lblFind);
@@ -8223,8 +8206,7 @@ function closePrint(){
    +'<p style="font-family:Tahoma;font-size:11.5px">ملاحظات: '+esc($("clNote").value||"—")+' — المستخدم: '+esc((S.user&&S.user.name)||"")+' — '+esc(new Date().toLocaleString("ar-EG"))+'</p>';
   var w=window.open("","_blank");
   if(!w){alert("المتصفح منع فتح نافذة الطباعة");return}
-  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقفيلة '+esc(_pday)+'</title></head><body>'+h+'
-</body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقفيلة '+esc(_pday)+'</title></head><body>'+h+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},500);
 }
 function closeDel(no){
@@ -10444,8 +10426,7 @@ document.addEventListener("click",function(e){
     h+='<tr><td>'+_shEsc(r.n)+'</td><td>'+_shEsc(r.c)+'</td><td>'+_shEsc(r.g)+'</td><td>'+r.q+'</td><td>'+r.th+'</td><td>'+r.sug+'</td><td>'+(r.flo?_shEsc(String(r.flo).slice(0,10)):"")+'</td></tr>';
   }
   h+='</table>';
-  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+h+'
-</body></html>'],{type:'application/vnd.ms-excel'});
+  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+h+'</body></html>'],{type:'application/vnd.ms-excel'});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="نواقص-"+_shToday()+".xls";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},400);
 });
 document.addEventListener("click",function(e){
