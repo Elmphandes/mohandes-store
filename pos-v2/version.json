@@ -1,1 +1,1 @@
-{"build": "pos276.html", "note": "bookings panel closes before actions (edit/deliver/cancel) so the form shows", "updated": "2027-01-01"}
+{"build": "pos278.html", "note": "cancel asks PIN inline; full cards restored", "updated": "2027-01-01"}
