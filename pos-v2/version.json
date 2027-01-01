@@ -1,1 +1,1 @@
-{"build": "pos297.html", "note": "cashback rule: name starting with digit = no cashback", "updated": "2027-01-02"}
+{"build": "pos298.html", "note": "cashback = no leading digit OR plus; no discount on cashback invoices", "updated": "2027-01-02"}
