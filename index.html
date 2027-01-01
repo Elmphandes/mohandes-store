@@ -1352,7 +1352,61 @@ a.setAttribute("href",parts[0]+"?text="+encodeURIComponent(tidy(t)));
 },true);
 });
 })();</script>
-<script>/* keeps the count pill of each section in sync with its cards */(function(){
+<style id="mh2-uber-css">
+.mh2-uber{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px dashed #94a3b8;background:#f8fafc;border-radius:12px;padding:10px;margin:8px 0}
+.mh2-uber b{font-size:13.5px;color:#0b1f4d}
+.mh2-uber small{flex-basis:100%;font-size:12px;color:#5b6b86;line-height:1.6}
+.mh2-uber a,.mh2-uber button{font:800 13px inherit;font-family:inherit;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;text-decoration:none;background:#000;color:#fff}
+.mh2-uber button:disabled,.mh2-uber a.off{background:#cbd5e1;color:#334155;cursor:default}
+.mh2-uber .mh2-uberx{background:#eef2f9;color:#0b1f4d;padding:7px 11px;font-size:12px}
+</style>
+<script>/*v223: العميل يحجز أوبر بنفسه — التوصيل يتشال من الإجمالي */
+(function(){
+window.mhUberSelf=!!window.mhUberSelf;
+var SHOP=[30.2592152,31.4735719];
+function loc(){var s=window.mhLoc||"",m=/[?&]q=(-?[\d.]+),(-?[\d.]+)/.exec(s);if(!m)return null;var a=parseFloat(m[1]),b=parseFloat(m[2]);return (isFinite(a)&&isFinite(b))?{lat:a,lon:b}:null}
+function phone(){try{var u=navigator.userAgent||"";if(/Android|iPhone|iPad|iPod|Mobile|Windows Phone|Opera Mini/i.test(u))return true;if(navigator.maxTouchPoints>1&&/Macintosh/.test(u))return true}catch(e){}return false}
+function href(){
+ var L=loc();if(!L)return "";
+ return "https://m.uber.com/ul/?action=setPickup"
+  +"&pickup[latitude]="+SHOP[0]+"&pickup[longitude]="+SHOP[1]+"&pickup[nickname]="+encodeURIComponent("مكتبة المهندس")
+  +"&dropoff[latitude]="+L.lat+"&dropoff[longitude]="+L.lon+"&dropoff[nickname]="+encodeURIComponent("مكانك");
+}
+function paintRow(){
+ var row=document.getElementById("mh2-uberrow");if(!row)return;
+ var L=loc(),on=!!window.mhUberSelf;
+ if(on){
+  row.innerHTML='<b>🚕 أوبر</b><small>التوصيل: انت بتحجزه على أوبر — اتشال من الإجمالي.</small><button type="button" class="mh2-uberx" id="mh2-uberoff">رجّع التوصيل العادي</button>';
+  row.querySelector("#mh2-uberoff").onclick=function(){window.mhUberSelf=false;paintRow();if(window.mhPaint)window.mhPaint()};
+  return;
+ }
+ if(!L){
+  row.innerHTML='<b>🚕 تحب تحجز أوبر بنفسك؟</b><button type="button" disabled>احجز أوبر للتوصيل</button><small>حدد لوكيشنك الأول فوق، وبعدها الزرار هيشتغل ويفتح أوبر بالاستلام من المكتبة والتسليم على مكانك.</small>';
+  return;
+ }
+ if(!phone()){
+  row.innerHTML='<b>🚕 تحب تحجز أوبر بنفسك؟</b><button type="button" disabled>افتح من الموبايل</button><small>لينك أوبر بيشتغل على الموبايل بس.</small>';
+  return;
+ }
+ var a=href();
+ row.innerHTML='<b>🚕 تحب تحجز أوبر بنفسك؟</b><a id="mh2-ubergo" href="'+a+'" target="_blank" rel="noopener noreferrer">احجز أوبر للتوصيل</a><small>هيفتح أوبر بالاستلام من المكتبة والتسليم على مكانك. لو حجزت، التوصيل بتاعنا بيتشال من الإجمالي.</small>';
+ row.querySelector("#mh2-ubergo").addEventListener("click",function(){
+  window.mhUberSelf=true;
+  setTimeout(function(){paintRow();if(window.mhPaint)window.mhPaint()},50);
+ });
+}
+function build(){
+ var locrow=document.getElementById("mh2-locrow"),cart=document.getElementById("cart");
+ if(!cart)return;
+ var row=document.createElement("div");
+ row.className="mh2-uber";row.id="mh2-uberrow";
+ if(locrow&&locrow.parentNode)locrow.parentNode.insertBefore(row,locrow.nextSibling);
+ else{var pay=cart.querySelector("#cwa");if(pay&&pay.parentNode)pay.parentNode.insertBefore(row,pay);else cart.appendChild(row)}
+ paintRow();
+ setInterval(function(){var box=document.getElementById("cart");if(!box||box.hidden)return;var cur=document.getElementById("mh2-uberrow");if(!cur)return;var want=loc()?1:0;var has=cur.querySelector("a#mh2-ubergo")?1:0;if(want!==has&&!window.mhUberSelf)paintRow()},1500);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+})();</script><script>/* keeps the count pill of each section in sync with its cards */(function(){
 function ar(n){var d="\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669",t="",x=n;do{t=d.charAt(x%10)+t;x=Math.floor(x/10)}while(x>0);return t}
 var ps=document.querySelectorAll(".sh .pill[data-cu]");
 for(var i=0;i<ps.length;i++){var p=ps[i],el=p;
@@ -1370,7 +1424,7 @@ function totalTxt(){var e=document.getElementById("ct");return e?String(e.textCo
 function priceOf(a){try{var li=a.closest("li"),ad=li&&li.querySelector(".add"),p=ad&&ad.getAttribute("data-p");if(p)return String(p)}catch(x){}var m=/الإجمالي: ?([0-9.]+)/.exec(a.getAttribute("href")||"");return m?m[1]:""}
 var PAY="";
 function linesArr(){var out=[],rows=document.querySelectorAll("#clist .ci"),i,r,n,q,p;for(i=0;i<rows.length;i++){r=rows[i];n=((r.querySelector(".cn")||{}).textContent||"").trim();q=parseInt(r.getAttribute("data-q")||((r.querySelector(".cq b")||{}).textContent||"1"),10)||1;p=parseFloat(r.getAttribute("data-p")||"0");if(!(p>0)){p=parseFloat(((r.querySelector(".cp")||{}).textContent||"0").replace(/[^0-9.]/g,""))||0;if(q>0)p=Math.round(p/q*100)/100}if(n)out.push({code:r.getAttribute("data-c")||"",name:n,qty:q,price:p})}return out}
-window.mhOrderPayload=function(){var o={v:1,order:window.mhOrderNo||"",ts:new Date().toISOString(),name:val("mh2-cname"),phone:val("mh2-cphone"),address:val("mh2-caddr"),delivery:window.mhPickup?"استلام من الفرع":"توصيل",pay:PAY||"",src:"cart"};try{o.lines=linesArr();o.count=o.lines.reduce(function(a,b){return a+b.qty},0);o.subtotal=Math.round(o.lines.reduce(function(a,b){return a+b.qty*b.price},0)*100)/100}catch(x){o.lines=[];o.count=0;o.subtotal=0}var dv=parseFloat(((document.getElementById("cdval")||{}).textContent||"0").replace(/[^0-9.]/g,""))||0;o.disc=Math.round(dv*100)/100;o.total=Math.round((o.subtotal-o.disc)*100)/100;o.deliv=null;try{if(!window.mhPickup&&window.mhDelivQuote){var qq=window.mhDelivQuote();if(qq&&qq.fee!=null)o.deliv=qq.fee}}catch(x){}o.payable=o.deliv==null?o.total:Math.round((o.total+o.deliv)*100)/100;return o};
+window.mhOrderPayload=function(){var o={v:1,order:window.mhOrderNo||"",ts:new Date().toISOString(),name:val("mh2-cname"),phone:val("mh2-cphone"),address:val("mh2-caddr"),delivery:window.mhPickup?"استلام من الفرع":(window.mhUberSelf?"توصيل (العميل بيحجز أوبر)":"توصيل"),pay:PAY||"",src:"cart"};try{o.lines=linesArr();o.count=o.lines.reduce(function(a,b){return a+b.qty},0);o.subtotal=Math.round(o.lines.reduce(function(a,b){return a+b.qty*b.price},0)*100)/100}catch(x){o.lines=[];o.count=0;o.subtotal=0}var dv=parseFloat(((document.getElementById("cdval")||{}).textContent||"0").replace(/[^0-9.]/g,""))||0;o.disc=Math.round(dv*100)/100;o.total=Math.round((o.subtotal-o.disc)*100)/100;o.deliv=null;try{if(!window.mhPickup&&window.mhDelivQuote){var qq=window.mhDelivQuote();if(qq&&qq.fee!=null)o.deliv=qq.fee}}catch(x){}o.payable=o.deliv==null?o.total:Math.round((o.total+o.deliv)*100)/100;return o};
 function send(o){o.kind="order";o.ts=new Date().toISOString();o.order=window.mhOrderNo||"";o.code=window.mhCode||"";o.page=String(location.href).slice(0,120);try{o.lines=linesArr();o.count=o.lines.reduce(function(a,b){return a+b.qty},0);window.mhLastPayload=window.mhOrderPayload();window.mhLastPayload.src=o.src||"cart"}catch(x){}
 try{var k="mh-ord-"+o.phone+"-"+(o.order||String(o.items).slice(0,40))+"-"+o.total;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(x){}
 var body=JSON.stringify(o);
@@ -1427,7 +1481,9 @@ function quote(){
  var C=cfg(),d=km(c);
  if(!(d>=0)||!isFinite(d))return null;
  var fee=Math.round((C.base||0)+(C.perkm||0)*d);
- return {km:Math.round(d*10)/10, fee:fee, far:d>(C.maxkm||15)};
+ var self=!!window.mhUberSelf;
+ if(self)fee=0;
+ return {km:Math.round(d*10)/10, fee:fee, far:d>(C.maxkm||15), self:self};
 }
 window.mhDelivQuote=quote;
 function delivRow(){var r=document.getElementById("mh-deliv-row");if(r)return r;r=document.createElement("p");r.id="mh-deliv-row";r.className="ctot";r.hidden=true;var a=document.getElementById("cfree"),l=document.getElementById("clist");if(a&&a.parentNode)a.parentNode.insertBefore(r,a);else if(l&&l.parentNode)l.parentNode.appendChild(r);return r}
@@ -1435,8 +1491,10 @@ function paint(){var r=delivRow(),q=quote(),cf=document.getElementById("cfree"),
  if(window.mhPickup){r.hidden=false;r.innerHTML="🏬 استلام من الفرع: مفيش مصاريف توصيل";if(cf)cf.hidden=true;return}
  if(!q){r.hidden=true;r.innerHTML="";if(cf)cf.hidden=false;return}
  r.hidden=false;if(cf)cf.hidden=true;
+ if(q.self){r.innerHTML="🚕 التوصيل: انت بتحجزه على أوبر<br>الإجمالي: <b>"+money(t)+"</b> جنيه (من غير توصيل)";return}
  r.innerHTML="🚚 التوصيل داخل مدينة العبور: <b>~"+money(q.fee)+"</b> جنيه <small>(تقديري)</small><br>الإجمالي مع التوصيل: <b>"+money(t+q.fee)+"</b> جنيه"
   +(q.far?'<br><small>المسافة بعيدة — لو أنت بره العبور، الشحن بيتحدد على واتساب.</small>':"")}
+window.mhPaint=paint;
 var prev=window.mhCart;
 window.mhCart=function(base){if(typeof prev==="function"){try{prev(base)}catch(e){}}if(base>0&&!window.mhOrderNo){try{window.mhOrderNo=newNo()}catch(e){}}try{if(window.mhOrderNo)localStorage.setItem("mh-ordno",window.mhOrderNo)}catch(e){}paint()};
 var lastLoc="";
@@ -1444,7 +1502,8 @@ setInterval(function(){var box=document.getElementById("cart");if(!box||box.hidd
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest("#cship-d")||t.closest("#cship-p"))setTimeout(paint,0)},true);
 var cm=window.cartMsg;
 if(typeof cm==="function"){window.cartMsg=function(){var s=cm.apply(this,arguments);if(!s)return s;var q=quote();
- if(q)s+="\nالتوصيل داخل العبور (تقديري): "+q.fee+" جنيه\nالإجمالي مع التوصيل: "+(cartTotal()+q.fee)+" جنيه";
+ if(q&&q.self)s+="\nالتوصيل: انت بتحجزه على أوبر";
+ else if(q)s+="\nالتوصيل داخل العبور (تقديري): "+q.fee+" جنيه\nالإجمالي مع التوصيل: "+(cartTotal()+q.fee)+" جنيه";
  if(window.mhOrderNo){s+="\nرقم الطلب: "+window.mhOrderNo;s+="\nتابع طلبك: "+location.origin+location.pathname.replace(/[^\/]*$/,"")+"status.html?no="+window.mhOrderNo}return s}}
 window.mhNewNo=function(){return newNo()};
 function waOrderTxt(no){
@@ -1456,13 +1515,14 @@ function waOrderTxt(no){
   L.push("- "+n.trim()+" ×"+qq.replace(/[^\d]/g,"")+(p?" = "+p.replace(/[^\d.]/g,"")+" جنيه":""))}
  var tt=cartTotal(),qq2=quote(),dl,tot;
  if(window.mhPickup){dl="التوصيل: استلام من الفرع";tot=money(tt)}
+ else if(qq2&&qq2.self){dl="التوصيل: انت بتحجزه على أوبر";tot=money(tt)}
  else if(qq2){dl="التوصيل: "+money(qq2.fee)+" جنيه";tot=money(tt+qq2.fee)}
  else{dl="التوصيل: بيتحدد على واتساب";tot=money(tt)}
  var s="طلب "+no+"\n"+nm+" — "+ph+"\n";
  if(!window.mhPickup&&ad)s+="العنوان: "+ad.slice(0,80)+"\n";
  return s+L.join("\n")+"\n"+dl+"\nالإجمالي: "+tot+" جنيه\nتابع طلبك: "+location.origin+location.pathname.replace(/[^\/]*$/,"")+"status.html?no="+no;
 }
-function mhCashOrder(no){try{var U2="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";var rows=document.querySelectorAll("#clist .ci"),items=[],i,r,n,qq,p,sum=0;for(i=0;i<rows.length;i++){r=rows[i];n=((r.querySelector(".cn")||{}).textContent||"").trim();qq=parseInt(((r.querySelector(".cq b")||{}).textContent||"1").replace(/[^0-9]/g,""),10)||1;p=parseFloat(((r.querySelector(".cp")||{}).textContent||"0").replace(/[^0-9.]/g,""))||0;var un=parseFloat(r.getAttribute("data-p")||"0");if(!(un>0))un=qq>0?p/qq:p;if(n){items.push({n:n,c:r.getAttribute("data-c")||"",q:qq,p:un});sum=sum+qq*un}}if(!items.length)return;var nm="",ph="";try{nm=((document.getElementById("mh2-cname")||{}).value||"").trim()}catch(e){}try{ph=((document.getElementById("mh2-cphone")||{}).value||"").trim()}catch(e){}var tot=Math.round(sum*100)/100;fetch(U2,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:"site",kind:"worder",order:{no:no,name:nm,phone:ph,delivery:window.mhPickup?"استلام من الفرع":"توصيل",total:tot,note:"",items:items}}),cache:"no-store",credentials:"omit",redirect:"follow"}).catch(function(){});}catch(e){}}
+function mhCashOrder(no){try{var U2="https://script.google.com/macros/s/AKfycbyk83MSZNjPwNVvIBCfwM2IiUr0Uva87GzhzunjNGiYFUFVNB6PAUn1Yn_34b4zhTE3ow/exec";var rows=document.querySelectorAll("#clist .ci"),items=[],i,r,n,qq,p,sum=0;for(i=0;i<rows.length;i++){r=rows[i];n=((r.querySelector(".cn")||{}).textContent||"").trim();qq=parseInt(((r.querySelector(".cq b")||{}).textContent||"1").replace(/[^0-9]/g,""),10)||1;p=parseFloat(((r.querySelector(".cp")||{}).textContent||"0").replace(/[^0-9.]/g,""))||0;var un=parseFloat(r.getAttribute("data-p")||"0");if(!(un>0))un=qq>0?p/qq:p;if(n){items.push({n:n,c:r.getAttribute("data-c")||"",q:qq,p:un});sum=sum+qq*un}}if(!items.length)return;var nm="",ph="";try{nm=((document.getElementById("mh2-cname")||{}).value||"").trim()}catch(e){}try{ph=((document.getElementById("mh2-cphone")||{}).value||"").trim()}catch(e){}var tot=Math.round(sum*100)/100;fetch(U2,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:"site",kind:"worder",order:{no:no,name:nm,phone:ph,delivery:window.mhPickup?"استلام من الفرع":(window.mhUberSelf?"توصيل (العميل بيحجز أوبر)":"توصيل"),total:tot,note:"",items:items}}),cache:"no-store",credentials:"omit",redirect:"follow"}).catch(function(){});}catch(e){}}
 function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=cartTotal(),q=quote();
  if(!window.mhOrderNo)window.mhOrderNo=newNo();
  var no=window.mhOrderNo;
@@ -1470,6 +1530,7 @@ function show(pay){var rows=document.querySelectorAll("#clist .ci"),i,h="",t=car
   h+='<div class="mhconf-it">'+esc(n?n.textContent:"")+" × "+esc(qq?qq.textContent:"1")+(p?" = "+esc(p.textContent)+" جنيه":"")+"</div>"}
  var dl,gr;
  if(window.mhPickup){dl="استلام من الفرع";gr=money(t)+" جنيه (استلام من الفرع)"}
+ else if(q&&q.self){dl="انت بتحجزه على أوبر";gr=money(t)+" جنيه (من غير توصيل)"}
  else if(!q){dl="بيتحدد على واتساب";gr=money(t)+" جنيه (من غير التوصيل)"}
  else{dl="~"+money(q.fee)+" جنيه (تقديري)";gr=money(t+q.fee)+" جنيه (منتجات "+money(t)+" + توصيل ~"+money(q.fee)+")"}
  var pre=(pay==="انستا باي"||pay==="فودافون كاش");
