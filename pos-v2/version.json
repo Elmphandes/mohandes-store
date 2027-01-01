@@ -1,1 +1,1 @@
-{"build": "pos281.html", "note": "compact bookings rows; card opens inline inside the list so all actions work", "updated": "2027-01-01"}
+{"build": "pos282.html", "note": "fix: saving cancel PIN from settings (bkSha undefined)", "updated": "2027-01-01"}
