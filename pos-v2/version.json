@@ -1,1 +1,1 @@
-{"build": "pos275.html", "note": "bookings row shows all 8 fields; click opens actions", "updated": "2027-01-01"}
+{"build": "pos276.html", "note": "bookings panel closes before actions (edit/deliver/cancel) so the form shows", "updated": "2027-01-01"}
