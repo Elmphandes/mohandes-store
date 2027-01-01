@@ -774,6 +774,20 @@ function POS_DIAG(kind,st,http,ms,err){
 body[data-view="cart"] #cartFoot{flex:1 1 100%;position:static!important}
 </style>
 </head>
+<style id="pos-mobile-246">
+@media (max-width:560px){
+  body{ font-size:15px; }
+  button,.btn,.btn.sm,.tabs>button{ min-height:44px !important; font-size:14px !important; }
+  input,select,textarea{ min-height:44px !important; font-size:16px !important; }
+  .hd{ flex-wrap:wrap !important; gap:6px !important; padding:8px !important; }
+  #items{ grid-template-columns:1fr !important; }
+  .postop button{ flex:1 1 100% !important; }
+  table.rt{ display:block; overflow-x:auto; white-space:nowrap; }
+  #pickBox{ width:100% !important; max-height:92vh !important; }
+  .kpis .kpi{ min-width:0 !important; flex:1 1 45% !important; }
+}
+</style>
+
 <body>
 <script src="pos-v2/calc.js"></script>
 
@@ -10509,35 +10523,7 @@ document.addEventListener("click",function(e){
     h+='<tr><td>'+_shEsc(r.n)+'</td><td>'+_shEsc(r.c)+'</td><td>'+_shEsc(r.g)+'</td><td>'+r.q+'</td><td>'+r.th+'</td><td>'+r.sug+'</td><td>'+(r.flo?_shEsc(String(r.flo).slice(0,10)):"")+'</td></tr>';
   }
   h+='</table>';
-  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8">
-<style id="pos-mobile-246">
-/* ===== نسخة الموبايل: نفس البرنامج ونفس اللينك، بس بمقاس التليفون ===== */
-@media (max-width:560px){
-  html{ -webkit-text-size-adjust:100%; }
-  body{ font-size:15px; }
-  /* أزرار كبيرة تتنقر بالصباع */
-  button,.btn,.btn.sm,.tabs>button{ min-height:44px !important; font-size:14px !important; }
-  .btn.sm,.btn.xs{ min-height:40px !important; }
-  input,select,textarea{ min-height:44px !important; font-size:16px !important; }
-  /* الهيدر يبقى سطرين بالكتير */
-  .hd{ flex-wrap:wrap !important; gap:6px !important; padding:8px !important; }
-  .hd .lg{ font-size:14px !important; }
-  /* شبكة الأصناف عمود واحد */
-  #items{ grid-template-columns:1fr !important; }
-  #items .ic{ padding:12px !important; }
-  /* الفاتورة تحت، والبحث فوق */
-  #v-sell{ display:block !important; }
-  #v-sell .cartcol{ position:static !important; width:100% !important; }
-  /* أزرار السلة الكبيرة في الآخر */
-  .postop button{ flex:1 1 100% !important; }
-  /* جداول التقارير تتسحب أفقي */
-  table.rt{ display:block; overflow-x:auto; white-space:nowrap; }
-  /* نافذة المنتقي تاخد الشاشة */
-  #pickBox{ width:100% !important; max-height:92vh !important; }
-  .kpis .kpi{ min-width:0 !important; flex:1 1 45% !important; }
-}
-</style>
-</head><body>'+h+'</body></html>'],{type:'application/vnd.ms-excel'});
+  var blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8"></head><body>'+h+'</body></html>'],{type:'application/vnd.ms-excel'});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="نواقص-"+_shToday()+".xls";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},400);
 });
 document.addEventListener("click",function(e){
