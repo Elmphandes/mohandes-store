@@ -23,6 +23,9 @@ h1{font-size:18px;margin:0 0 10px}
 .way{background:#f5b82e;color:#3a2600}
 .wa{background:#22d3ee;color:#04224a}
 .x{background:rgba(255,255,255,.14);color:#fff}
+.uber{background:#000;color:#fff}
+.uber.off{background:rgba(255,255,255,.14);color:#fff;cursor:default}
+.loc{font-size:12px;opacity:.8;line-height:1.6;margin:6px 0 0;overflow-wrap:anywhere}
 input{width:100%;padding:11px;border-radius:11px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit;margin:6px 0}
 .err{color:#fecdd3;font-weight:700;font-size:13.5px}
 .sm{font-size:12px;opacity:.75}
@@ -63,6 +66,25 @@ function post(o){
   try{if(navigator.sendBeacon){navigator.sendBeacon(U,new Blob([body],{type:"text/plain;charset=utf-8"}));return}}catch(e){}
   try{fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,mode:"no-cors"}).catch(function(){})}catch(e){}
 }
+var SHOP=[30.2592152,31.4735719];
+function locOf(r){
+  var src=String(r.addr||"")+"\n"+String(r.items||"")+"\n"+String(r.notes||"");
+  var m=/[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(src)||/(-?\d{2}\.\d{3,})\s*,\s*(-?\d{2}\.\d{3,})/.exec(src);
+  if(m)return {lat:m[1],lon:m[2],txt:"إحداثيات العميل"};
+  var a=/العنوان\s*:\s*([^\n]+)/.exec(src);
+  var t=(a?a[1]:String(r.addr||"")).trim();
+  if(t&&t!=="—")return {addr:t,txt:t};
+  return null;
+}
+function uberHref(r){
+  var L=locOf(r);if(!L)return "";
+  var q="?action=setPickup&pickup[latitude]="+SHOP[0]+"&pickup[longitude]="+SHOP[1]+"&pickup[nickname]="+encodeURIComponent("مكتبة المهندس");
+  if(L.lat)q+="&dropoff[latitude]="+L.lat+"&dropoff[longitude]="+L.lon;
+  else q+="&dropoff[formatted_address]="+encodeURIComponent(L.addr);
+  q+="&dropoff[nickname]="+encodeURIComponent("العميل");
+  return "https://m.uber.com/ul/"+q;
+}
+function isPhone(){try{var u=navigator.userAgent||"";if(/Android|iPhone|iPad|iPod|Mobile|Windows Phone|Opera Mini/i.test(u))return true;if(navigator.maxTouchPoints>1&&/Macintosh/.test(u))return true;}catch(e){}return false}
 function load(){
   var k=key();
   if(!k){document.getElementById("gate").hidden=false;document.getElementById("list").innerHTML="";document.getElementById("tools").hidden=true;return}
@@ -100,6 +122,7 @@ function load(){
        +(r.courier?'<a class="wa" href="https://wa.me/'+esc(ph)+'?text='+encodeURIComponent(msgW)+'" target="_blank" rel="noopener noreferrer">ابعت للعميل: مع المندوب</a>':'')
        +'</div>'
        +(r.courier?'<div class="acts"><a class="wa" href="https://wa.me/'+esc(waPhone(r.courier))+'?text='+encodeURIComponent(msgD)+'" target="_blank" rel="noopener noreferrer">ابعت للمندوب تفاصيل الطلب</a></div>':'')
+       +(isDel?('<div class="acts">'+(uberHref(r)?(isPhone()?('<a class="uber" href="'+esc(uberHref(r))+'" target="_blank" rel="noopener noreferrer">احجز أوبر للتوصيل</a>'):'<span class="uber off" title="لينك أوبر بيشتغل على الموبايل بس">افتح الطلب من الموبايل</span>'):'<span class="uber off">مفيش لوكيشن للطلب ده</span>')+'</div>'+(locOf(r)?'<p class="loc">التسليم: '+esc(locOf(r).txt)+'</p>':'')):'')
        +'</div>';
     }
     document.getElementById("list").innerHTML=h;
