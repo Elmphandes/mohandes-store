@@ -5989,7 +5989,8 @@ function audGo(){
     $("audBody").innerHTML=h;
   }).catch(function(){$("audBody").innerHTML='<div class="empty">مش قادر أعمل المراجعة.</div>'});
 }
-document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("#audGo"):null;if(!b)return;e.preventDefault();audGo();});
+try{window.__audRun=audGo}catch(e){};
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("#audGo"):null;if(!b)return;e.preventDefault();try{(window.__audRun||audGo)()}catch(eA){alert("مش قادر أعمل المراجعة: "+eA.message)}});
 
 /* ===== ميزان المراجعة ===== */
 function tbGo(){
@@ -6048,8 +6049,10 @@ function tbPrint(cash,ar,inv,ap,deb,cre,diff){
   w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ميزان المراجعة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:10mm;font-size:12px}</style></head><body>'+x+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){w.print()},400);
 }
-document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("tbGo");if(b)b.addEventListener("click",tbGo)});
-document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-stmt]"):null;if(!b)return;e.preventDefault();supStmt(b.getAttribute("data-stmt"));});
+try{window.__tbRun=tbGo}catch(e){};
+document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("tbGo");if(b)b.addEventListener("click",function(ev){ev.preventDefault();try{(window.__tbRun||tbGo)()}catch(eT){alert("مش قادر أعمل الميزان: "+eT.message)}})});
+try{window.__supStmt=supStmt}catch(e){};
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-stmt]"):null;if(!b)return;e.preventDefault();try{(window.__supStmt||supStmt)(b.getAttribute("data-stmt"))}catch(eS){alert("مش قادر أفتح كشف الحساب: "+eS.message)}});
 
 function invPanel(n){
   var h='<h2>'+esc(n)+'</h2>';
