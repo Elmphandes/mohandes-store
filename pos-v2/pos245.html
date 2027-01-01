@@ -12339,7 +12339,7 @@ button.setp:hover{background:#dfe9ff}
     return n+':'+Math.round(acc);
   }
   function localList(){try{return JSON.parse(localStorage.getItem("mh-cash-items")||"[]")||[]}catch(e){return []}}
-  window.itemsRefresh=function(silent){
+  window.__itemsRefresh=function(silent){
     return api({kind:"items"}).then(function(d){
       if(!d||!d.ok)return false;
       var fresh=d.items||[],old=localList();
@@ -12364,11 +12364,11 @@ button.setp:hover{background:#dfe9ff}
     try{localStorage.removeItem("mh-costavg")}catch(e1){}
     var el=document.getElementById("itemsRefreshState");
     if(el)el.textContent="بيحدّث…";
-    window.itemsRefresh(false);
+    (window.__itemsRefresh||function(){})(false);
   });
   /* فحص تلقائي كل 3 دقايق: لو الأصناف على السيرفر اتغيرت تتحدّث لوحدها */
-  setInterval(function(){try{if(navigator.onLine&&window.api)window.itemsRefresh(true)}catch(e){}},180000);
-  setTimeout(function(){try{if(navigator.onLine&&window.api)window.itemsRefresh(true)}catch(e){}},12000);
+  setInterval(function(){try{if(navigator.onLine&&window.api)(window.__itemsRefresh||function(){})(true)}catch(e){}},180000);
+  setTimeout(function(){try{if(navigator.onLine&&window.api)(window.__itemsRefresh||function(){})(true)}catch(e){}},12000);
 })();
 </body>
 </html>
