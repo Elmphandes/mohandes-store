@@ -13513,6 +13513,10 @@ document.addEventListener('click',function(e){if(lp){lp=0;clear();e.stopPropagat
   window.printReceipt=printNow;
   window.printA4=function(){setPaper("a4");printNow()};
   window.printA5=function(){setPaper("a5");printNow()};
+  try{
+    var qp=(location.search.match(/[?&]paper=(thermal|a4|a5)/)||[])[1];
+    if(qp){var c0=cfg();c0.paper=qp;saveCfg(c0)}
+  }catch(e){}
   applyPaperStyles();
   addUI();
   setInterval(function(){try{addUI();paintBtns()}catch(e){}},1500);
