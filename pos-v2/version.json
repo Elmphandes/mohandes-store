@@ -1,5 +1,5 @@
 {
- "build": "pos310.html",
- "note": "paper selector (thermal/A4/A5) + clean print",
+ "build": "pos313.html",
+ "note": "hold-delete fix: deleted held invoices stay deleted (server ddel + tombstones)",
  "updated": "2027-01-02"
 }
