@@ -1,5 +1,5 @@
 {
- "build": "pos304.html",
- "note": "rollback: pos307 broke sale screen",
+ "build": "pos310.html",
+ "note": "paper selector (thermal/A4/A5) + clean print",
  "updated": "2027-01-02"
 }
