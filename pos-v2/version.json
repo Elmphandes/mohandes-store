@@ -1,5 +1,5 @@
 {
- "build": "pos307.html",
- "note": "حجز جديد من الرئيسية + موبايل إجباري + Tab + المدفوع جاهز + أزرار فلوس + إجمالي كبير",
+ "build": "pos304.html",
+ "note": "rollback: pos307 broke sale screen",
  "updated": "2027-01-02"
 }
