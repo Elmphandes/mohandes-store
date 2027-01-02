@@ -1,5 +1,5 @@
 {
- "build": "pos314.html",
- "note": "restore from today's snapshot: preview + typed confirm, server ddel hold fix",
+ "build": "pos315.html",
+ "note": "stock report: below-cost filter + restore button (pos314)",
  "updated": "2027-01-02"
 }
