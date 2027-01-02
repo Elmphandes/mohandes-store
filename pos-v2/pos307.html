@@ -13475,8 +13475,7 @@ document.addEventListener('click',function(e){if(lp){lp=0;clear();e.stopPropagat
     var row=tot.closest?tot.closest(".sumrow"):null;
     if(row)row.classList.add("bigtot");
   }
-  var mo=new MutationObserver(function(){try{if(payOpen())build();bigTotal();addBookBtn()}catch(e){}});
-  try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(function(){try{if(payOpen())build();bigTotal();addBookBtn()}catch(e){}},1200);
   setTimeout(function(){try{build();bigTotal();addBookBtn()}catch(e){}},2500);
 })();
 </script>
