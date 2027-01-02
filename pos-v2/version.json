@@ -1,5 +1,5 @@
 {
- "build": "pos313.html",
- "note": "hold-delete fix: deleted held invoices stay deleted (server ddel + tombstones)",
+ "build": "pos314.html",
+ "note": "restore from today's snapshot: preview + typed confirm, server ddel hold fix",
  "updated": "2027-01-02"
 }
