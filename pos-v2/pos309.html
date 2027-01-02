@@ -13172,7 +13172,7 @@ document.addEventListener('click',function(e){if(lp){lp=0;clear();e.stopPropagat
 <script>
 /* إلغاء الحجز — نافذة مستقلة بالكامل: الأزرار inline ونتيجة على الشاشة */
 (function(){
-  var BUILD="pos304";
+  var BUILD="pos309";
   function hash(txt){
     try{
       if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
@@ -13418,6 +13418,27 @@ document.addEventListener('click',function(e){if(lp){lp=0;clear();e.stopPropagat
       +"#rcpt{margin-top:0!important;padding-top:0!important}#rcpt2{margin-top:0!important;padding-top:0!important}#mdl,#mdl .in{margin-top:0!important;padding-top:0!important}}";
   }
   window.prPageFit=function(){try{fixedStyle()}catch(e){}};
+
+  /* ===== إصلاح مسار A4: نافذة تانية بتنضف من سطور التعليمات وتفرد الإيصال على عرض الورقة ===== */
+  window.printA4=function(){
+    var el=document.getElementById("rcpt");
+    if(!el||!S.inv)return;
+    var w=window.open("","_blank");
+    if(!w){try{alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.")}catch(e){};return}
+    var clone=el.cloneNode(true);
+    var junk=clone.querySelectorAll("#m-a4hint,#m-hint,.hint,#toast,#note,#pbar,.noprint");
+    for(var i=0;i<junk.length;i++){if(junk[i]&&junk[i].parentNode)junk[i].parentNode.removeChild(junk[i])}
+    var css="@page{size:A4;margin:12mm}"
+      +"*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000;font-size:12.5pt;line-height:1.7}"
+      +".rc80,.rc-h1,.rc-h2,.rc-c,.rc-r,.rc-big{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}"
+      +".rc80{font-size:12.5pt!important;line-height:1.7!important}"
+      +"img,canvas,svg{max-width:55mm;height:auto;display:block;margin:0 auto}"
+      +"table{width:100%;border-collapse:collapse;font-size:12pt}td,th{padding:3px 4px;border-bottom:1px solid #ddd}"
+      +"@media print{#pbar{display:none!important}}";
+    w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+String(S.inv.no||"")+' — A4</title><style>'+css+'</style></head><body>'+clone.innerHTML
+      +'<div id="pbar" style="text-align:center;margin:18px 0"><button onclick="window.print()" style="font-size:16px;padding:10px 28px">طباعة</button><p style="font-size:11pt;color:#555;margin-top:8px">لو الورقة مش على Kyocera: اقفل النافذة دي وافتح البرنامج من pos-a4.bat</p></div></body></html>');
+    w.document.close();w.focus();
+  };
   window.__printFix=function(){fixedStyle();try{window.print()}catch(e){}};
   try{fixedStyle()}catch(e){}
 })();
