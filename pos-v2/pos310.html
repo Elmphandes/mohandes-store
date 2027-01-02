@@ -13374,7 +13374,7 @@ document.addEventListener('click',function(e){if(lp){lp=0;clear();e.stopPropagat
 
 <style id="pos-print-fix">
 @media print{
-  #m-hint,#m-a4hint,#bakAuto,.hint,.mdl .hint,#toast,#note,.noprint{ display:none !important; }
+  #m-hint,#m-a4hint,#bakAuto,.hint,.mdl .hint,#toast,#note,.noprint,#pp_bar{ display:none !important; }
   #rcpt,#rcpt2,#rcptH{ break-inside:avoid !important; page-break-inside:avoid !important; }
   #rcpt .rc80,#rcpt2 .rc80,#rcptH .rc80{ break-inside:avoid !important; page-break-inside:avoid !important; }
   #rcpt img,#rcpt svg,#rcpt canvas,#rcptH img,#rcptH svg,#rcptH canvas{ break-inside:avoid !important; page-break-inside:avoid !important; }
@@ -13488,7 +13488,7 @@ document.addEventListener('click',function(e){if(lp){lp=0;clear();e.stopPropagat
     return c;
   }
   function sheetPrint(sz){
-    var el=g("rcpt"); if(!el||!S.inv)return false;
+    var el=g("rcptH")||g("rcpt"); if(!el||!S.inv)return false;
     var w=window.open("","_blank");
     if(!w){try{alert("المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة.")}catch(e){};return false}
     var html=cleanClone(el).innerHTML;
