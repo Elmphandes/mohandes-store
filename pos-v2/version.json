@@ -1,5 +1,1 @@
-{
- "build": "pos315.html",
- "note": "stock report: below-cost filter + restore button (pos314)",
- "updated": "2027-01-02"
-}
+{"build":"pos317.html","note":"UI speed: search 70ms + faster grid paint + fixed save bar (pos317)","updated":"2027-01-02"}
